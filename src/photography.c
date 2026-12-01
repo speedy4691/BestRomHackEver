@@ -84,6 +84,27 @@ u16 GetPhotographedSpeciesCountSpecial(void)
     return GetPhotographedSpeciesCount();
 }
 
+// BIRCH's red-eyed photo quest: one flag per red-eyed story POKéMON, set by its first counted shot (TakePhoto).
+// Add new red-eyed encounters here.
+static const u16 sRedEyedPhotoFlags[] =
+{
+    FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE,
+    FLAG_PHOTOGRAPHED_PETALBURG_RATTATA,
+};
+
+// specialvar: how many red-eyed POKéMON have been photographed (BIRCH's calls).
+u16 GetRedEyedPhotoCount(void)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < ARRAY_COUNT(sRedEyedPhotoFlags); i++)
+    {
+        if (FlagGet(sRedEyedPhotoFlags[i]))
+            count++;
+    }
+    return count;
+}
+
 void ClearAllPhotoGrades(void)
 {
     memset(gSaveBlock3Ptr->photoGrades, 0, sizeof(gSaveBlock3Ptr->photoGrades));

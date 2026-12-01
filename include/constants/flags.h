@@ -70,9 +70,9 @@
 #define FLAG_EXP_SHARE_ON    0x30 // Core #44: modern EXP. SHARE switched on (I_EXP_SHARE_FLAG; toggled from the BAG)
 #define FLAG_RECEIVED_TREASURE_ZIGZAGOON 0x31 // Petalburg 01: the gym aide gave the treasure ZIGZAGOON (Core #42)
 #define FLAG_PHOTOGRAPHED_PETALBURG_RATTATA 0x32 // Petalburg 03: photographed the red-eyed RATTATA (also hides it)
-#define FLAG_ITEM_PETALBURG_CITY_REVIVE 0x33 // Petalburg 02: REVIVE on the lake island
+#define FLAG_HIDE_WALLYS_HOUSE_MOM 0x33 // WALLY's mom is in town until the WALLY battle; hides the house copy until then (was the lake REVIVE, removed 2026-11-30)
 #define FLAG_MR_STONE_THANKED_LETTER 0x34 // MR. STONE thanked the player for the LETTER (he no longer gives the EXP. SHARE)
-#define FLAG_UNUSED_0x035    0x35 // Unused Flag
+#define FLAG_RECEIVED_BERRY_POUCH 0x35 // Got the BERRY POUCH in OLDALE TOWN House2 (Core #46: needed to pick BERRIES)
 #define FLAG_UNUSED_0x036    0x36 // Unused Flag
 #define FLAG_UNUSED_0x037    0x37 // Unused Flag
 #define FLAG_UNUSED_0x038    0x38 // Unused Flag
@@ -665,9 +665,9 @@
 #define FLAG_HIDDEN_ITEM_ROUTE_105_BIG_PEARL                 (FLAG_HIDDEN_ITEMS_START + 0x6F)
 
 #define FLAG_HIDDEN_ITEM_ROUTE_101_SUPER_POTION              (FLAG_HIDDEN_ITEMS_START + 0x70) // 0x264, Items on maps row 364
-#define FLAG_UNUSED_0x265  0x265 // Unused Flag
-#define FLAG_UNUSED_0x266  0x266 // Unused Flag
-#define FLAG_UNUSED_0x267  0x267 // Unused Flag
+#define FLAG_HIDDEN_ITEM_PETALBURG_CITY_GREAT_BALL           (FLAG_HIDDEN_ITEMS_START + 0x71) // 0x265, Items on maps row 367
+#define FLAG_HIDDEN_ITEM_OLDALE_TOWN_HOUSE2_LEMONADE         (FLAG_HIDDEN_ITEMS_START + 0x72) // 0x266, Items on maps row 368
+#define FLAG_HIDDEN_ITEM_ROUTE_104_MR_BRINEYS_HOUSE_BIG_PEARL (FLAG_HIDDEN_ITEMS_START + 0x73) // 0x267, Items on maps row 369
 #define FLAG_UNUSED_0x268  0x268 // Unused Flag
 #define FLAG_UNUSED_0x269  0x269 // Unused Flag
 #define FLAG_UNUSED_0x26A  0x26A // Unused Flag
@@ -1341,6 +1341,8 @@
 // See constants/opponents.h. The values there + FLAG_TRAINER_FLAG_START are the flag IDs
 
 #define TRAINER_FLAGS_START                                         0x500
+// Set when WALLY is beaten in the PETALBURG GYM; also hides his mom's town object (NPCs row 1819).
+#define FLAG_DEFEATED_WALLY_PETALBURG (TRAINER_FLAGS_START + TRAINER_WALLY_PETALBURG)
 #define TRAINER_FLAGS_END                                           (TRAINER_FLAGS_START + MAX_TRAINERS_COUNT - 1) // 0x85F
 
 // System Flags

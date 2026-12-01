@@ -101,20 +101,23 @@ PetalburgCity_Gym_EventScript_WallyScene::
 	clearflag FLAG_HIDE_PETALBURG_GYM_WALLY
 	addobject LOCALID_PETALBURG_GYM_WALLY
 	playse SE_DOOR
-	applymovement LOCALID_PETALBURG_GYM_WALLY, Common_Movement_WalkUp
+	@ Playtest 2026-11-30: WALLY stops beside the player (5,109); the aide is right in front of them (4,108).
+	applymovement LOCALID_PETALBURG_GYM_WALLY, PetalburgCity_Gym_Movement_WallyWalkInTwo
 	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterDown
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_PETALBURG_GYM_WALLY, Common_Movement_WalkInPlaceFasterLeft
 	waitmovement 0
 	msgbox PetalburgCity_Gym_Text_WallyIntro, MSGBOX_DEFAULT
 	closemessage
 	trainerbattle_no_intro TRAINER_WALLY_PETALBURG, PetalburgCity_Gym_Text_WallyDefeat
 	msgbox PetalburgCity_Gym_Text_WallyPostBattle, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_PETALBURG_GYM_WALLY, Common_Movement_WalkDown
+	applymovement LOCALID_PETALBURG_GYM_WALLY, PetalburgCity_Gym_Movement_WallyStormOut
 	waitmovement 0
 	playse SE_EXIT
 	removeobject LOCALID_PETALBURG_GYM_WALLY
 	setflag FLAG_HIDE_PETALBURG_GYM_WALLY
+	clearflag FLAG_HIDE_WALLYS_HOUSE_MOM
 	setvar VAR_PETALBURG_GYM_STATE, 2
 	setvar VAR_PETALBURG_CITY_STATE, 3
 	delay 30
@@ -126,6 +129,16 @@ PetalburgCity_Gym_EventScript_WallyScene::
 PetalburgCity_Gym_Movement_PlayerWalkInTwo:
 	walk_up
 	walk_up
+	step_end
+
+PetalburgCity_Gym_Movement_WallyWalkInTwo:
+	walk_up
+	walk_up
+	step_end
+
+PetalburgCity_Gym_Movement_WallyStormOut:
+	walk_fast_down
+	walk_fast_down
 	step_end
 
 @ The aide's line 1 is his only line, except right after WALLY (or if the ZIGZAGOON couldn't be given then).

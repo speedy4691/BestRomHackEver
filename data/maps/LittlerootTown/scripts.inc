@@ -872,6 +872,8 @@ LittlerootTown_EventScript_Mom::
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, LittlerootTown_EventScript_SetHomeDoorCoordsMale
 	call_if_eq VAR_RESULT, FEMALE, LittlerootTown_EventScript_SetHomeDoorCoordsFemale
+	@ Playtest 2026-11-30: talking to Dad plays the whole send-off, opening line included (same as the trigger).
+	msgbox LittlerootTown_Text_WaitPlayer, MSGBOX_DEFAULT
 	call LittlerootTown_EventScript_GiveRunningShoes
 	applymovement LOCALID_LITTLEROOT_MOM, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0

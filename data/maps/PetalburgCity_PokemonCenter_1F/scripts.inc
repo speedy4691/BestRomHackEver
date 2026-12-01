@@ -17,21 +17,23 @@ PetalburgCity_PokemonCenter_1F_EventScript_Nurse::
 	end
 
 @ PETALBURG_03: both talk about the red-eyed RATTATA outside.
+@ Playtest 2026-11-30: the YOUNGSTER (9,6) is nearest the door, so he has the opening line.
 PetalburgCity_PokemonCenter_1F_EventScript_FatMan::
-	msgbox PetalburgCity_PokemonCenter_1F_Text_RattataGlowingRed, MSGBOX_NPC
-	end
-
-PetalburgCity_PokemonCenter_1F_EventScript_Youngster::
 	msgbox PetalburgCity_PokemonCenter_1F_Text_NobodyCanCatchIt, MSGBOX_NPC
 	end
 
+PetalburgCity_PokemonCenter_1F_EventScript_Youngster::
+	msgbox PetalburgCity_PokemonCenter_1F_Text_RattataGlowingRed, MSGBOX_NPC
+	end
+
 PetalburgCity_PokemonCenter_1F_Text_RattataGlowingRed:
-	.string "Did you see that RATTATA outside?\n"
-	.string "It's been glowing red all day.$"
+	.string "That RATTATA outside has been\n"
+	.string "glowing red all day. Did you see it?$"
 
 PetalburgCity_PokemonCenter_1F_Text_NobodyCanCatchIt:
-	.string "Nobody can catch it. Someone threw\n"
-	.string "three POKé BALLS at it this morning!$"
+	.string "Nobody can catch that RATTATA.\n"
+	.string "Someone threw three POKé BALLS at it\l"
+	.string "this morning!$"
 
 PetalburgCity_PokemonCenter_1F_EventScript_Woman::
 	lock

@@ -1,0 +1,42 @@
+#ifndef GUARD_CONFIG_PICKUP_H
+#define GUARD_CONFIG_PICKUP_H
+
+// BestRomHackEver: all Pickup numbers in one place (src/treasure_pickup.c, Pickup_OnStep).
+// Pickup works by steps, not after battles. Every N steps, each party POKéMON with Pickup that isn't holding
+// anything gets one roll. Eggs never pick up. The Battle Pyramid keeps the vanilla after-battle rule.
+
+// Core #47: normal Pickup (every POKéMON except the treasure ZIGZAGOON) finds its usual level-based items.
+// Average: 1 item per (interval * 100 / chance) steps = 2,000 steps.
+#define PICKUP_BY_STEPS        TRUE // FALSE = vanilla (10% after each battle).
+#define PICKUP_STEP_INTERVAL   20   // Steps between rolls.
+#define PICKUP_STEP_CHANCE     1    // Percent per roll.
+
+// Core #42: the treasure ZIGZAGOON from the PETALBURG GYM aide. Always by steps; it finds ONLY the type-boosting
+// items below. Which item depends on the weather first, then the map. Anywhere not listed: nothing.
+// Average: 1 item per 1,000 steps (starting values; future aides sell upgrades).
+#define TREASURE_PICKUP_STEP_INTERVAL 10 // Steps between rolls.
+#define TREASURE_PICKUP_CHANCE        1  // Percent per roll.
+
+// Weather overrides the map (the current overworld weather).
+#define TREASURE_PICKUP_WEATHER_ITEMS                        \
+    TREASURE_WEATHER(WEATHER_RAIN,              ITEM_MYSTIC_WATER)   \
+    TREASURE_WEATHER(WEATHER_DOWNPOUR,          ITEM_MYSTIC_WATER)   \
+    TREASURE_WEATHER(WEATHER_RAIN_THUNDERSTORM, ITEM_MAGNET)         \
+    TREASURE_WEATHER(WEATHER_DROUGHT,           ITEM_CHARCOAL)       \
+    TREASURE_WEATHER(WEATHER_SANDSTORM,         ITEM_SOFT_SAND)      \
+    TREASURE_WEATHER(WEATHER_SNOW,              ITEM_NEVER_MELT_ICE) \
+    TREASURE_WEATHER(WEATHER_FOG_HORIZONTAL,    ITEM_SPELL_TAG)      \
+    TREASURE_WEATHER(WEATHER_FOG_DIAGONAL,      ITEM_SPELL_TAG)
+
+// Item by map. ROUTE 104 is split: south of PETALBURG WOODS (y >= TREASURE_ROUTE104_SOUTH_MIN_Y) finds SOFT SAND,
+// the north part finds nothing (weather only).
+#define TREASURE_PICKUP_MAP_ITEMS                         \
+    TREASURE_MAP(MAP_ROUTE101,       ITEM_SILK_SCARF)     \
+    TREASURE_MAP(MAP_ROUTE102,       ITEM_MIRACLE_SEED)   \
+    TREASURE_MAP(MAP_ROUTE103,       ITEM_SHARP_BEAK)     \
+    TREASURE_MAP(MAP_PETALBURG_WOODS, ITEM_SILVER_POWDER)
+
+#define TREASURE_ROUTE104_SOUTH_MIN_Y 39
+#define TREASURE_ROUTE104_SOUTH_ITEM  ITEM_SOFT_SAND
+
+#endif // GUARD_CONFIG_PICKUP_H

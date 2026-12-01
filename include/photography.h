@@ -18,6 +18,7 @@ bool32 TryUpgradePhotoGrade(enum Species species, enum PhotoGrade grade);
 void ClearAllPhotoGrades(void);
 u32 GetPhotographedSpeciesCount(void);
 u16 GetPhotographedSpeciesCountSpecial(void);
+u16 GetRedEyedPhotoCount(void);
 const u8 *GetPhotoGradeName(enum PhotoGrade grade);
 void GetPhotoGradeDexText(u8 *dest, enum Species species);
 

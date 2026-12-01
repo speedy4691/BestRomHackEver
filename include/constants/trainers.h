@@ -177,6 +177,7 @@ enum __attribute__((packed)) TrainerPicID
     TRAINER_PIC_CRUSH_GIRL_FRLG,
     TRAINER_PIC_POKEMON_BREEDER_FRLG,
     TRAINER_PIC_PAINTER_FRLG,
+    TRAINER_PIC_ARTIST, // BestRomHackEver: ARTIST VINNY (Trainers row 1830), ported from Pokemon Platinum (pret/pokeplatinum)
     TRAINER_PIC_COUNT,
 };
 

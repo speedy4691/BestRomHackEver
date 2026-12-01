@@ -1,9 +1,17 @@
 PetalburgCity_House1_MapScripts::
 	.byte 0
 
+@ Story dialogue row 3700: the AQUA grunt's dad (hint about power, no plot reveal yet).
 PetalburgCity_House1_EventScript_Man::
-	msgbox PetalburgCity_House1_Text_TravelingIsWonderful, MSGBOX_NPC
+	msgbox PetalburgCity_House1_Text_StrongestMakeTheRules, MSGBOX_NPC
 	end
+
+PetalburgCity_House1_Text_StrongestMakeTheRules:
+	.string "My son always said the strongest\n"
+	.string "TRAINERS get to make the rules.\p"
+	.string "I told him there's more to life\n"
+	.string "than power.\p"
+	.string "He didn't listen.$"
 
 PetalburgCity_House1_EventScript_Woman::
 	msgbox PetalburgCity_House1_Text_GoOnAdventure, MSGBOX_NPC

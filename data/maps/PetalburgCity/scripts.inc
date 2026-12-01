@@ -92,6 +92,19 @@ PetalburgCity_EventScript_WallysMom::
 	msgbox PetalburgCity_Text_WhereIsWally, MSGBOX_NPC
 	end
 
+@ NPCs row 1819: WALLY's mom waits near the POKéMON CENTER until WALLY is beaten (her object is hidden by
+@ FLAG_DEFEATED_WALLY_PETALBURG); after that she's in WALLY's house.
+PetalburgCity_EventScript_WallysMomInTown::
+	msgbox PetalburgCity_Text_WallysMomInTown, MSGBOX_NPC
+	end
+
+PetalburgCity_Text_WallysMomInTown:
+	.string "WALLY's MOM: Have you seen my son,\n"
+	.string "WALLY?\p"
+	.string "He stormed off to the GYM again.\p"
+	.string "If you run into him… I'm sorry\n"
+	.string "in advance.$"
+
 PetalburgCity_Movement_WalkToWallyHousePlayer:
 	delay_8
 	walk_down
@@ -732,8 +745,8 @@ PetalburgCity_Text_FullPartyExplanation:
 
 PetalburgCity_Text_GymSign:
 	.string "PETALBURG CITY POKéMON GYM\n"
-	.string "LEADER: NORMAN\l"
-	.string "“A man in pursuit of power!”$"
+	.string "LEADER: ???\l"
+	.string "“Closed until further notice.”$"
 
 PetalburgCity_Text_CitySign:
 	.string "PETALBURG CITY\n"
@@ -761,18 +774,23 @@ PetalburgCity_Text_ImLookingForTalentedTrainers:
 	.string "I'm sorry to have taken your time.$"
 
 @ ---------------------------------------------------------------------------------------------------------------
-@ PETALBURG_05: west exit gate. Before WALLY is beaten, stepping onto the exit tiles brings the gate NPC's line and
-@ pushes the player back one step. Afterwards the triggers are off (VAR_PETALBURG_CITY_STATE 3) and he thanks you.
+@ PETALBURG_05: west exit gate. Before WALLY is beaten, stepping onto 8,11-8,13 (the neck of the road west, 8 tiles
+@ in from ROUTE 104 so the man doesn't pop in) pushes the player back one step, like VINNY's gate, then he talks.
+@ He stands at 8,10. Afterwards the triggers are off (VAR_PETALBURG_CITY_STATE 3) and he thanks you.
 PetalburgCity_EventScript_WestExitGate::
 	lockall
+	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerPushedBack
 	applymovement LOCALID_PETALBURG_WEST_GATE, Common_Movement_WalkInPlaceFasterDown
 	waitmovement 0
 	msgbox PetalburgCity_Text_CantLetYouThrough, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_PLAYER, Common_Movement_WalkRight
-	waitmovement 0
 	releaseall
 	end
+
+PetalburgCity_Movement_PlayerPushedBack:
+	delay_8
+	walk_right
+	step_end
 
 PetalburgCity_EventScript_WestExitBlocker::
 	lock
@@ -787,10 +805,11 @@ PetalburgCity_EventScript_WestExitBlockerThanks::
 	release
 	end
 
-@ PETALBURG_02: the FISHERMAN tells the hidden path through the lake to the REVIVE.
-@ Path tiles (walkable water metatile, no encounters): 21,8 21,7 22,7 22,6 22,5; island 23,5.
-PetalburgCity_EventScript_LakeFisherman::
-	msgbox PetalburgCity_Text_LakeFisherman, MSGBOX_NPC
+@ PETALBURG_02: JESUS (by the lake, 23,9) tells the hidden path through the water to the MAX REVIVE on the far shore.
+@ Path tiles (walkable water metatiles 0x290-0x292, no encounters): 21,8 21,7 22,7 22,6 22,5 22,4 22,3 21,3,
+@ then the grass at 21,2; the MAX REVIVE is at 19,2.
+PetalburgCity_EventScript_LakeJesus::
+	msgbox PetalburgCity_Text_LakeJesus, MSGBOX_NPC
 	end
 
 @ PETALBURG_03: red-eyed RATTATA by the POKéMON CENTER. Normal red-eyed wild battle (can't be caught, CAMERA works).
@@ -806,6 +825,7 @@ PetalburgCity_EventScript_RedEyedRattata::
 	dowildbattle
 	goto_if_unset FLAG_PHOTOGRAPHED_PETALBURG_RATTATA, PetalburgCity_EventScript_RedEyedRattataStays
 	removeobject LOCALID_PETALBURG_RED_EYED_RATTATA
+	call EventScript_BirchRedEyedPhotoCall
 PetalburgCity_EventScript_RedEyedRattataStays::
 	release
 	end
@@ -876,13 +896,15 @@ PetalburgCity_Text_FinallyQuiet:
 	.string "Thanks! It's finally quiet\n"
 	.string "around here.$"
 
-PetalburgCity_Text_LakeFisherman:
-	.string "See that REVIVE on the little island?\p"
-	.string "There's a path through the water,\n"
-	.string "if you know where to step.\p"
-	.string "Start 2 steps to my left. Go 2 up,\n"
-	.string "1 right, 2 up, then 1 right,\l"
-	.string "and you're there.$"
+PetalburgCity_Text_LakeJesus:
+	.string "JESUS: Oh, the water? Walking on it\n"
+	.string "is easier than it looks.\p"
+	.string "You just have to have a little\n"
+	.string "faith.\p"
+	.string "…And know where the path is.\p"
+	.string "Start 2 steps to my left. Then go\n"
+	.string "2 up, 1 right, 4 up, 1 left\l"
+	.string "and 1 up.$"
 
 PetalburgCity_Text_StormingOnRoute104:
 	.string "It's been storming like crazy on\n"
@@ -909,7 +931,7 @@ PetalburgCity_Text_ScottAskForPhotos:
 PetalburgCity_Text_ScottFiveAlready:
 	.string "SCOTT: Wow, 5 different POKéMON\n"
 	.string "already!\p"
-	.string "You've got a real eye, {PLAYER}.\n"
+	.string "Nice shooting, {PLAYER}.\n"
 	.string "Here, take this.$"
 
 PetalburgCity_Text_ScottExplainExpShare:
