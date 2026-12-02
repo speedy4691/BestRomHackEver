@@ -363,9 +363,17 @@ static u32 ChooseWildMonIndex_Fishing(u8 rod)
             wildMonIndex = 8;
         if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_8 && rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_9)
             wildMonIndex = 9;
+#ifdef ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_10
+        // BestRomHackEver Core #49: the SUPER ROD has a 6th slot (wild_encounters.json, 35/20/15/15/10/5).
+        if (rand >= ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_9 && rand < ENCOUNTER_CHANCE_FISHING_MONS_SUPER_ROD_SLOT_10)
+            wildMonIndex = 10;
 
         if (swap)
+            wildMonIndex = 15 - wildMonIndex;
+#else
+        if (swap)
             wildMonIndex = 14 - wildMonIndex;
+#endif
         break;
     }
     return wildMonIndex;
