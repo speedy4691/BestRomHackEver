@@ -49,19 +49,20 @@ Route103_EventScript_RedEyedWurmpleNotBeaten::
 	release
 	end
 
-@ OLD ROD Fisherman (moved here from DEWFORD TOWN): west shore, facing the water. Afterwards he asks how the
-@ fishing is, like the vanilla Dewford Fisherman did (his script is reused).
+@ Fisherman (moved here from DEWFORD TOWN): west shore, facing the water. He gives the SUPER ROD, the only rod
+@ in the game (Feature Plan Core #49; the OLD and GOOD ROD givers are gone). Afterwards he asks how the fishing
+@ is, like the vanilla Dewford Fisherman did (his script is reused).
 Route103_EventScript_OldRodFisherman::
 	lock
 	faceplayer
-	goto_if_set FLAG_RECEIVED_OLD_ROD, DewfordTown_EventScript_HowsFishing
+	goto_if_set FLAG_RECEIVED_SUPER_ROD, DewfordTown_EventScript_HowsFishing
 	msgbox Route103_Text_OldRodFishermanGive, MSGBOX_DEFAULT
 	playfanfare MUS_OBTAIN_ITEM
 	message Route103_Text_ReceivedOldRod
 	waitmessage
 	waitfanfare
-	additem ITEM_OLD_ROD
-	setflag FLAG_RECEIVED_OLD_ROD
+	additem ITEM_SUPER_ROD
+	setflag FLAG_RECEIVED_SUPER_ROD
 	msgbox Route103_Text_OldRodFishermanAdvice, MSGBOX_DEFAULT
 	release
 	end
@@ -273,11 +274,11 @@ Route103_Text_OldRodFishermanGive:
 	.string "I've never understood why it takes so\n"
 	.string "long for someone to give you\l"
 	.string "youngsters something to fish with.\p"
-	.string "Here, take this OLD ROD.\n"
+	.string "Here, take this SUPER ROD.\n"
 	.string "I've got plenty.$"
 
 Route103_Text_ReceivedOldRod:
-	.string "{PLAYER} received the OLD ROD!$"
+	.string "{PLAYER} received the SUPER ROD!$"
 
 Route103_Text_OldRodFishermanAdvice:
 	.string "Just face the water and use it.\n"

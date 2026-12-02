@@ -72,18 +72,10 @@ DewfordTown_EventScript_HallSign::
 DewfordTown_EventScript_OldRodFisherman::
 	lock
 	faceplayer
-	@ The OLD ROD now comes from the Route 103 Fisherman. Without it, he only mentions the fishing spot.
-	goto_if_set FLAG_RECEIVED_OLD_ROD, DewfordTown_EventScript_HowsFishing
+	@ The only rod (SUPER ROD, Core #49) comes from the Route 103 Fisherman. Without it, he only mentions the
+	@ fishing spot. He never gives a rod.
+	goto_if_set FLAG_RECEIVED_SUPER_ROD, DewfordTown_EventScript_HowsFishing
 	msgbox DewfordTown_Text_RenownedFishingSpot, MSGBOX_DEFAULT
-	release
-	end
-
-DewfordTown_EventScript_GiveOldRod::
-	msgbox DewfordTown_Text_GiveYouOneOfMyRods, MSGBOX_DEFAULT
-	giveitem ITEM_OLD_ROD
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	setflag FLAG_RECEIVED_OLD_ROD
-	msgbox DewfordTown_Text_ThrowInFishingAdvice, MSGBOX_DEFAULT
 	release
 	end
 

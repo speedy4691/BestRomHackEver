@@ -1,6 +1,8 @@
 MossdeepCity_House3_MapScripts::
 	.byte 0
 
+@ Feature Plan Core #49: the SUPER ROD comes from the ROUTE 103 fisherman, so normally only his after-line
+@ plays here. He gets another reward later; the vanilla give stays only as a fallback.
 MossdeepCity_House3_EventScript_SuperRodFisherman::
 	lock
 	faceplayer
