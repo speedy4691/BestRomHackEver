@@ -61,5 +61,14 @@
     }
   ],
   "coord_events": [],
-  "bg_events": []
+  "bg_events": [
+    {
+      "type": "hidden_item",
+      "x": 1,
+      "y": 3,
+      "elevation": 3,
+      "item": "ITEM_BIG_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_ROUTE_104_MR_BRINEYS_HOUSE_BIG_PEARL"
+    }
+  ]
 }

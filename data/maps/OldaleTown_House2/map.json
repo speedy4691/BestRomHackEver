@@ -59,5 +59,14 @@
     }
   ],
   "coord_events": [],
-  "bg_events": []
+  "bg_events": [
+    {
+      "type": "hidden_item",
+      "x": 10,
+      "y": 7,
+      "elevation": 3,
+      "item": "ITEM_LEMONADE",
+      "flag": "FLAG_HIDDEN_ITEM_OLDALE_TOWN_HOUSE2_LEMONADE"
+    }
+  ]
 }

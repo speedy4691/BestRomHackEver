@@ -152,6 +152,10 @@ BerryTree_EventScript_CheckBerryFullyGrown::
 	buffernumberstring STR_VAR_2, VAR_0x8006
 	lock
 	faceplayer
+.if OW_BERRY_POUCH_REQUIRED == TRUE
+	checkitem ITEM_BERRY_POUCH
+	goto_if_eq VAR_RESULT, FALSE, BerryTree_EventScript_NoBerryPouch
+.endif
 	special ObjectEventInteractionGetBerryCountString
 .if OW_BERRY_MUTATIONS == TRUE
 	goto_if_eq VAR_RESULT, TRUE, BerryTree_EventScript_CheckBerryFullyGrown_Mutation
@@ -187,6 +191,17 @@ BerryTree_EventScript_PickBerry::
 	hideitemdescription
 	release
 	end
+
+.if OW_BERRY_POUCH_REQUIRED == TRUE
+BerryTree_EventScript_NoBerryPouch::
+	msgbox BerryTree_Text_NoBerryPouch, MSGBOX_DEFAULT
+	release
+	end
+
+BerryTree_Text_NoBerryPouch:
+	.string "There are BERRIES here, but you have\n"
+	.string "nothing to carry them in.$"
+.endif
 
 BerryTree_EventScript_BerryPocketFull::
 	message BerryTree_Text_BerryPocketFull

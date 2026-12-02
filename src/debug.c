@@ -3959,7 +3959,7 @@ static void DebugAction_PCBag_Fill_PocketKeyItems(u8 taskId)
     static const enum Item sCustomKeyItems[] =
     {
         ITEM_TELEPORT, ITEM_POKEMON_BOX_LINK, ITEM_MACH_BIKE, ITEM_ACRO_BIKE, ITEM_INFINITE_REPEL,
-        ITEM_PACKAGE, ITEM_CAMERA
+        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH
     };
     u32 i;
 

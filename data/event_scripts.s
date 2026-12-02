@@ -1741,3 +1741,4 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/wild_encounter.inc"
 	.include "data/scripts/route_lock.inc"
 	.include "data/scripts/gym_gate.inc"
+	.include "data/scripts/birch_photo_calls.inc"

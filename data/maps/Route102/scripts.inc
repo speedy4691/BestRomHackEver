@@ -32,9 +32,18 @@ Route102_EventScript_SteveRunUp::
 	closemessage
 	call_if_eq VAR_0x8007, 1, Route102_EventScript_SteveStepBackUp
 	call_if_eq VAR_0x8007, 2, Route102_EventScript_SteveStepBackDown
-	applymovement LOCALID_ROUTE102_STEVE, Route102_Movement_SteveRunOut
+	@ Playtest 2026-11-30: he walks home to OLDALE TOWN HOUSE1 and goes in. Its door is at 55,7 in this map's
+	@ coordinates (OLDALE is joined on the right with no offset, so OLDALE x + 50); it's on screen from here.
+	call_if_eq VAR_0x8006, 11, Route102_EventScript_SteveStepUpFromRow11
+	applymovement LOCALID_ROUTE102_STEVE, Route102_Movement_SteveWalkToHouse
+	waitmovement 0
+	opendoor 55, 7
+	waitdooranim
+	applymovement LOCALID_ROUTE102_STEVE, Route102_Movement_SteveEnterHouse
 	waitmovement 0
 	removeobject LOCALID_ROUTE102_STEVE
+	closedoor 55, 7
+	waitdooranim
 	setflag FLAG_STEVE_CAMERA_TALK_DONE
 Route102_EventScript_SteveRunUpDone::
 	setvar VAR_OLDALE_TOWN_STATE, 2
@@ -64,6 +73,27 @@ Route102_EventScript_SteveStepBackDown::
 	applymovement LOCALID_ROUTE102_STEVE, Common_Movement_WalkDown
 	waitmovement 0
 	return
+
+Route102_EventScript_SteveStepUpFromRow11::
+	applymovement LOCALID_ROUTE102_STEVE, Common_Movement_WalkUp
+	waitmovement 0
+	return
+
+@ From 50,10: along the path to OLDALE x 5, then up to the tile below House1's door (55,8).
+Route102_Movement_SteveWalkToHouse:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	step_end
+
+Route102_Movement_SteveEnterHouse:
+	walk_up
+	set_invisible
+	step_end
 
 Route102_Movement_SteveStepDown:
 	walk_fast_down

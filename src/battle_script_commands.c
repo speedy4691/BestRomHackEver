@@ -1,5 +1,6 @@
 #include "global.h"
 #include "photography.h"
+#include "treasure_pickup.h"
 #include "battle.h"
 #include "battle_hold_effects.h"
 #include "battle_message.h"
@@ -2307,6 +2308,9 @@ static void Cmd_getexp(void)
                         else if (gExperienceTables[growthRate][levelCap] < currentExp + gBattleStruct->battlerExpReward)
                             gBattleStruct->battlerExpReward = gExperienceTables[growthRate][levelCap] - currentExp;
                     }
+                    // BestRomHackEver Core #42: the treasure ZIGZAGOON never gains EXP.
+                    if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_IS_TREASURE))
+                        gBattleStruct->battlerExpReward = 0;
 
                     if (IsTradedMon(&gParties[B_TRAINER_PLAYER][*expMonId]))
                     {
@@ -7556,13 +7560,18 @@ static void Cmd_pickup(void)
         {
             species = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_SPECIES_OR_EGG);
             heldItem = GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_HELD_ITEM);
+            // BestRomHackEver Core #42: the treasure ZIGZAGOON only finds items by steps (src/treasure_pickup.c).
+            if (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_IS_TREASURE))
+                continue;
             lvlDivBy10 = (GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_LEVEL)-1) / 10; //Moving this here makes it easier to add in abilities like Honey Gather.
             if (lvlDivBy10 > 9)
                 lvlDivBy10 = 9;
 
             ability = GetSpeciesAbility(species, GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_ABILITY_NUM));
 
+            // BestRomHackEver Core #47: with PICKUP_BY_STEPS, Pickup rolls on steps instead (Battle Pyramid excepted).
             if (ability == ABILITY_PICKUP
+                && (!PICKUP_BY_STEPS || isInPyramid)
                 && species != SPECIES_NONE
                 && species != SPECIES_EGG
                 && heldItem == ITEM_NONE
@@ -7612,6 +7621,23 @@ static void Cmd_pickup(void)
     }
 
     gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+// BestRomHackEver Core #47: one roll on the vanilla level-based Pickup table (used by step-based Pickup).
+enum Item GetPickupTableItem(u32 level)
+{
+    u32 j, rand = Random() % 100, percentTotal = 0;
+    u32 lvlDivBy10 = (level - 1) / 10;
+
+    if (lvlDivBy10 > 9)
+        lvlDivBy10 = 9;
+    for (j = 0; j < ARRAY_COUNT(sPickupTable); j++)
+    {
+        percentTotal += sPickupTable[j].percentage[lvlDivBy10];
+        if (rand < percentTotal)
+            return sPickupTable[j].itemId;
+    }
+    return ITEM_NONE;
 }
 
 // Water and Mud Sport
