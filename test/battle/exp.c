@@ -1,5 +1,6 @@
 #include "global.h"
 #include "test/battle.h"
+#include "config/exp_share.h"
 
 WILD_BATTLE_TEST("Pokemon gain experience after catching a Pokemon (Gen6+)")
 {
@@ -154,7 +155,7 @@ WILD_BATTLE_TEST("Transformed Pokemon gives the experience points of the copied 
     }
 }
 
-#if I_EXP_SHARE_ITEM < GEN_6
+#if I_EXP_SHARE_ITEM < GEN_6 && !EXP_SHARE_TWO_MODES // BestRomHackEver Core #44: EXP. SHARE is a key item, not held
 
 WILD_BATTLE_TEST("Exp Share(held) gives Experience to mons which did not participate in battle")
 {

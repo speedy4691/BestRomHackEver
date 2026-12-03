@@ -1,7 +1,12 @@
 #include "global.h"
+#include "notebook.h"
+#include "exp_share.h"
+#include "wild_encounter.h"
+#include "config/catch_exp.h"
 #include "photography.h"
 #include "treasure_pickup.h"
 #include "battle.h"
+#include "red_eyed.h"
 #include "battle_hold_effects.h"
 #include "battle_message.h"
 #include "battle_anim.h"
@@ -2192,6 +2197,9 @@ static void Cmd_getexp(void)
                     viaExpShare++;
                 }
             }
+            // BestRomHackEver Core #44: the two-mode EXP. SHARE picks who shares instead (src/exp_share.c).
+            if (ExpShare_Prepare(sentInBits, &expShareBits))
+                viaExpShare = 0;
             // Get order of mons getting exp: 1. all mons via sent in, 2. all mons via exp share
             for (u32 i = 0; i < PARTY_SIZE; i++)
             {
@@ -2214,6 +2222,28 @@ static void Cmd_getexp(void)
 
             if (GetConfig(B_TRAINER_EXP_MULTIPLIER) <= GEN_7 && gBattleTypeFlags & BATTLE_TYPE_TRAINER)
                 calculatedExp = (calculatedExp * 150) / 100;
+
+            // BestRomHackEver Core #52: catch EXP multipliers (include/config/catch_exp.h). This runs before
+            // the POKéDEX marks the new catch, so the caught flag still means "owned before this catch".
+            if (CATCH_EXP_MODIFIERS && gBattleScripting.monCaught)
+            {
+                u32 rate = gWildEncounterSlotRate;
+                u32 percent;
+
+                if (rate == 0 || (rate >= CATCH_EXP_UNCOMMON_MIN_RATE && rate < CATCH_EXP_COMMON_MIN_RATE))
+                    percent = CATCH_EXP_UNCOMMON_PERCENT;
+                else if (rate >= CATCH_EXP_COMMON_MIN_RATE)
+                    percent = CATCH_EXP_COMMON_PERCENT;
+                else if (rate >= CATCH_EXP_RARE_MIN_RATE)
+                    percent = CATCH_EXP_RARE_PERCENT;
+                else
+                    percent = CATCH_EXP_VERY_RARE_PERCENT;
+                calculatedExp = calculatedExp * percent / 100;
+                if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(faintedSpecies), FLAG_GET_CAUGHT))
+                    calculatedExp = calculatedExp * CATCH_EXP_ALREADY_CAUGHT_PERCENT / 100;
+                if (calculatedExp == 0)
+                    calculatedExp = 1;
+            }
 
             if (GetConfig(B_SPLIT_EXP) < GEN_6)
             {
@@ -2243,6 +2273,9 @@ static void Cmd_getexp(void)
                     gBattleStruct->expShareExpValue = 1;
             }
 
+            if (ExpShare_IsActive())
+                gBattleStruct->expValue = calculatedExp; // split per POKéMON in case 2 (ExpShare_GetReward)
+
             gBattleScripting.getexpState++;
             gBattleStruct->expOrderId = 0;
             *expMonId = gBattleStruct->expGettersOrder[0];
@@ -2253,9 +2286,14 @@ static void Cmd_getexp(void)
         if (gBattleControllerExecFlags == 0)
         {
             bool32 wasSentOut = (gBattleStruct->expSentInMons & (1u << *expMonId)) != 0;
+            bool32 twoModeShare = ExpShare_IsActive();
+            u32 twoModeReward = 0;
             holdEffect = GetMonHoldEffect(&gParties[B_TRAINER_PLAYER][*expMonId]);
+            if (twoModeShare)
+                twoModeReward = ExpShare_GetReward(*expMonId, gBattleStruct->expValue, gBattleStruct->expSentInMons);
 
-            if ((holdEffect != HOLD_EFFECT_EXP_SHARE && !wasSentOut && !IsGen6ExpShareEnabled())
+            if ((twoModeShare && twoModeReward == 0)
+             || (!twoModeShare && holdEffect != HOLD_EFFECT_EXP_SHARE && !wasSentOut && !IsGen6ExpShareEnabled())
              || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES_OR_EGG) == SPECIES_EGG)
             {
                 gBattleScripting.getexpState = 5;
@@ -2284,12 +2322,15 @@ static void Cmd_getexp(void)
 
                 if (IsValidForBattle(&gParties[B_TRAINER_PLAYER][*expMonId]))
                 {
-                    if (wasSentOut)
+                    if (twoModeShare)
+                        gBattleStruct->battlerExpReward = GetSoftLevelCapExpValue(gParties[B_TRAINER_PLAYER][*expMonId].level, twoModeReward);
+                    else if (wasSentOut)
                         gBattleStruct->battlerExpReward = GetSoftLevelCapExpValue(gParties[B_TRAINER_PLAYER][*expMonId].level, gBattleStruct->expValue);
                     else
                         gBattleStruct->battlerExpReward = 0;
 
-                    if ((holdEffect == HOLD_EFFECT_EXP_SHARE || IsGen6ExpShareEnabled())
+                    if (!twoModeShare
+                        && (holdEffect == HOLD_EFFECT_EXP_SHARE || IsGen6ExpShareEnabled())
                         && (B_SPLIT_EXP < GEN_6 || gBattleStruct->battlerExpReward == 0)) // only give exp share bonus in later gens if the mon wasn't sent out
                     {
                         gBattleStruct->battlerExpReward += GetSoftLevelCapExpValue(gParties[B_TRAINER_PLAYER][*expMonId].level, gBattleStruct->expShareExpValue);
@@ -2326,11 +2367,13 @@ static void Cmd_getexp(void)
                     PREPARE_STRING_BUFFER(gBattleTextBuff2, stringId);
                     PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff3, 6, gBattleStruct->battlerExpReward);
 
-                    if (wasSentOut || holdEffect == HOLD_EFFECT_EXP_SHARE)
+                    // Core #44: in SINGLE mode the pick gets its own message; PARTY mode uses the team line once.
+                    if (wasSentOut || (!twoModeShare && holdEffect == HOLD_EFFECT_EXP_SHARE)
+                     || (twoModeShare && VarGet(VAR_EXP_SHARE_MODE) == EXP_SHARE_MODE_SINGLE))
                     {
                         PrepareStringBattle(STRINGID_PKMNGAINEDEXP, 0);
                     }
-                    else if (IsGen6ExpShareEnabled() && !gBattleStruct->teamGotExpMsgPrinted) // Print 'the rest of your team got exp' message once, when all of the sent-in mons were given experience
+                    else if ((twoModeShare || IsGen6ExpShareEnabled()) && !gBattleStruct->teamGotExpMsgPrinted) // Print 'the rest of your team got exp' message once, when all of the sent-in mons were given experience
                     {
                         gLastUsedItem = ITEM_EXP_SHARE;
                         PrepareStringBattle(STRINGID_TEAMGAINEDEXP, 0);
@@ -5636,7 +5679,10 @@ static void Cmd_forcerandomswitch(void)
     else
     {
         // In normal wild doubles, Roar will always fail if the user's level is less than the target's.
-        if (gBattleMons[gBattlerAttacker].level >= gBattleMons[gBattlerTarget].level)
+        // Core #54: Roar / Whirlwind can't end a red-eyed battle.
+        if (IsRedEyedWildBattle())
+            gBattlescriptCurrInstr = cmd->failInstr;
+        else if (gBattleMons[gBattlerAttacker].level >= gBattleMons[gBattlerTarget].level)
             gBattlescriptCurrInstr = BattleScript_RoarSuccessEndBattle;
         else
             gBattlescriptCurrInstr = cmd->failInstr;
@@ -8462,6 +8508,8 @@ static void Cmd_trysetcaughtmondexflags(void)
     enum Species species = GetMonData(caughtMon, MON_DATA_SPECIES);
     u32 personality = GetMonData(caughtMon, MON_DATA_PERSONALITY);
 
+    Notebook_RecordCaughtNature(GetNature(caughtMon)); // BestRomHackEver Core #50: NOTEBOOK natures page
+
     if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
     {
         gBattlescriptCurrInstr = cmd->failInstr;
@@ -9219,6 +9267,17 @@ void BS_CheckParentalBondCounter(void)
     // Some effects should only happen on the first or second strike of Parental Bond,
     // so a way to check this in battle scripts is useful
     if (gSpecialStatuses[gBattlerAttacker].parentalBondState == cmd->counter && IsBattlerAlive(gBattlerTarget))
+        gBattlescriptCurrInstr = cmd->jumpInstr;
+    else
+        gBattlescriptCurrInstr = cmd->nextInstr;
+}
+
+// Battle script: jump if this is a red-eyed wild battle (skips the faint "Use next POKéMON?" question).
+void BS_JumpIfRedEyedWildBattle(void)
+{
+    NATIVE_ARGS(const u8 *jumpInstr);
+
+    if (IsRedEyedWildBattle())
         gBattlescriptCurrInstr = cmd->jumpInstr;
     else
         gBattlescriptCurrInstr = cmd->nextInstr;

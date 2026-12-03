@@ -1,13 +1,14 @@
 OldaleTown_House1_MapScripts::
 	.byte 0
 
-@ Opening 06: SAFARI GUIDE STEVE gives the PACKAGE once, during Birch's errand. No other dialogue.
+@ Opening 06: SAFARI GUIDE STEVE gives the PACKAGE once, during Birch's errand. Until the player has the CAMERA
+@ he then reminds them to take it to BIRCH (Story dialogue row 3642). He doesn't know the player's name yet.
 OldaleTown_House1_EventScript_Steve::
 	lock
 	faceplayer
 	goto_if_set FLAG_STEVE_CAMERA_TALK_DONE, OldaleTown_House1_EventScript_SteveAfterRunUp
 	goto_if_set FLAG_RECEIVED_CAMERA, OldaleTown_House1_EventScript_SteveCameraTips
-	goto_if_set FLAG_RECEIVED_PACKAGE_FROM_STEVE, OldaleTown_House1_EventScript_SteveEnd
+	goto_if_set FLAG_RECEIVED_PACKAGE_FROM_STEVE, OldaleTown_House1_EventScript_StevePackageReminder
 	goto_if_unset FLAG_OPENING_ERRAND_STARTED, OldaleTown_House1_EventScript_SteveEnd
 	@ Birch's ULTRA BALLS have to be used up first (any ULTRA BALL left in the BAG counts).
 	checkitem ITEM_ULTRA_BALL
@@ -20,6 +21,8 @@ OldaleTown_House1_EventScript_Steve::
 	additem ITEM_PACKAGE
 	setflag FLAG_RECEIVED_PACKAGE_FROM_STEVE
 	waitbuttonpress
+OldaleTown_House1_EventScript_StevePackageReminder::
+	msgbox OldaleTown_House1_Text_StevePackageReminder, MSGBOX_DEFAULT
 	closemessage
 OldaleTown_House1_EventScript_SteveEnd::
 	release
@@ -51,7 +54,7 @@ OldaleTown_House1_Text_LeftPokemonGoesOutFirst:
 
 
 OldaleTown_House1_Text_SteveGivesPackage:
-	.string "Hi there, {PLAYER}!\p"
+	.string "Hi there!\p"
 	.string "Oh, I see, PROF. BIRCH sent you.\p"
 	.string "Yes, he and I explored TARANGIRE\n"
 	.string "NATIONAL PARK together many years\l"
@@ -59,11 +62,15 @@ OldaleTown_House1_Text_SteveGivesPackage:
 	.string "Here, give this to him and tell him to\n"
 	.string "keep an eye out for “BLACK DEATH.”$"
 
+OldaleTown_House1_Text_StevePackageReminder:
+	.string "Don't forget to bring that PACKAGE\n"
+	.string "to PROF. BIRCH!$"
+
 OldaleTown_House1_Text_ReceivedPackage:
 	.string "{PLAYER} received the PACKAGE!$"
 
 OldaleTown_House1_Text_SteveNotYet:
-	.string "Hi there, {PLAYER}!\p"
+	.string "Hi there!\p"
 	.string "Oh, PROF. BIRCH sent you?\p"
 	.string "You've still got some ULTRA BALLS\n"
 	.string "there.\p"

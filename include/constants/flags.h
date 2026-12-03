@@ -66,18 +66,18 @@
 #define FLAG_DEFEATED_OLDALE_FOOTPRINTS_MAN 0x2C // Beat ARTIST VINNY; opens the Oldale west exit (Access gates row 2)
 #define FLAG_BIRCH_PHOTO_QUEST_STARTED 0x2D // Opening 11: Birch's call after the WURMPLE battle (QUEST_BIRCH_PHOTOS)
 #define FLAG_STEVE_CAMERA_TALK_DONE 0x2E // Opening 12: STEVE's CAMERA talk after beating ARTIST VINNY
-#define FLAG_HIDE_ROUTE102_STEVE 0x2F // Opening 12: STEVE's Route 102 object, shown only during his run-up
-#define FLAG_EXP_SHARE_ON    0x30 // Core #44: modern EXP. SHARE switched on (I_EXP_SHARE_FLAG; toggled from the BAG)
+#define FLAG_HIDE_OLDALE_STEVE 0x2F // Opening 12: STEVE's OLDALE TOWN object, shown only while he talks about the CAMERA
+#define FLAG_UNUSED_0x030    0x30 // Was FLAG_EXP_SHARE_ON (modern EXP. SHARE); Core #44 now uses VAR_EXP_SHARE_MODE
 #define FLAG_RECEIVED_TREASURE_ZIGZAGOON 0x31 // Petalburg 01: the gym aide gave the treasure ZIGZAGOON (Core #42)
 #define FLAG_PHOTOGRAPHED_PETALBURG_RATTATA 0x32 // Petalburg 03: photographed the red-eyed RATTATA (also hides it)
 #define FLAG_HIDE_WALLYS_HOUSE_MOM 0x33 // WALLY's mom is in town until the WALLY battle; hides the house copy until then (was the lake REVIVE, removed 2026-11-30)
 #define FLAG_MR_STONE_THANKED_LETTER 0x34 // MR. STONE thanked the player for the LETTER (he no longer gives the EXP. SHARE)
 #define FLAG_RECEIVED_BERRY_POUCH 0x35 // Got the BERRY POUCH in OLDALE TOWN House2 (Core #46: needed to pick BERRIES)
-#define FLAG_UNUSED_0x036    0x36 // Unused Flag
-#define FLAG_UNUSED_0x037    0x37 // Unused Flag
-#define FLAG_UNUSED_0x038    0x38 // Unused Flag
-#define FLAG_UNUSED_0x039    0x39 // Unused Flag
-#define FLAG_UNUSED_0x03A    0x3A // Unused Flag
+#define FLAG_RECEIVED_NOTEBOOK 0x36 // Opening 07: Birch gave the NOTEBOOK (Core #50)
+#define FLAG_ENABLE_STEVE_MATCH_CALL 0x37 // Opening 12: STEVE registers in the POKéNAV after his CAMERA talk
+#define FLAG_CLUE_RED_EYED_UNCATCHABLE 0x38 // NOTEBOOK clue: after the red-eyed WURMPLE battle on Route 103 (Core #50)
+#define FLAG_CLUE_PETALBURG_RATTATA 0x39 // NOTEBOOK clue: after the red-eyed RATTATA battle in PETALBURG (Core #50)
+#define FLAG_HIDE_PETALBURG_RED_EYED_RATTATA 0x3A // Core #54: set when the player WINS the red-eyed RATTATA battle (after its photo)
 #define FLAG_UNUSED_0x03B    0x3B // Unused Flag
 #define FLAG_UNUSED_0x03C    0x3C // Unused Flag
 #define FLAG_UNUSED_0x03D    0x3D // Unused Flag

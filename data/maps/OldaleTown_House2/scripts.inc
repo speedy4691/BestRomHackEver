@@ -38,8 +38,7 @@ OldaleTown_House2_Text_FoundAnyBerries:
 	.string "Found any good BERRIES yet?$"
 
 OldaleTown_House2_Text_BerriesIntoBalls:
-	.string "Did you know BERRIES can be used to\n"
-	.string "make POKé BALLS?\p"
+	.string "I heard there's someone out there\n"
+	.string "who can turn BERRIES into POKé BALLS.\p"
 	.string "Different BERRIES make different\n"
-	.string "kinds of BALLS.\p"
-	.string "Well… not yet. But I'm working on it!$"
+	.string "kinds of BALLS!$"

@@ -4,9 +4,11 @@
 struct ScriptContext;
 
 bool32 IsBattlerRedEyed(enum BattlerId battler);
+bool32 IsRedEyedWildBattle(void);
 void RedEyed_ApplyTint(enum BattlerId battler, bool32 tintBgCopy);
 void RedEyed_StartEntryFlash(enum BattlerId battler);
 void RedEyed_SetWildLeadRedEyed(struct ScriptContext *ctx);
+void RedEyed_SetWildLeadMove(struct ScriptContext *ctx);
 void RedEyed_SetMonRedEyed(struct Pokemon *mon);
 void RedEyed_TintColors(const u16 *src, u16 *dst, u32 count);
 void RedEyed_TintColorsCoeff(const u16 *src, u16 *dst, u32 count, u32 coeff);

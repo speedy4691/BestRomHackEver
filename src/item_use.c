@@ -1,8 +1,12 @@
 #include "global.h"
 #include "photography.h"
 #include "config/photography.h"
+#include "notebook.h"
+#include "exp_share.h"
+#include "config/exp_share.h"
 #include "item_use.h"
 #include "battle.h"
+#include "red_eyed.h"
 #include "battle_anim.h"
 #include "battle_stat_change.h"
 #include "battle_pyramid.h"
@@ -272,6 +276,19 @@ void ItemUseOutOfBattle_Camera(u8 taskId)
         DisplayItemMessage(taskId, FONT_NORMAL, sText_CameraPlaceholder, CloseItemMessage);
 }
 
+// BestRomHackEver Core #50: the NOTEBOOK opens its menu on the field (from the Bag or SELECT).
+static void ItemUseOnFieldCB_Notebook(u8 taskId)
+{
+    Notebook_Open();
+    DestroyTask(taskId);
+}
+
+void ItemUseOutOfBattle_Notebook(u8 taskId)
+{
+    sItemUseOnFieldCB = ItemUseOnFieldCB_Notebook;
+    SetUpItemUseOnFieldCallback(taskId);
+}
+
 // BestRomHackEver Photography: CAMERA from the Bag in a wild battle opens the viewfinder.
 // Leaving it returns to the action menu without using a turn (src/photography.c).
 void ItemUseInBattle_Camera(u8 taskId)
@@ -321,6 +338,40 @@ void ItemUseOutOfBattle_InfiniteRepel(u8 taskId)
         DisplayItemMessage(taskId, FONT_NORMAL, text, CloseItemMessage);
 }
 
+#if EXP_SHARE_TWO_MODES
+// BestRomHackEver Core #44: each use moves the EXP. SHARE on to the next mode, PARTY -> SINGLE -> OFF -> PARTY.
+// SINGLE opens the party screen to pick the POKéMON (ItemUseCB_ExpSharePick); backing out of it leaves it OFF.
+void ItemUseOutOfBattle_ExpShare(u8 taskId)
+{
+    static const u8 sText_ExpShareParty[] = _("The EXP. SHARE is set to PARTY.\nThe whole team will share EXP.{PAUSE_UNTIL_PRESS}");
+    static const u8 sText_ExpShareOff[] = _("The EXP. SHARE is now OFF.{PAUSE_UNTIL_PRESS}");
+    const u8 *text;
+
+    switch (VarGet(VAR_EXP_SHARE_MODE))
+    {
+    case EXP_SHARE_MODE_PARTY:
+        VarSet(VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_OFF);
+        gItemUseCB = ItemUseCB_ExpSharePick;
+        SetUpItemUseCallback(taskId);
+        return;
+    case EXP_SHARE_MODE_SINGLE:
+        VarSet(VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_OFF);
+        PlaySE(SE_PC_OFF);
+        text = sText_ExpShareOff;
+        break;
+    default:
+        VarSet(VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_PARTY);
+        PlaySE(SE_EXP_MAX);
+        text = sText_ExpShareParty;
+        break;
+    }
+
+    if (!gTasks[taskId].data[2]) // to account for pressing select in the overworld
+        DisplayItemMessageOnField(taskId, text, Task_CloseCantUseKeyItemMessage);
+    else
+        DisplayItemMessage(taskId, FONT_NORMAL, text, CloseItemMessage);
+}
+#else
 void ItemUseOutOfBattle_ExpShare(u8 taskId)
 {
 #if I_EXP_SHARE_ITEM >= GEN_6
@@ -345,6 +396,7 @@ void ItemUseOutOfBattle_ExpShare(u8 taskId)
     DisplayDadsAdviceCannotUseItemMessage(taskId, gTasks[taskId].tUsingRegisteredKeyItem);
 #endif
 }
+#endif // EXP_SHARE_TWO_MODES
 
 void ItemUseOutOfBattle_Bike(u8 taskId)
 {
@@ -1444,7 +1496,7 @@ bool32 CannotUseItemsInBattle(enum Item itemId, struct Pokemon *mon)
             cannotUse = TRUE;
         break;
     case EFFECT_ITEM_ESCAPE:
-        if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+        if (gBattleTypeFlags & BATTLE_TYPE_TRAINER || IsRedEyedWildBattle()) // Core #54: POKé DOLL etc. don't work
             cannotUse = TRUE;
         break;
     case EFFECT_ITEM_THROW_BALL:

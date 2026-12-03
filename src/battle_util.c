@@ -1,6 +1,7 @@
 #include "global.h"
 #include "photography.h"
 #include "battle.h"
+#include "red_eyed.h"
 #include "battle_anim.h"
 #include "battle_anim_scripts.h"
 #include "battle_arena.h"
@@ -655,6 +656,9 @@ bool32 TryRunFromBattle(enum BattlerId battler)
     u8 pyramidMultiplier;
     u8 speedVar;
 
+    if (IsRedEyedWildBattle()) // Core #54: no SMOKE BALL / Run Away / speed escape from a red-eyed battle
+        return FALSE;
+
     // If this flag is set, running will never be successful under any circumstances.
     if (FlagGet(WE_FLAG_NO_RUNNING))
         return effect;
@@ -784,9 +788,10 @@ void HandleAction_Run(void)
         }
         else
         {
-            if (GetBattlerHoldEffect(gBattlerAttacker) != HOLD_EFFECT_CAN_ALWAYS_RUN
-             && GetBattlerAbility(gBattlerAttacker) != ABILITY_RUN_AWAY
-             && !CanBattlerEscape(gBattlerAttacker))
+            if (IsRedEyedWildBattle() // Core #54: the red-eyed POKéMON doesn't flee either
+             || (GetBattlerHoldEffect(gBattlerAttacker) != HOLD_EFFECT_CAN_ALWAYS_RUN
+              && GetBattlerAbility(gBattlerAttacker) != ABILITY_RUN_AWAY
+              && !CanBattlerEscape(gBattlerAttacker)))
             {
                 gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_ATTACKER_CANT_ESCAPE;
                 gBattlescriptCurrInstr = BattleScript_PrintFailedToRunString;
@@ -10224,6 +10229,8 @@ bool32 TrySwitchInEjectPack(enum EjectPackTiming timing)
 bool32 EmergencyExitCanBeTriggered(enum BattlerId battler, enum Ability ability)
 {
     if (ability != ABILITY_EMERGENCY_EXIT && ability != ABILITY_WIMP_OUT)
+        return FALSE;
+    if (IsRedEyedWildBattle()) // Core #54: in a wild battle these end the battle, so they're off in red-eyed ones
         return FALSE;
 
     if (IsBattlerAlive(battler)

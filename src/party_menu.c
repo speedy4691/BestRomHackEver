@@ -1,5 +1,6 @@
 #include "global.h"
 #include "malloc.h"
+#include "exp_share.h"
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
@@ -5279,6 +5280,32 @@ static void Task_ClosePartyMenuAfterText(u8 taskId)
             sPartyMenuInternal->exitCallback = NULL;
         Task_ClosePartyMenu(taskId);
     }
+}
+
+// BestRomHackEver Core #44: switching the EXP. SHARE to SINGLE (src/exp_share.c). The picked POKéMON gets the
+// shared EXP. An EGG or the treasure ZIGZAGOON (never gains EXP) can't be picked, and the EXP. SHARE stays OFF.
+void ItemUseCB_ExpSharePick(u8 taskId, TaskFunc task)
+{
+    static const u8 sText_ExpShareSingle[] = _("{STR_VAR_1} will get the shared EXP.\nThe EXP. SHARE is set to SINGLE.{PAUSE_UNTIL_PRESS}");
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
+
+    gPartyMenuUseExitCallback = FALSE;
+    if (GetMonData(mon, MON_DATA_IS_EGG) || GetMonData(mon, MON_DATA_IS_TREASURE))
+    {
+        PlaySE(SE_SELECT);
+        DisplayPartyMenuMessage(gText_WontHaveEffect, TRUE);
+    }
+    else
+    {
+        PlaySE(SE_EXP_MAX);
+        ExpShare_SetPick(mon);
+        VarSet(VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_SINGLE);
+        GetMonNickname(mon, gStringVar1);
+        StringExpandPlaceholders(gStringVar4, sText_ExpShareSingle);
+        DisplayPartyMenuMessage(gStringVar4, TRUE);
+    }
+    ScheduleBgCopyTilemapToVram(2);
+    gTasks[taskId].func = task;
 }
 
 void ItemUseCB_ResetEVs(u8 taskId, TaskFunc task)

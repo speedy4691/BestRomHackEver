@@ -1,5 +1,7 @@
 #include "global.h"
 #include "item.h"
+#include "exp_share.h"
+#include "config/exp_share.h"
 #include "berry.h"
 #include "pokeball.h"
 #include "string_util.h"
@@ -863,6 +865,9 @@ u32 GetItemHoldEffectParam(enum Item itemId)
 
 const u8 *GetItemDescription(enum Item itemId)
 {
+    // BestRomHackEver Core #44: the EXP. SHARE's BAG description shows its current mode.
+    if (EXP_SHARE_TWO_MODES && itemId == ITEM_EXP_SHARE)
+        return ExpShare_GetDescription();
     return gItemsInfo[SanitizeItemId(itemId)].description;
 }
 

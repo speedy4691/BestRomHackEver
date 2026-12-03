@@ -1,4 +1,5 @@
 #include "global.h"
+#include "notebook.h"
 #include "malloc.h"
 #include "battle_anim.h"
 #include "battle_interface.h"
@@ -3098,6 +3099,7 @@ static void TradeMons(u8 playerPartyIdx, u8 partnerPartyIdx)
         ClearMail(&gSaveBlock1Ptr->mail[playerMail]);
 
     SWAP(*playerMon, *partnerMon, sTradeAnim->tempMon);
+    Notebook_RecordMonNature(playerMon); // BestRomHackEver Core #50: traded POKéMON count on the NOTEBOOK natures page
 
     // By default, a Pokémon received from a trade will have 70 Friendship.
     // Eggs use Friendship to track egg cycles, so don't set this on Eggs.

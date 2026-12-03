@@ -17,6 +17,7 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_main.h"
+#include "event_data.h"
 #include "palette.h"
 #include "pokemon.h"
 #include "script.h"
@@ -167,3 +168,44 @@ static void Task_RedEyedPulse(u8 taskId)
         BlendPalette(OBJ_PLTT_ID(battler), 16, coeff, RED_EYED_COLOR);
     }
 }
+
+// Scenes OPENING_10 / PETALBURG_03 (playtest 2026-12-03): give the wild lead (made by setwildbattle) a set move.
+// VAR_0x8004 = move. VAR_0x8005 = TRUE: it knows ONLY that move; FALSE: it learns it on top of its default
+// level-up moves (forgetting the oldest one if all 4 slots are full).
+void RedEyed_SetWildLeadMove(struct ScriptContext *ctx)
+{
+    struct Pokemon *mon = &gParties[B_TRAINER_OPPONENT_A][0];
+    enum Move move = gSpecialVar_0x8004;
+    u32 i;
+
+    if (gSpecialVar_0x8005)
+    {
+        for (i = 0; i < MAX_MON_MOVES; i++)
+            SetMonMoveSlot(mon, MOVE_NONE, i);
+        SetMonMoveSlot(mon, move, 0);
+    }
+    else if (GiveMoveToMon(mon, move) == MON_HAS_MAX_MOVES)
+    {
+        DeleteFirstMoveAndGiveMoveToMon(mon, move);
+    }
+}
+
+// Core #54 (playtest 2026-12-03): a wild battle against a red-eyed POKéMON can't be escaped by either side.
+// Blocked while this is TRUE: RUN, escape items, Run Away / SMOKE BALL (src/battle_main.c), the faint
+// "Use next POKéMON?" question (data/battle_scripts_1.s), Teleport (both sides), Roar / Whirlwind ending the
+// battle, Emergency Exit / Wimp Out, and the wild POKéMON fleeing. Whiteout still works as normal.
+bool32 IsRedEyedWildBattle(void)
+{
+    u32 i;
+
+    if (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_SAFARI))
+        return FALSE;
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gParties[B_TRAINER_OPPONENT_A][i], MON_DATA_SPECIES) != SPECIES_NONE
+         && GetMonData(&gParties[B_TRAINER_OPPONENT_A][i], MON_DATA_IS_RED_EYED))
+            return TRUE;
+    }
+    return FALSE;
+}
+

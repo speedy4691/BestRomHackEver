@@ -9794,8 +9794,19 @@ const struct ItemInfo gItemsInfo[] =
     [ITEM_EXP_SHARE] =
     {
         .name = ITEM_NAME("Exp. Share"),
+    #if EXP_SHARE_TWO_MODES // BestRomHackEver Core #44: two-mode KEY ITEM; the BAG shows the mode (GetItemDescription).
+        .description = COMPOUND_STRING(
+            "Shares EXP with\n"
+            "your team."),
+        .price = 0,
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_PARTY_MENU, // only opens the party screen when switching to SINGLE
+    #else
         .holdEffect = HOLD_EFFECT_EXP_SHARE,
-    #if I_EXP_SHARE_ITEM >= GEN_6
+    #endif
+    #if EXP_SHARE_TWO_MODES
+    #elif I_EXP_SHARE_ITEM >= GEN_6
         .description = COMPOUND_STRING(
             "This device allows\n"
             "all party members\n"
@@ -9812,7 +9823,9 @@ const struct ItemInfo gItemsInfo[] =
         .pocket = POCKET_ITEMS,
         .sortType = ITEM_TYPE_HELD_ITEM,
     #endif
+    #if !EXP_SHARE_TWO_MODES
         .type = ITEM_USE_FIELD,
+    #endif
         .fieldUseFunc = ItemUseOutOfBattle_ExpShare,
         .flingPower = 30,
         .iconPic = gItemIcon_ExpShare,
@@ -14549,6 +14562,24 @@ const struct ItemInfo gItemsInfo[] =
         .fieldUseFunc = ItemUseOutOfBattle_Camera,
         .iconPic = gItemIcon_DevonScope,
         .iconPalette = gItemIconPalette_DevonScope,
+    },
+
+    // BestRomHackEver Core #50: given by PROF. BIRCH with the CAMERA and POKéNAV.
+    [ITEM_NOTEBOOK] =
+    {
+        .name = ITEM_NAME("Notebook"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Notes on clues\n"
+            "and the natures of\n"
+            "caught Pokémon."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_FIELD,
+        .fieldUseFunc = ItemUseOutOfBattle_Notebook,
+        // Placeholder icon until custom art exists.
+        .iconPic = gItemIcon_FameChecker,
+        .iconPalette = gItemIconPalette_FameChecker,
     },
 
     [ITEM_BASEMENT_KEY] =

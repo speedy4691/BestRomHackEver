@@ -1,4 +1,5 @@
 #include "global.h"
+#include "notebook.h"
 #include "pokemon.h"
 #include "egg_hatch.h"
 #include "pokedex.h"
@@ -324,6 +325,7 @@ static void AddHatchedMonToParty(u8 id)
     nationalDexNum = SpeciesToNationalPokedexNum(species);
     GetSetPokedexFlag(nationalDexNum, FLAG_SET_SEEN);
     GetSetPokedexFlag(nationalDexNum, FLAG_SET_CAUGHT);
+    Notebook_RecordMonNature(mon); // BestRomHackEver Core #50: hatched POKéMON count on the NOTEBOOK natures page
 
     GetMonNickname(mon, gStringVar1);
 

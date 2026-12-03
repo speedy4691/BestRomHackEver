@@ -1,6 +1,7 @@
 #include "global.h"
 #include "photography.h"
 #include "battle.h"
+#include "red_eyed.h"
 #include "battle_anim.h"
 #include "battle_ai_main.h"
 #include "battle_ai_record.h"
@@ -3690,7 +3691,7 @@ u8 IsRunningFromBattleImpossible(enum BattlerId battler)
         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_DONT_LEAVE_BIRCH;
         return BATTLE_RUN_FORBIDDEN;
     }
-    if (PhotoStory_IsRoute103WurmpleBattle()) // Opening 10: the red-eyed WURMPLE has to be beaten.
+    if (IsRedEyedWildBattle()) // Core #54: red-eyed battles can't be escaped (was only the Opening 10 WURMPLE).
     {
         gBattleCommunication[MULTISTRING_CHOOSER] = B_MSG_CANT_ESCAPE;
         return BATTLE_RUN_FORBIDDEN;
@@ -5251,6 +5252,7 @@ static void HandleEndTurn_MonFled(void)
 
 static void HandleEndTurn_FinishBattle(void)
 {
+    gWildEncounterSlotRate = 0; // BestRomHackEver Core #52: the next battle's catch EXP starts from "not rolled".
     if (gCurrentActionFuncId == B_ACTION_TRY_FINISH || gCurrentActionFuncId == B_ACTION_FINISHED)
     {
         if (!(gBattleTypeFlags & (BATTLE_TYPE_LINK

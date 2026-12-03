@@ -416,6 +416,12 @@ extern const u8 Debug_EventScript_Opening07[];
 extern const u8 Debug_EventScript_Opening08[];
 extern const u8 Debug_EventScript_Opening09[];
 extern const u8 Debug_EventScript_Opening10[];
+extern const u8 Debug_EventScript_Opening12[];
+void Debug_SetPhotoGradeNative(struct ScriptContext *ctx);
+extern const u8 Debug_EventScript_PetalburgArrive[];
+extern const u8 Debug_EventScript_PetalburgGym[];
+extern const u8 Debug_EventScript_PetalburgAfterWally[];
+extern const u8 Debug_EventScript_PetalburgScott[];
 extern const u8 Debug_EventScript_RedEyedMewtwo[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
@@ -620,7 +626,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_FollowerNPCMenu[] =
 };
 
 // L1: acts on the locked route on the current map.
-// Opening test starts (scenes OPENING_04 to OPENING_10). Use on a new game.
+// Opening test starts (scenes OPENING_04 to PETALBURG_04). Use on a new game.
 static const struct DebugMenuOption sDebugMenu_Actions_OpeningStart[] =
 {
     { COMPOUND_STRING("04 Birch rescue"),  DebugAction_ExecuteScript, Debug_EventScript_Opening04 },
@@ -629,6 +635,11 @@ static const struct DebugMenuOption sDebugMenu_Actions_OpeningStart[] =
     { COMPOUND_STRING("08 Dad send-off"),  DebugAction_ExecuteScript, Debug_EventScript_Opening08 },
     { COMPOUND_STRING("09 Rival battle"),  DebugAction_ExecuteScript, Debug_EventScript_Opening09 },
     { COMPOUND_STRING("10 Wurmple photo"), DebugAction_ExecuteScript, Debug_EventScript_Opening10 },
+    { COMPOUND_STRING("12 Vinny+Steve"),   DebugAction_ExecuteScript, Debug_EventScript_Opening12 },
+    { COMPOUND_STRING("PB arrival"),       DebugAction_ExecuteScript, Debug_EventScript_PetalburgArrive },
+    { COMPOUND_STRING("PB gym WALLY"),     DebugAction_ExecuteScript, Debug_EventScript_PetalburgGym },
+    { COMPOUND_STRING("PB after WALLY"),   DebugAction_ExecuteScript, Debug_EventScript_PetalburgAfterWally },
+    { COMPOUND_STRING("PB SCOTT 5 photos"), DebugAction_ExecuteScript, Debug_EventScript_PetalburgScott },
     { NULL }
 };
 
@@ -3959,7 +3970,7 @@ static void DebugAction_PCBag_Fill_PocketKeyItems(u8 taskId)
     static const enum Item sCustomKeyItems[] =
     {
         ITEM_TELEPORT, ITEM_POKEMON_BOX_LINK, ITEM_MACH_BIKE, ITEM_ACRO_BIKE, ITEM_INFINITE_REPEL,
-        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH
+        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH, ITEM_NOTEBOOK, ITEM_EXP_SHARE
     };
     u32 i;
 
@@ -5062,4 +5073,10 @@ void CheckEWRAMCounters(struct ScriptContext *ctx)
 {
     ConvertIntToDecimalStringN(gStringVar1, gFollowerSteps, STR_CONV_MODE_LEFT_ALIGN, 5);
     ConvertIntToDecimalStringN(gStringVar2, gChainFishingDexNavStreak, STR_CONV_MODE_LEFT_ALIGN, 5);
+}
+
+// Debug starts (data/scripts/debug.inc): give a species a photo grade. VAR_0x8004 = species, VAR_0x8005 = grade.
+void Debug_SetPhotoGradeNative(struct ScriptContext *ctx)
+{
+    SetPhotoGrade(gSpecialVar_0x8004, gSpecialVar_0x8005);
 }

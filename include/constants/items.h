@@ -1057,6 +1057,7 @@ enum __attribute__((packed)) Item
     ITEM_INFINITE_REPEL = 875,
     ITEM_PACKAGE = 876,
     ITEM_CAMERA = 877,
+    ITEM_NOTEBOOK = 878,
 
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,

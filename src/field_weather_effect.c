@@ -1,4 +1,5 @@
 #include "global.h"
+#include "daily_weather.h"
 #include "battle_anim.h"
 #include "event_object_movement.h"
 #include "fieldmap.h"
@@ -2527,7 +2528,9 @@ u8 GetSavedWeather(void)
 void SetSavedWeatherFromCurrMapHeader(void)
 {
     enum OverworldWeather oldWeather = gSaveBlock1Ptr->weather;
-    gSaveBlock1Ptr->weather = TranslateWeatherNum(gMapHeader.weather);
+    // BestRomHackEver Core #45: maps in include/config/daily_weather.h use today's rolled weather instead.
+    gSaveBlock1Ptr->weather = TranslateWeatherNum(DailyWeather_Get(gSaveBlock1Ptr->location.mapGroup,
+                                                                   gSaveBlock1Ptr->location.mapNum, gMapHeader.weather));
     UpdateRainCounter(gSaveBlock1Ptr->weather, oldWeather);
 }
 

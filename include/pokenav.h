@@ -208,6 +208,7 @@ enum
     MC_HEADER_GLACIA,
     MC_HEADER_DRAKE,
     MC_HEADER_WALLACE,
+    MC_HEADER_STEVE, // BestRomHackEver: SAFARI GUIDE STEVE (Story dialogue row 3708)
     MC_HEADER_COUNT
 };
 
