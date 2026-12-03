@@ -1,0 +1,15 @@
+// BestRomHackEver Feature Plan Core #50: NOTEBOOK CLUES page.
+// One row per clue: the clue shows once its story flag is set, in this order.
+// The title is the list entry (keep it short, about 12 characters); the text is shown in the box at the
+// bottom of the screen (up to 3 lines of about 30 characters, split with \n).
+//
+// Example:
+//     { FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE, COMPOUND_STRING("Red WURMPLE"), COMPOUND_STRING("It got stronger every turn.\nIt couldn't be caught.") },
+//
+// Keep the { 0 } row last: it marks the end of the list.
+static const struct NotebookClue sNotebookClues[] =
+{
+    { FLAG_CLUE_RED_EYED_UNCATCHABLE, COMPOUND_STRING("Red glow"), COMPOUND_STRING("Red-glowing POKéMON can't be\ncaught and are unnaturally strong.") },
+    { FLAG_CLUE_PETALBURG_RATTATA, COMPOUND_STRING("PETALBURG"), COMPOUND_STRING("A red-glowing POKéMON attacking the\nPETALBURG POKéMON CENTER was\njumping up and down.") },
+    { 0 },
+};

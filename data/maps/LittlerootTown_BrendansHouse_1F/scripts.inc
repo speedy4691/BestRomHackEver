@@ -345,7 +345,8 @@ PlayersHouse_1F_Text_BillTVSpecialOver:
 
 PlayersHouse_1F_Text_GoIntroduceYourselfNextDoor:
 	.string "DAD: One of mom's friends is next door,\n"
-	.string "PROF. BIRCH.$"
+	.string "PROF. BIRCH.\p"
+	.string "Maybe you should go meet him.$"
 
 PlayersHouse_1F_Text_SeeYouHoney:
 	.string "DAD: See you, {PLAYER}!$"

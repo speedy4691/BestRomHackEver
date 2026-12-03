@@ -640,7 +640,7 @@ gSpecials::
 	def_special CheckAddCoins
 	def_special BufferCurrentLevelCap
 	def_special BufferNextGymGateSpecies
-	def_special GetRoute102SteveRunUpPath
 	def_special GiveTreasureZigzagoon
+	def_special Notebook_BackfillNatures
 	def_special GetPhotographedSpeciesCountSpecial
 	def_special GetRedEyedPhotoCount

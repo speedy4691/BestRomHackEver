@@ -353,6 +353,7 @@ static void (*const sMovementTypeCallbacks[])(struct Sprite *) =
     [MOVEMENT_TYPE_APPROACH_PLAYER_OWE] = MovementType_OverworldWildEncounter_ApproachPlayer,
     [MOVEMENT_TYPE_DESPAWN_OWE] = MovementType_OverworldWildEncounter_Despawn,
     [MOVEMENT_TYPE_JUMP_IN_PLACE_DOWN] = MovementType_JumpInPlace,
+    [MOVEMENT_TYPE_JUMP_IN_PLACE_LEFT] = MovementType_JumpInPlace,
 };
 
 static const bool8 sMovementTypeHasRange[NUM_MOVEMENT_TYPES] = {
@@ -489,6 +490,7 @@ const u8 gInitialMovementTypeFacingDirections[NUM_MOVEMENT_TYPES] = {
     [MOVEMENT_TYPE_APPROACH_PLAYER_OWE] = DIR_SOUTH,
     [MOVEMENT_TYPE_DESPAWN_OWE] = DIR_SOUTH,
     [MOVEMENT_TYPE_JUMP_IN_PLACE_DOWN] = DIR_SOUTH,
+    [MOVEMENT_TYPE_JUMP_IN_PLACE_LEFT] = DIR_WEST,
 };
 
 #include "data/object_events/object_event_graphics_info_pointers.h"

@@ -813,17 +813,33 @@ PetalburgCity_EventScript_LakeJesus::
 	end
 
 @ PETALBURG_03: red-eyed RATTATA by the POKéMON CENTER. Normal red-eyed wild battle (can't be caught, CAMERA works).
-@ The first shot graded Photographed or better sets FLAG_PHOTOGRAPHED_PETALBURG_RATTATA (src/photography.c); after
-@ that battle it's gone.
+@ The first shot graded Photographed or better sets FLAG_PHOTOGRAPHED_PETALBURG_RATTATA (src/photography.c). It's
+@ hidden (FLAG_HIDE_PETALBURG_RED_EYED_RATTATA) only after a battle the player WINS, once that photo exists.
 PetalburgCity_EventScript_RedEyedRattata::
 	lock
 	faceplayer
 	playmoncry SPECIES_RATTATA, CRY_MODE_NORMAL
 	waitmoncry
-	setwildbattle SPECIES_RATTATA, 6
+	@ Playtest 2026-12-03: lvl 8 (round 2: was 9), knows HYPER FANG on top of its default moves.
+	setwildbattle SPECIES_RATTATA, 8
 	callnative RedEyed_SetWildLeadRedEyed
+	setvar VAR_0x8004, MOVE_HYPER_FANG
+	setvar VAR_0x8005, FALSE
+	callnative RedEyed_SetWildLeadMove
 	dowildbattle
+	@ Core #54: the battle can't be escaped, so the script only gets here after a WIN (a whiteout warps away and
+	@ the RATTATA stays; a photo taken in that battle still counts). NOTEBOOK clue (row 3710) after the first win.
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_ne VAR_RESULT, B_OUTCOME_WON, PetalburgCity_EventScript_RedEyedRattataStays
+	goto_if_set FLAG_CLUE_PETALBURG_RATTATA, PetalburgCity_EventScript_RedEyedRattataClueDone
+	delay 30
+	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_CLUE_PETALBURG_RATTATA
+PetalburgCity_EventScript_RedEyedRattataClueDone::
+	@ It leaves after a win once its photo exists (this battle or an earlier one); without one it stays to retry.
 	goto_if_unset FLAG_PHOTOGRAPHED_PETALBURG_RATTATA, PetalburgCity_EventScript_RedEyedRattataStays
+	setflag FLAG_HIDE_PETALBURG_RED_EYED_RATTATA
 	removeobject LOCALID_PETALBURG_RED_EYED_RATTATA
 	call EventScript_BirchRedEyedPhotoCall
 PetalburgCity_EventScript_RedEyedRattataStays::
@@ -847,7 +863,7 @@ PetalburgCity_EventScript_ScottGiveExpShare::
 	giveitem ITEM_EXP_SHARE
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECEIVED_EXP_SHARE
-	setflag FLAG_EXP_SHARE_ON
+	setvar VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_PARTY @ Core #44: starts in PARTY mode
 	msgbox PetalburgCity_Text_ScottExplainExpShare, MSGBOX_DEFAULT
 	closemessage
 	setvar VAR_SCOTT_PETALBURG_ENCOUNTER, 1
@@ -900,11 +916,7 @@ PetalburgCity_Text_LakeJesus:
 	.string "JESUS: Oh, the water? Walking on it\n"
 	.string "is easier than it looks.\p"
 	.string "You just have to have a little\n"
-	.string "faith.\p"
-	.string "…And know where the path is.\p"
-	.string "Start 2 steps to my left. Then go\n"
-	.string "2 up, 1 right, 4 up, 1 left\l"
-	.string "and 1 up.$"
+	.string "faith.$"
 
 PetalburgCity_Text_StormingOnRoute104:
 	.string "It's been storming like crazy on\n"
@@ -929,15 +941,13 @@ PetalburgCity_Text_ScottAskForPhotos:
 	.string "I'll make it worth your while!$"
 
 PetalburgCity_Text_ScottFiveAlready:
-	.string "SCOTT: Wow, 5 different POKéMON\n"
-	.string "already!\p"
+	.string "SCOTT: Wow, you've photographed\n"
+	.string "5 POKéMON already!\p"
 	.string "Nice shooting, {PLAYER}.\n"
 	.string "Here, take this.$"
 
 PetalburgCity_Text_ScottExplainExpShare:
-	.string "SCOTT: With it on, your whole team\n"
-	.string "gets EXP, not just the one that\l"
-	.string "battled.\p"
-	.string "You can switch it on and off\n"
-	.string "in your BAG.\p"
+	.string "SCOTT: Use it from your BAG to share\n"
+	.string "EXP with your whole team, or pick\l"
+	.string "one POKéMON to train up.\p"
 	.string "Keep it up. I'll be watching!$"

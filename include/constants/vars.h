@@ -266,9 +266,12 @@
 #define VAR_ROXANNE_CALL_STEP_COUNTER                    0x40F4
 #define VAR_SCOTT_BF_CALL_STEP_COUNTER                   0x40F5
 #define VAR_RIVAL_RAYQUAZA_CALL_STEP_COUNTER             0x40F6
-#define VAR_UNUSED_0x40F7                                0x40F7 // Unused Var
-#define VAR_UNUSED_0x40F8                                0x40F8 // Unused Var
-#define VAR_UNUSED_0x40F9                                0x40F9 // Unused Var
+#define VAR_EXP_SHARE_MODE                               0x40F7 // BestRomHackEver Core #44: EXP_SHARE_MODE_* below
+#define EXP_SHARE_MODE_OFF    0
+#define EXP_SHARE_MODE_PARTY  1
+#define EXP_SHARE_MODE_SINGLE 2
+#define VAR_EXP_SHARE_PICK_LO                            0x40F8 // Core #44: personality (low half) of the SINGLE-mode POKéMON
+#define VAR_EXP_SHARE_PICK_HI                            0x40F9 // Core #44: personality (high half) of the SINGLE-mode POKéMON
 #define VAR_UNUSED_0x40FA                                0x40FA // Unused Var
 #define VAR_UNUSED_0x40FB                                0x40FB // Unused Var
 #define VAR_UNUSED_0x40FC                                0x40FC // Unused Var

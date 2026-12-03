@@ -634,55 +634,55 @@ Debug_EventScript_InflictStatus1_Text_KO:
 	.string "KO$"
 
 Debug_EventScript_ChangeNature_Text_Hardy:
-	.string "Hardy$"
+	.string "Plain$"
 Debug_EventScript_ChangeNature_Text_Lonely:
-	.string "Lonely$"
+	.string "Reckless$"
 Debug_EventScript_ChangeNature_Text_Brave:
-	.string "Brave$"
+	.string "Hulking$"
 Debug_EventScript_ChangeNature_Text_Adamant:
-	.string "Adamant$"
+	.string "Brawny$"
 Debug_EventScript_ChangeNature_Text_Naughty:
-	.string "Naughty$"
+	.string "Rowdy$"
 Debug_EventScript_ChangeNature_Text_Bold:
-	.string "Bold$"
+	.string "Stout$"
 Debug_EventScript_ChangeNature_Text_Docile:
-	.string "Docile$"
+	.string "Even$"
 Debug_EventScript_ChangeNature_Text_Relaxed:
-	.string "Relaxed$"
+	.string "Stoic$"
 Debug_EventScript_ChangeNature_Text_Impish:
-	.string "Impish$"
+	.string "Guarded$"
 Debug_EventScript_ChangeNature_Text_Lax:
-	.string "Lax$"
+	.string "Armored$"
 Debug_EventScript_ChangeNature_Text_Timid:
-	.string "Timid$"
+	.string "Skittish$"
 Debug_EventScript_ChangeNature_Text_Hasty:
-	.string "Hasty$"
+	.string "Daring$"
 Debug_EventScript_ChangeNature_Text_Serious:
-	.string "Serious$"
+	.string "Steady$"
 Debug_EventScript_ChangeNature_Text_Jolly:
-	.string "Jolly$"
+	.string "Sprightly$"
 Debug_EventScript_ChangeNature_Text_Naive:
-	.string "Naive$"
+	.string "Restless$"
 Debug_EventScript_ChangeNature_Text_Modest:
-	.string "Modest$"
+	.string "Bookish$"
 Debug_EventScript_ChangeNature_Text_Mild:
-	.string "Mild$"
+	.string "Dreamy$"
 Debug_EventScript_ChangeNature_Text_Quiet:
-	.string "Quiet$"
+	.string "Pensive$"
 Debug_EventScript_ChangeNature_Text_Bashful:
-	.string "Bashful$"
+	.string "Average$"
 Debug_EventScript_ChangeNature_Text_Rash:
-	.string "Rash$"
+	.string "Fiery$"
 Debug_EventScript_ChangeNature_Text_Calm:
-	.string "Calm$"
+	.string "Serene$"
 Debug_EventScript_ChangeNature_Text_Gentle:
-	.string "Gentle$"
+	.string "Tender$"
 Debug_EventScript_ChangeNature_Text_Sassy:
-	.string "Sassy$"
+	.string "Patient$"
 Debug_EventScript_ChangeNature_Text_Careful:
-	.string "Careful$"
+	.string "Wary$"
 Debug_EventScript_ChangeNature_Text_Quirky:
-	.string "Quirky$"
+	.string "Mellow$"
 
 Debug_EventScript_EWRAMCounters::
 	callnative CheckEWRAMCounters
@@ -856,8 +856,8 @@ DebugEventScript_PrintWeekday_Text_0:
 
 @ ---------------------------------------------------------------------------------------------
 @ Opening test starts (Utilities > Start at opening…). Use on a new game. Each start sets
-@ everything the earlier opening scenes would have set, gives a Hoenn Treecko (Lv 5) as the
-@ starter, then warps to where the scene starts. Each Debug_Opening_After* sets the state right
+@ everything the earlier opening scenes would have set, gives the party (06 to 10: MUDKIP lvl 8;
+@ 12 and later: MUDKIP lvl 10 + HOOTHOOT lvl 10), then warps to where the scene starts. Each Debug_Opening_After* sets the state right
 @ after that scene and calls the one before it.
 Debug_Opening_AfterIntro:
 	call PlayersHouse_EventScript_SetFamilyFlags
@@ -894,8 +894,7 @@ Debug_Opening_AfterLabTalk:
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_BEDROOM
 	setvar VAR_ROUTE101_STATE, 3
 	setvar VAR_STARTER_REGION, 0 @ Hoenn
-	setvar VAR_STARTER_MON, 0
-	givemon SPECIES_TREECKO, 5
+	setvar VAR_STARTER_MON, 2 @ Water slot: MUDKIP (the party itself comes from Debug_Opening_GiveParty*)
 	additem ITEM_ULTRA_BALL, 2
 	setflag FLAG_OPENING_ERRAND_STARTED
 	clearflag FLAG_HIDE_ROUTE_101_BOY
@@ -925,6 +924,9 @@ Debug_Opening_AfterLabReturn:
 	setflag FLAG_HAS_MATCH_CALL
 	setflag FLAG_ADDED_MATCH_CALL_TO_POKENAV
 	setflag FLAG_ENABLE_PROF_BIRCH_MATCH_CALL
+	additem ITEM_NOTEBOOK
+	setflag FLAG_RECEIVED_NOTEBOOK
+	special Notebook_BackfillNatures
 	setvar VAR_REGISTER_BIRCH_STATE, 2
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setflag FLAG_ADVENTURE_STARTED
@@ -953,6 +955,53 @@ Debug_Opening_AfterRival:
 	setvar VAR_ROUTE101_STATE, 5
 	return
 
+@ Debug party (Chase 2026-12-03). Given first, so the NOTEBOOK backfill sees it.
+Debug_Opening_GivePartyEarly:
+	givemon SPECIES_MUDKIP, 8
+	return
+
+Debug_Opening_GivePartyLate:
+	givemon SPECIES_MUDKIP, 10
+	givemon SPECIES_HOOTHOOT, 10
+	return
+
+@ OPENING_10 won: the red-eyed WURMPLE photographed and beaten, NOTEBOOK clue, BIRCH's call (OPENING_11) done.
+Debug_Opening_AfterWurmple:
+	call Debug_Opening_AfterRival
+	setvar VAR_0x8004, SPECIES_WURMPLE
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	callnative Debug_SetPhotoGradeNative
+	setflag FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE
+	setflag FLAG_HIDE_ROUTE_103_RED_EYED_WURMPLE
+	setflag FLAG_CLUE_RED_EYED_UNCATCHABLE
+	setflag FLAG_BIRCH_PHOTO_QUEST_STARTED
+	setrespawn HEAL_LOCATION_OLDALE_TOWN
+	return
+
+@ OPENING_12 done: ARTIST VINNY beaten, STEVE's CAMERA talk done and STEVE in the POKéNAV.
+Debug_Opening_AfterSteveTalk:
+	call Debug_Opening_AfterWurmple
+	settrainerflag TRAINER_OLDALE_FOOTPRINTS_MAN
+	setflag FLAG_DEFEATED_OLDALE_FOOTPRINTS_MAN
+	setflag FLAG_STEVE_CAMERA_TALK_DONE
+	setflag FLAG_ENABLE_STEVE_MATCH_CALL
+	setvar VAR_OLDALE_TOWN_STATE, 2
+	return
+
+@ PETALBURG_01 done: WALLY beaten in the GYM, treasure ZIGZAGOON received (west exit open).
+Debug_Petalburg_AfterWally:
+	call Debug_Opening_AfterSteveTalk
+	setflag FLAG_VISITED_PETALBURG_CITY
+	settrainerflag TRAINER_WALLY_PETALBURG
+	setflag FLAG_HIDE_PETALBURG_GYM_WALLY
+	clearflag FLAG_HIDE_WALLYS_HOUSE_MOM
+	setvar VAR_PETALBURG_GYM_STATE, 2
+	setvar VAR_PETALBURG_CITY_STATE, 3
+	special GiveTreasureZigzagoon
+	setflag FLAG_RECEIVED_TREASURE_ZIGZAGOON
+	setrespawn HEAL_LOCATION_PETALBURG_CITY
+	return
+
 @ OPENING_04: Littleroot, just below the exit. Walk north into Route 101.
 Debug_EventScript_Opening04::
 	call Debug_Opening_AfterIntro
@@ -962,6 +1011,7 @@ Debug_EventScript_Opening04::
 
 @ OPENING_06: inside Oldale House 1. Talk to STEVE.
 Debug_EventScript_Opening06::
+	call Debug_Opening_GivePartyEarly
 	call Debug_Opening_AfterLabTalk
 	warp MAP_OLDALE_TOWN_HOUSE1, 0
 	waitstate
@@ -969,6 +1019,7 @@ Debug_EventScript_Opening06::
 
 @ OPENING_07: in Birch's lab, below Birch. Talk to him.
 Debug_EventScript_Opening07::
+	call Debug_Opening_GivePartyEarly
 	call Debug_Opening_AfterSteve
 	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 5
 	waitstate
@@ -976,6 +1027,7 @@ Debug_EventScript_Opening07::
 
 @ OPENING_08: outside the lab door. Walk to the town exit.
 Debug_EventScript_Opening08::
+	call Debug_Opening_GivePartyEarly
 	call Debug_Opening_AfterLabReturn
 	warp MAP_LITTLEROOT_TOWN, 2
 	waitstate
@@ -983,6 +1035,7 @@ Debug_EventScript_Opening08::
 
 @ OPENING_09: Littleroot, just below the exit, after Dad's send-off. Walk north onto Route 101.
 Debug_EventScript_Opening09::
+	call Debug_Opening_GivePartyEarly
 	call Debug_Opening_AfterSendoff
 	warp MAP_LITTLEROOT_TOWN, 11, 3
 	waitstate
@@ -990,8 +1043,62 @@ Debug_EventScript_Opening09::
 
 @ OPENING_10: Route 103, just below the red-eyed WURMPLE.
 Debug_EventScript_Opening10::
+	call Debug_Opening_GivePartyEarly
 	call Debug_Opening_AfterRival
 	warp MAP_ROUTE103, 10, 4
+	waitstate
+	end
+
+@ OPENING_10 won -> OPENING_12: Oldale, east of ARTIST VINNY at the west exit. Talk to him (or walk to the exit);
+@ after the battle STEVE comes out of his house.
+Debug_EventScript_Opening12::
+	call Debug_Opening_GivePartyLate
+	call Debug_Opening_AfterWurmple
+	warp MAP_OLDALE_TOWN, 3, 10
+	waitstate
+	end
+
+@ PETALBURG arrival: east edge of PETALBURG CITY (RATTATA by the POKéMON CENTER, GYM, SCOTT, west exit still shut).
+Debug_EventScript_PetalburgArrive::
+	call Debug_Opening_GivePartyLate
+	call Debug_Opening_AfterSteveTalk
+	setrespawn HEAL_LOCATION_PETALBURG_CITY
+	warp MAP_PETALBURG_CITY, 28, 17
+	waitstate
+	end
+
+@ PETALBURG_01: just below the GYM door. Walk in for the aide + WALLY scene.
+Debug_EventScript_PetalburgGym::
+	call Debug_Opening_GivePartyLate
+	call Debug_Opening_AfterSteveTalk
+	setrespawn HEAL_LOCATION_PETALBURG_CITY
+	warp MAP_PETALBURG_CITY, 15, 9
+	waitstate
+	end
+
+@ After WALLY: below the GYM door, with the treasure ZIGZAGOON; the west exit to ROUTE 104 is open.
+Debug_EventScript_PetalburgAfterWally::
+	call Debug_Opening_GivePartyLate
+	call Debug_Petalburg_AfterWally
+	warp MAP_PETALBURG_CITY, 15, 9
+	waitstate
+	end
+
+@ PETALBURG_04: as above, plus 5 species photographed (WURMPLE, POOCHYENA, ZIGZAGOON, WINGULL, TAILLOW),
+@ standing in front of SCOTT. Talk to him for the EXP. SHARE.
+Debug_EventScript_PetalburgScott::
+	call Debug_Opening_GivePartyLate
+	call Debug_Petalburg_AfterWally
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	setvar VAR_0x8004, SPECIES_POOCHYENA
+	callnative Debug_SetPhotoGradeNative
+	setvar VAR_0x8004, SPECIES_ZIGZAGOON
+	callnative Debug_SetPhotoGradeNative
+	setvar VAR_0x8004, SPECIES_WINGULL
+	callnative Debug_SetPhotoGradeNative
+	setvar VAR_0x8004, SPECIES_TAILLOW
+	callnative Debug_SetPhotoGradeNative
+	warp MAP_PETALBURG_CITY, 13, 13
 	waitstate
 	end
 

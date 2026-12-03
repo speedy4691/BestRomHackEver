@@ -200,7 +200,9 @@ BerryTree_EventScript_NoBerryPouch::
 
 BerryTree_Text_NoBerryPouch:
 	.string "There are BERRIES here, but you have\n"
-	.string "nothing to carry them in.$"
+	.string "nothing to carry them in.\p"
+	.string "In this ROM hack, I recommend\n"
+	.string "chatting with every NPC!$"
 .endif
 
 BerryTree_EventScript_BerryPocketFull::

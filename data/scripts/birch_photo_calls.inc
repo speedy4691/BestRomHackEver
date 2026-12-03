@@ -69,3 +69,7 @@ Text_BirchRedEyedPhotoCall4:
 	.string "surprise for you!\p"
 	.string "… … … … … …\n"
 	.string "… … … … … Click!$"
+
+@ BestRomHackEver Core #50 (Story dialogue rows 3709-3710): shown after a battle that adds a NOTEBOOK clue.
+gText_AddedNoteToNotebook::
+	.string "{PLAYER} added a note to the NOTEBOOK.$"

@@ -189,6 +189,9 @@ PetalburgCity_Gym_EventScript_ZigzagoonTransferredToPC::
 	end
 
 PetalburgCity_Gym_EventScript_ZigzagoonFanfare::
+	@ The nickname prompt (gText_NicknameThisPokemon) reads STR_VAR_1: without this it showed whatever was left
+	@ in it (playtest 2026-12-03: "300" with a full party).
+	bufferspeciesname STR_VAR_1, SPECIES_ZIGZAGOON
 	bufferspeciesname STR_VAR_2, SPECIES_ZIGZAGOON
 	playfanfare MUS_OBTAIN_ITEM
 	message PetalburgCity_Gym_Text_ReceivedZigzagoon

@@ -369,6 +369,21 @@ static const struct MatchCallStructNPC sScottMatchCallHeader =
     }
 };
 
+// BestRomHackEver Story dialogue row 3708: SAFARI GUIDE STEVE, registered at the end of his CAMERA talk
+// (Opening 12). Same line at every story point for now. His CHECK page (sCheckPageOverrides) shows the HIKER pic.
+static const struct MatchCallStructNPC sSteveMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_OLDALE_TOWN,
+    .flag = FLAG_ENABLE_STEVE_MATCH_CALL,
+    .desc = COMPOUND_STRING("SAFARI GUIDE"),
+    .name = COMPOUND_STRING("STEVE"),
+    .textData = (const match_call_text_data_t[]) {
+        { MatchCall_Text_Steve, ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+        MATCH_CALL_TEXT_END
+    }
+};
+
 static const struct MatchCallStructTrainer sRoxanneMatchCallHeader =
 {
     .type = MC_TYPE_LEADER,
@@ -581,7 +596,8 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_PHOEBE]     = {.leader = &sPhoebeMatchCallHeader},
     [MC_HEADER_GLACIA]     = {.leader = &sGlaciaMatchCallHeader},
     [MC_HEADER_DRAKE]      = {.leader = &sDrakeMatchCallHeader},
-    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader}
+    [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
+    [MC_HEADER_STEVE]      = {.npc    = &sSteveMatchCallHeader}
 };
 
 static bool32 (*const sMatchCallGetEnabledFuncs[])(match_call_t) = {
@@ -687,6 +703,18 @@ static const struct MatchCallCheckPageOverride sCheckPageOverrides[] = {
         .facilityClass = FACILITY_CLASS_MAY,
         .flag = 0xFFFF,
         .flavorTexts = MCFLAVOR(May)
+    },
+    {
+        // BestRomHackEver: STEVE's CHECK page, with his HIKER pic (his overworld sprite is the HIKER).
+        .idx = MC_HEADER_STEVE,
+        .facilityClass = FACILITY_CLASS_HIKER,
+        .flag = 0xFFFF,
+        .flavorTexts = {
+            [CHECK_PAGE_STRATEGY] = COMPOUND_STRING("Patience gets the shot!"),
+            [CHECK_PAGE_POKEMON]  = COMPOUND_STRING("I shoot pictures, not moves."),
+            [CHECK_PAGE_INTRO_1]  = COMPOUND_STRING("BIRCH BOI and I explored"),
+            [CHECK_PAGE_INTRO_2]  = COMPOUND_STRING("TARANGIRE together!")
+        }
     }
 };
 

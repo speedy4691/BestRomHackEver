@@ -19,7 +19,7 @@ Route103_EventScript_OpenAlteringCave::
 
 @ Opening 09: the vanilla Route 103 rival battle was removed; the rival battles at the Littleroot exit.
 
-@ Opening 10: with the CAMERA, the red-eyed WURMPLE starts a wild battle (lvl 3). In battle (src/photography.c,
+@ Opening 10: with the CAMERA, the red-eyed WURMPLE starts a wild battle (lvl 6, only BUG BITE). In battle (src/photography.c,
 @ src/battle_main.c): no running; until a shot of it is at least "photographed", only the CAMERA (L) works,
 @ with extra shots after the usual 3. That shot sets FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE (opens the Oldale gate).
 @ Winning hides the WURMPLE and PROF. BIRCH calls (Opening 11). Losing is a normal whiteout; it battles again.
@@ -29,13 +29,24 @@ Route103_EventScript_RedEyedWurmple::
 	playmoncry SPECIES_WURMPLE, CRY_MODE_NORMAL
 	waitmoncry
 	goto_if_unset FLAG_RECEIVED_CAMERA, Route103_EventScript_RedEyedWurmpleNoCamera
-	setwildbattle SPECIES_WURMPLE, 3
+	@ Playtest 2026-12-03: lvl 6, knows ONLY BUG BITE.
+	setwildbattle SPECIES_WURMPLE, 6
 	callnative RedEyed_SetWildLeadRedEyed
+	setvar VAR_0x8004, MOVE_BUG_BITE
+	setvar VAR_0x8005, TRUE
+	callnative RedEyed_SetWildLeadMove
 	dowildbattle
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, Route103_EventScript_RedEyedWurmpleNotBeaten
 	setflag FLAG_HIDE_ROUTE_103_RED_EYED_WURMPLE
 	removeobject LOCALID_ROUTE103_RED_EYED_MON
+	@ Story dialogue row 3709: first NOTEBOOK clue, before BIRCH's call.
+	goto_if_set FLAG_CLUE_RED_EYED_UNCATCHABLE, Route103_EventScript_RedEyedWurmpleClueDone
+	delay 30
+	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_CLUE_RED_EYED_UNCATCHABLE
+Route103_EventScript_RedEyedWurmpleClueDone::
 	goto_if_set FLAG_BIRCH_PHOTO_QUEST_STARTED, Route103_EventScript_RedEyedWurmpleNotBeaten
 	delay 30
 	pokenavcall Route103_Text_BirchFirstPhotoCall

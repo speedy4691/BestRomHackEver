@@ -523,6 +523,15 @@ LittlerootTown_ProfessorBirchsLab_EventScript_LabReturn::
 	delay 30
 	setflag FLAG_ENABLE_PROF_BIRCH_MATCH_CALL
 	setvar VAR_REGISTER_BIRCH_STATE, 2
+	@ Feature Plan Core #50: the NOTEBOOK (clues and natures).
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_LabReturnNotebook, MSGBOX_DEFAULT
+	playfanfare MUS_OBTAIN_ITEM
+	message LittlerootTown_ProfessorBirchsLab_Text_ReceivedNotebook
+	waitmessage
+	waitfanfare
+	additem ITEM_NOTEBOOK
+	setflag FLAG_RECEIVED_NOTEBOOK
+	special Notebook_BackfillNatures @ Core #50: natures of the starter etc. go on the NATURES page
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_LabReturnCountingOnYou, MSGBOX_DEFAULT
 	setvar VAR_BIRCH_LAB_STATE, 5
 	setflag FLAG_ADVENTURE_STARTED
@@ -749,11 +758,24 @@ LittlerootTown_ProfessorBirchsLab_Text_BirchEnjoysRivalsHelpToo:
 	.string "There's a lot of love there.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_LikeYouToHavePokemon:
-	.string "PROF. BIRCH: Thanks for the help,\n"
-	.string "{PLAYER}{KUN}.\p"
-	.string "I went out without POKéMON since the\n"
-	.string "ULTRA BALL never fails to catch\l"
-	.string "POKéMON on ROUTE 101.\p"
+	.string "PROF. BIRCH: Oh, you must be\n"
+	.string "{PLAYER}{KUN}!\p"
+	.string "It's a pleasure to meet you.\n"
+	.string "You really saved me out there.\p"
+	.string "I've known your mother for many\n"
+	.string "years.\p"
+	.string "Not only is she one of the most\n"
+	.string "clever software designers in the\l"
+	.string "region, she's an incredible\l"
+	.string "TRAINER as well.\p"
+	.string "She probably could have beaten the\n"
+	.string "ELITE FOUR if she wanted to.\p"
+	.string "But she decided to spend her time\n"
+	.string "designing software to help all\l"
+	.string "TRAINERS and their POKéMON.\p"
+	.string "Anyway, I went out without POKéMON\n"
+	.string "since the ULTRA BALL never fails to\l"
+	.string "catch POKéMON on ROUTE 101.\p"
 	.string "But I've never seen a POKéMON acting\n"
 	.string "like this before…\p"
 	.string "It couldn't be caught!\p"
@@ -1103,6 +1125,15 @@ LittlerootTown_ProfessorBirchsLab_Text_LabReturnExplainPokenav:
 LittlerootTown_ProfessorBirchsLab_Text_LabReturnRegisteredBirch:
 	.string "Registered PROF. BIRCH in the\n"
 	.string "POKéNAV.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_LabReturnNotebook:
+	.string "Oh, and one more thing.\n"
+	.string "Take this NOTEBOOK.\p"
+	.string "If you find anything out there,\n"
+	.string "log it in here.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_ReceivedNotebook:
+	.string "{PLAYER} received the NOTEBOOK!$"
 
 LittlerootTown_ProfessorBirchsLab_Text_ErrandPokedex:
 	.string "Oh, and I ordered this for my research,\n"

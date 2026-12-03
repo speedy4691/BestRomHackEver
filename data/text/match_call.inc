@@ -2022,6 +2022,24 @@ MatchCall_Text_Dad::
 	.string "from her.\p"
 	.string "Anyway, take care out there!$"
 
+@ BestRomHackEver Story dialogue MatchCall_Steve (row 3708): calling STEVE repeats his CAMERA run-up info.
+MatchCall_Text_Steve::
+	.string "STEVE: Hey, {PLAYER}!\p"
+	.string "Remember, there's more to that CAMERA\n"
+	.string "than research.\p"
+	.string "Once you've taken a picture of a\n"
+	.string "POKéMON, you'll know more about every\l"
+	.string "one of that kind you meet after.\p"
+	.string "In battle, press SELECT to see its\n"
+	.string "nature and ability.\p"
+	.string "Take a good picture and you'll see\n"
+	.string "its IVs (how strong it could get)\l"
+	.string "too.\p"
+	.string "The better your picture, the better\n"
+	.string "the ones you find, and they'll be\l"
+	.string "easier to catch too!\p"
+	.string "Say hi to BIRCH BOI for me!$"
+
 MatchCall_Text_Mom1::
 	.string "MOM: Your father and you…\n"
 	.string "Everyone is captivated by POKéMON.\p"
