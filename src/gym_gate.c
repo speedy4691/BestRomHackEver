@@ -20,7 +20,7 @@ struct GymGate
 
 static const struct GymGate sGymGates[] =
 {
-    { MAP_RUSTBORO_CITY_GYM,      FLAG_BADGE01_GET, 0,                3 }, // Roxanne (slice test value)
+    { MAP_RUSTBORO_CITY_GYM,      FLAG_BADGE01_GET, 0,               15 }, // Roxanne (Level caps and gates H2)
     { MAP_DEWFORD_TOWN_GYM,       FLAG_BADGE02_GET, FLAG_BADGE01_GET, 0 },
     { MAP_MAUVILLE_CITY_GYM,      FLAG_BADGE03_GET, FLAG_BADGE02_GET, 0 },
     { MAP_LAVARIDGE_TOWN_GYM_1F,  FLAG_BADGE04_GET, FLAG_BADGE03_GET, 0 },

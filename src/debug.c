@@ -422,6 +422,8 @@ extern const u8 Debug_EventScript_PetalburgArrive[];
 extern const u8 Debug_EventScript_PetalburgGym[];
 extern const u8 Debug_EventScript_PetalburgAfterWally[];
 extern const u8 Debug_EventScript_PetalburgScott[];
+extern const u8 Debug_EventScript_PetalburgWoods[];
+extern const u8 Debug_EventScript_PetalburgWoodsGrunt[];
 extern const u8 Debug_EventScript_RedEyedMewtwo[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
@@ -640,6 +642,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_OpeningStart[] =
     { COMPOUND_STRING("PB gym WALLY"),     DebugAction_ExecuteScript, Debug_EventScript_PetalburgGym },
     { COMPOUND_STRING("PB after WALLY"),   DebugAction_ExecuteScript, Debug_EventScript_PetalburgAfterWally },
     { COMPOUND_STRING("PB SCOTT 5 photos"), DebugAction_ExecuteScript, Debug_EventScript_PetalburgScott },
+    { COMPOUND_STRING("WOODS +SLAKOTH"),    DebugAction_ExecuteScript, Debug_EventScript_PetalburgWoods },
+    { COMPOUND_STRING("WOODS MAGMA scene"),  DebugAction_ExecuteScript, Debug_EventScript_PetalburgWoodsGrunt },
     { NULL }
 };
 
@@ -3970,7 +3974,7 @@ static void DebugAction_PCBag_Fill_PocketKeyItems(u8 taskId)
     static const enum Item sCustomKeyItems[] =
     {
         ITEM_TELEPORT, ITEM_POKEMON_BOX_LINK, ITEM_MACH_BIKE, ITEM_ACRO_BIKE, ITEM_INFINITE_REPEL,
-        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH, ITEM_NOTEBOOK, ITEM_EXP_SHARE
+        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH, ITEM_EXP_SHARE
     };
     u32 i;
 

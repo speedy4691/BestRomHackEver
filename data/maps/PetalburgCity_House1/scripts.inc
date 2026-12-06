@@ -11,7 +11,14 @@ PetalburgCity_House1_Text_StrongestMakeTheRules:
 	.string "TRAINERS get to make the rules.\p"
 	.string "I told him there's more to life\n"
 	.string "than power.\p"
-	.string "He didn't listen.$"
+	.string "He didn't listen.\p"
+	@ Line 2 (row 3738, 2026-12-04): explains headbutt trees (Core #56).
+	.string "My son used to headbutt trees when\n"
+	.string "he was little.\p"
+	.string "Sometimes a POKéMON would fall\n"
+	.string "right out!\p"
+	.string "Keep an eye out for trees that look\n"
+	.string "a little different from the rest.$"
 
 PetalburgCity_House1_EventScript_Woman::
 	msgbox PetalburgCity_House1_Text_GoOnAdventure, MSGBOX_NPC

@@ -11,5 +11,7 @@ static const struct NotebookClue sNotebookClues[] =
 {
     { FLAG_CLUE_RED_EYED_UNCATCHABLE, COMPOUND_STRING("Red glow"), COMPOUND_STRING("Red-glowing POKéMON can't be\ncaught and are unnaturally strong.") },
     { FLAG_CLUE_PETALBURG_RATTATA, COMPOUND_STRING("PETALBURG"), COMPOUND_STRING("A red-glowing POKéMON attacking the\nPETALBURG POKéMON CENTER was\njumping up and down.") },
+    { FLAG_CLUE_TREE_OF_LIFE, COMPOUND_STRING("TREE OF LIFE"), COMPOUND_STRING("A red-glowing POKéMON was found\nnext to the TREE OF LIFE just after\nit had been damaged.") },
+    { FLAG_CLUE_WOODS_WATCHER, COMPOUND_STRING("THE WATCHER"), COMPOUND_STRING("A POKéMON nobody recognized appeared\nfrom the trees after the DEVON worker\nleft, looked at me, then disappeared.") },
     { 0 },
 };

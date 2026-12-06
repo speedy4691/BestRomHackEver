@@ -273,6 +273,9 @@ struct SaveBlock3
     u8 photoGrades[ROUND_BITS_TO_BYTES(NUM_SPECIES * 2)];
     // BestRomHackEver Core #50: natures seen on caught POKéMON, 1 bit per nature (NOTEBOOK, src/notebook.c).
     u32 naturesCaught;
+    // BestRomHackEver PETALBURG_WOODS_04 step 3: CELEBI statue sliding puzzle in progress, 4 bits per cell
+    // (src/celebi_puzzle.c; valid when FLAG_CELEBI_PUZZLE_STARTED is set).
+    u8 celebiPuzzle[8];
 #if APRICORN_TREE_COUNT > 0
     u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif

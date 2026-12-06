@@ -64,11 +64,12 @@ PetalburgCity_Mart_EventScript_Man::
 	msgbox PetalburgCity_Mart_Text_TakeSomeAntidotesWithYou, MSGBOX_NPC
 	end
 
+@ Story dialogue row 3711 (2026-12-03): CELEBI is the forest guardian.
 PetalburgCity_Mart_Text_WeakWillGrowStronger:
-	.string "Even if a POKéMON is weak now,\n"
-	.string "it will grow stronger.\p"
-	.string "The most important thing is love!\n"
-	.string "Love for your POKéMON!$"
+	.string "The old folks say CELEBI is the\n"
+	.string "guardian of PETALBURG WOODS.\p"
+	.string "As long as it's there, the land stays\n"
+	.string "fertile and the trees bear fruit.$"
 
 PetalburgCity_Mart_Text_RepelIsUseful:
 	.string "Do you use REPEL?\n"

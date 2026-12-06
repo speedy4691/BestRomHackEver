@@ -56,6 +56,10 @@ extern const struct RematchTrainer gRematchTable[REMATCH_TABLE_ENTRIES];
 
 extern TrainerBattleParameter gTrainerBattleParameter;
 extern bool8 gIsTrainerRebattle;
+
+// Core #57: a rebattle (talking to an already beaten trainer) pays this percent of the normal prize money.
+// EXP is never reduced for rebattles (level caps still apply).
+#define REBATTLE_MONEY_PERCENT 10
 extern u16 gPartnerTrainerId;
 
 #define TRAINER_BATTLE_PARAM gTrainerBattleParameter.params

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "petalburg_woods.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
 #include "battle_setup.h"
@@ -1775,6 +1776,14 @@ void UpdateTimeOfDay(bool32 updateBlend)
             gTimeBlend.startBlend = gTimeBlend.endBlend = gTimeOfDayBlend[TIME_DAY];
         }
         gTimeOfDay = TIME_DAY;
+    }
+
+    // PETALBURG_WOODS_03: the sick WOODS always look like dusk. Only the tint changes; gTimeOfDay keeps the clock.
+    if (updateBlend && SickForest_IsAlwaysDusk())
+    {
+        gTimeBlend.startBlend = gTimeBlend.endBlend = gTimeOfDayBlend[TIME_EVENING];
+        gTimeBlend.weight = DEFAULT_WEIGHT;
+        gTimeBlend.altWeight = DEFAULT_WEIGHT / 2;
     }
 }
 

@@ -13,6 +13,7 @@
 #include "main.h"
 #include "malloc.h"
 #include "menu.h"
+#include "notebook.h"
 #include "battle_message.h"
 #include "battle_bg.h"
 #include "palette.h"
@@ -27,6 +28,7 @@
 #include "trainer_pokemon_sprites.h"
 #include "window.h"
 #include "config/photography.h"
+#include "constants/characters.h"
 #include "constants/items.h"
 #include "constants/maps.h"
 #include "constants/species.h"
@@ -90,6 +92,7 @@ static const u16 sRedEyedPhotoFlags[] =
 {
     FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE,
     FLAG_PHOTOGRAPHED_PETALBURG_RATTATA,
+    FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM,
 };
 
 // specialvar: how many red-eyed POKéMON have been photographed (BIRCH's calls).
@@ -214,14 +217,50 @@ void PhotoReward_BoostIvs(struct Pokemon *mon)
     CalculateMonStats(mon);
 }
 
-static u8 *AppendIv(u8 *str, const u8 *label, struct Pokemon *mon, u32 data)
+// Photography row 60: IV colours. The battle text palette (BG palette 5) has red at index 1 but no green, so
+// green and the two shadows go into its unused indices 5-7 while the panel is open.
+#define PHOTO_IV_GREEN          5
+#define PHOTO_IV_GREEN_SHADOW   6
+#define PHOTO_IV_RED            1
+#define PHOTO_IV_RED_SHADOW     7
+#define PHOTO_IV_HIGH           24 // 24-31 (top quarter) green
+#define PHOTO_IV_LOW            7  // 0-7 (bottom quarter) red
+
+static void LoadPhotoInfoIvColors(void)
 {
-    str = StringCopy(str, label);
-    return ConvertIntToDecimalStringN(str, GetMonData(mon, data), STR_CONV_MODE_LEFT_ALIGN, 2);
+    static const u16 sColors[] = { RGB(0, 18, 0), RGB(19, 27, 19), RGB(31, 22, 22) };
+    LoadPalette(&sColors[0], BG_PLTT_ID(5) + PHOTO_IV_GREEN, PLTT_SIZEOF(2));
+    LoadPalette(&sColors[2], BG_PLTT_ID(5) + PHOTO_IV_RED_SHADOW, PLTT_SIZEOF(1));
 }
 
-// Info panel over the battle scene, opened with SELECT on the action menu of a wild battle.
-//   Any wild POKéMON: name and type(s).
+static u8 *AppendTextColor(u8 *str, u8 fg, u8 shadow)
+{
+    *str++ = EXT_CTRL_CODE_BEGIN;
+    *str++ = EXT_CTRL_CODE_COLOR;
+    *str++ = fg;
+    *str++ = EXT_CTRL_CODE_BEGIN;
+    *str++ = EXT_CTRL_CODE_SHADOW;
+    *str++ = shadow;
+    *str = EOS;
+    return str;
+}
+
+static u8 *AppendIv(u8 *str, const u8 *label, struct Pokemon *mon, u32 data)
+{
+    u32 iv = GetMonData(mon, data);
+
+    str = StringCopy(str, label);
+    if (iv >= PHOTO_IV_HIGH)
+        str = AppendTextColor(str, PHOTO_IV_GREEN, PHOTO_IV_GREEN_SHADOW);
+    else if (iv <= PHOTO_IV_LOW)
+        str = AppendTextColor(str, PHOTO_IV_RED, PHOTO_IV_RED_SHADOW);
+    str = ConvertIntToDecimalStringN(str, iv, STR_CONV_MODE_LEFT_ALIGN, 2);
+    return AppendTextColor(str, TEXT_DYNAMIC_COLOR_4, TEXT_DYNAMIC_COLOR_6); // back to the panel's normal colours
+}
+
+// Info panel over the battle scene, opened with SELECT on the action menu of a wild or trainer battle.
+//   Any POKéMON:      name and type(s), seen or not (Photography row 59).
+//   Trainer POKéMON:  type only, nothing else.
 //   Photographed+:    also nature and ability.
 //   Good+:            also IVs.
 // It borrows the move description window (B_WIN_MOVE_DESCRIPTION, only used from the move menu),
@@ -302,7 +341,11 @@ static void DrawPhotoInfo(enum BattlerId battler)
     }
     PrintPhotoInfoLine(0, line);
 
-    if (grade == PHOTO_GRADE_NONE)
+    if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+    {
+        // Photography row 59: a trainer's POKéMON shows its type only.
+    }
+    else if (grade == PHOTO_GRADE_NONE)
     {
         PrintPhotoInfoLine(1, COMPOUND_STRING("Photograph it to learn more."));
     }
@@ -343,7 +386,8 @@ static void DrawPhotoInfo(enum BattlerId battler)
 
 static bool32 IsPhotoInfoBattle(void)
 {
-    return !(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK
+    // Photography row 59: trainer battles too (type only there). Not link battles or special battle modes.
+    return !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK
                                | BATTLE_TYPE_GHOST | BATTLE_TYPE_CATCH_TUTORIAL | BATTLE_TYPE_SAFARI));
 }
 
@@ -365,6 +409,16 @@ bool32 PhotoStory_IsPetalburgRattataBattle(void)
         && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_PETALBURG_CITY)
         && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_PETALBURG_CITY)
         && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES) == SPECIES_RATTATA
+        && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_RED_EYED);
+}
+
+// PETALBURG_WOODS_04: the red-eyed BRELOOM guarding the tree of life (scripted from the overworld object).
+bool32 PhotoStory_IsPetalburgWoodsBreloomBattle(void)
+{
+    return !(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_SAFARI))
+        && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_PETALBURG_WOODS)
+        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_PETALBURG_WOODS)
+        && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES) == SPECIES_BRELOOM
         && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_RED_EYED);
 }
 
@@ -429,6 +483,7 @@ bool32 PhotoInfo_TryOpen(void)
             sPhotoInfoSavedTop = GetWindowAttribute(PHOTO_INFO_WINDOW, WINDOW_TILEMAP_TOP);
             SetWindowAttribute(PHOTO_INFO_WINDOW, WINDOW_TILEMAP_TOP, PHOTO_INFO_TILEMAP_TOP);
             LoadMessageBoxAndBorderGfx();
+            LoadPhotoInfoIvColors();
             DrawStdWindowFrame(PHOTO_INFO_WINDOW, FALSE);
             DrawPhotoInfo(battler);
             PlaySE(SE_SELECT);
@@ -976,10 +1031,16 @@ static void TakePhoto(void)
 
     ScoreShot(&score);
     upgraded = TryUpgradePhotoGrade(sVf->species, score.grade);
+    // Core #50: a battle photo graded Photographed or better also fills in that POKeMON's nature in the NOTEBOOK
+    // (the same point the SELECT panel starts showing its nature).
+    if (sVf->inBattle && score.grade >= PHOTO_GRADE_PHOTOGRAPHED)
+        Notebook_RecordCaughtNature(GetNature(GetBattlerMon(GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT))));
     if (sVf->inBattle && score.grade >= PHOTO_GRADE_PHOTOGRAPHED && PhotoStory_IsRoute103WurmpleBattle())
         FlagSet(FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE);
     if (sVf->inBattle && score.grade >= PHOTO_GRADE_PHOTOGRAPHED && PhotoStory_IsPetalburgRattataBattle())
         FlagSet(FLAG_PHOTOGRAPHED_PETALBURG_RATTATA);
+    if (sVf->inBattle && score.grade >= PHOTO_GRADE_PHOTOGRAPHED && PhotoStory_IsPetalburgWoodsBreloomBattle())
+        FlagSet(FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM);
     if (sVf->shotsLeft != UNLIMITED_SHOTS)
     {
         sVf->shotsLeft--;

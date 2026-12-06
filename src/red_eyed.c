@@ -17,6 +17,7 @@
 #include "battle.h"
 #include "battle_anim.h"
 #include "battle_main.h"
+#include "battle_setup.h"
 #include "event_data.h"
 #include "palette.h"
 #include "pokemon.h"
@@ -24,6 +25,7 @@
 #include "task.h"
 #include "util.h"
 #include "red_eyed.h"
+#include "constants/opponents.h"
 #include "constants/rgb.h"
 
 #define RED_EYED_COLOR          RGB(31, 2, 2)
@@ -188,6 +190,59 @@ void RedEyed_SetWildLeadMove(struct ScriptContext *ctx)
     {
         DeleteFirstMoveAndGiveMoveToMon(mon, move);
     }
+}
+
+// PETALBURG_WOODS_04: give the wild lead (made by setwildbattle) exactly these moves, in this order.
+// VAR_0x8004..VAR_0x8007 = moves (MOVE_NONE leaves a slot empty).
+void RedEyed_SetWildLeadMoves(struct ScriptContext *ctx)
+{
+    struct Pokemon *mon = &gParties[B_TRAINER_OPPONENT_A][0];
+
+    SetMonMoveSlot(mon, gSpecialVar_0x8004, 0);
+    SetMonMoveSlot(mon, gSpecialVar_0x8005, 1);
+    SetMonMoveSlot(mon, gSpecialVar_0x8006, 2);
+    SetMonMoveSlot(mon, gSpecialVar_0x8007, 3);
+}
+
+// Trainers whose whole team is red-eyed (red aura and +1 Atk / +1 Sp. Atk every turn, like wild ones).
+// Their POKeMON also come out from beside the trainer instead of from a POKe BALL (RedEyed_IsSendOutWithoutBall).
+static const u16 sRedEyedTrainers[] =
+{
+    TRAINER_GRUNT_PETALBURG_WOODS, // PETALBURG_WOODS_05: the TEAM MAGMA GRUNT (red-eyed POOCHYENA and ZUBAT)
+};
+
+static bool32 IsRedEyedTrainer(u32 trainerId)
+{
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sRedEyedTrainers); i++)
+    {
+        if (sRedEyedTrainers[i] == trainerId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+void RedEyed_TryMarkTrainerParty(struct Pokemon *party, u32 trainerId)
+{
+    u32 i;
+
+    if (!IsRedEyedTrainer(trainerId))
+        return;
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&party[i], MON_DATA_SPECIES) != SPECIES_NONE)
+            RedEyed_SetMonRedEyed(&party[i]);
+    }
+}
+
+// TRUE for an opposing battler whose trainer is in sRedEyedTrainers: no POKe BALL send-out animation.
+bool32 RedEyed_IsSendOutWithoutBall(enum BattlerId battler)
+{
+    if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER) || IsOnPlayerSide(battler))
+        return FALSE;
+    return IsRedEyedTrainer(GetBattlerPosition(battler) == B_POSITION_OPPONENT_RIGHT && (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
+                            ? TRAINER_BATTLE_PARAM.opponentB : TRAINER_BATTLE_PARAM.opponentA);
 }
 
 // Core #54 (playtest 2026-12-03): a wild battle against a red-eyed POKéMON can't be escaped by either side.

@@ -13,83 +13,54 @@ Route104_PrettyPetalFlowerShop_EventScript_MoveShopOwner::
 	setobjectxyperm LOCALID_FLOWER_SHOP_OWNER, 4, 6
 	end
 
+@ Playtest 2026-12-04 #3: the shop is going under (the WOODS sickness reaches the shop before the player can, so
+@ these are the only lines). Owner: only her bankruptcy line (no BERRY talk, no decoration shop); she still counts
+@ as met (that moves her behind the counter after badge 3).
 Route104_PrettyPetalFlowerShop_EventScript_ShopOwner::
 	lock
 	faceplayer
-	goto_if_set FLAG_TEMP_1, Route104_PrettyPetalFlowerShop_EventScript_SellDecorations
-	msgbox Route104_PrettyPetalFlowerShop_Text_ThisIsPrettyPetalFlowerShop, MSGBOX_DEFAULT
-	goto_if_set FLAG_MET_PRETTY_PETAL_SHOP_OWNER, Route104_PrettyPetalFlowerShop_EventScript_AlreadyMet
 	setflag FLAG_MET_PRETTY_PETAL_SHOP_OWNER
-	msgbox Route104_PrettyPetalFlowerShop_Text_IntroLearnAboutBerries, MSGBOX_YESNO
-	call_if_eq VAR_RESULT, YES, Route104_PrettyPetalFlowerShop_EventScript_ExplainBerries
-	call_if_eq VAR_RESULT, NO, Route104_PrettyPetalFlowerShop_EventScript_DontExplainBerries
+	msgbox Route104_PrettyPetalFlowerShop_Text_OwnerPanics, MSGBOX_DEFAULT
 	release
 	end
 
-Route104_PrettyPetalFlowerShop_EventScript_AlreadyMet::
-	msgbox Route104_PrettyPetalFlowerShop_Text_LearnAboutBerries, MSGBOX_YESNO
-	call_if_eq VAR_RESULT, YES, Route104_PrettyPetalFlowerShop_EventScript_ExplainBerries
-	call_if_eq VAR_RESULT, NO, Route104_PrettyPetalFlowerShop_EventScript_DontExplainBerries
-	release
-	end
-
-Route104_PrettyPetalFlowerShop_EventScript_ExplainBerries::
-	msgbox Route104_PrettyPetalFlowerShop_Text_BerriesExplanation, MSGBOX_DEFAULT
-	return
-
-Route104_PrettyPetalFlowerShop_EventScript_DontExplainBerries::
-	msgbox Route104_PrettyPetalFlowerShop_Text_FlowersBringHappiness, MSGBOX_DEFAULT
-	return
-
-Route104_PrettyPetalFlowerShop_EventScript_SellDecorations::
-	message gText_PlayerWhatCanIDoForYou
-	waitmessage
-	pokemartdecoration2 Route104_PrettyPetalFlowerShop_Pokemart_Plants
-	msgbox gText_PleaseComeAgain, MSGBOX_DEFAULT
-	release
-	end
-
-	.align 2
-Route104_PrettyPetalFlowerShop_Pokemart_Plants:
-	.2byte DECOR_RED_PLANT
-	.2byte DECOR_TROPICAL_PLANT
-	.2byte DECOR_PRETTY_FLOWERS
-	.2byte DECOR_COLORFUL_PLANT
-	.2byte DECOR_BIG_PLANT
-	.2byte DECOR_GORGEOUS_PLANT
-	pokemartlistend
-
+@ Story dialogue 3760: gives the WAILMER PAIL with new lines, then repeats only her last line.
 Route104_PrettyPetalFlowerShop_EventScript_WailmerPailGirl::
 	lock
 	faceplayer
-	goto_if_unset FLAG_RECEIVED_WAILMER_PAIL, Route104_PrettyPetalFlowerShop_EventScript_GiveWailmerPail
-	msgbox Route104_PrettyPetalFlowerShop_Text_WailmerPailExplanation, MSGBOX_DEFAULT
-	release
-	end
-
-Route104_PrettyPetalFlowerShop_EventScript_GiveWailmerPail::
-	msgbox Route104_PrettyPetalFlowerShop_Text_YouCanHaveThis, MSGBOX_DEFAULT
+	goto_if_set FLAG_RECEIVED_WAILMER_PAIL, Route104_PrettyPetalFlowerShop_EventScript_WailmerPailGirlAfter
+	msgbox Route104_PrettyPetalFlowerShop_Text_UselessToMeNow, MSGBOX_DEFAULT
 	giveitem ITEM_WAILMER_PAIL
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	msgbox Route104_PrettyPetalFlowerShop_Text_WailmerPailExplanation, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_WAILMER_PAIL
+Route104_PrettyPetalFlowerShop_EventScript_WailmerPailGirlAfter::
+	msgbox Route104_PrettyPetalFlowerShop_Text_GrowBerriesElsewhere, MSGBOX_DEFAULT
 	release
 	end
 
+@ Story dialogue 3761 area: no daily BERRY any more, just her line about the power line.
 Route104_PrettyPetalFlowerShop_EventScript_RandomBerryGirl::
-	lock
-	faceplayer
-	dotimebasedevents
-	goto_if_set FLAG_DAILY_FLOWER_SHOP_RECEIVED_BERRY, Route104_PrettyPetalFlowerShop_EventScript_AlreadyReceivedBerry
-	msgbox Route104_PrettyPetalFlowerShop_Text_ImGrowingFlowers, MSGBOX_DEFAULT
-	giverandomberry BERRY_ID_CHERI, BERRY_ID_PERSIM
-	goto_if_eq VAR_RESULT, 0, Common_EventScript_ShowBagIsFull
-	setflag FLAG_DAILY_FLOWER_SHOP_RECEIVED_BERRY
-	msgbox Route104_PrettyPetalFlowerShop_Text_MachineMixesBerries, MSGBOX_DEFAULT
-	release
+	msgbox Route104_PrettyPetalFlowerShop_Text_ElectricPokemonMovedIn, MSGBOX_NPC
 	end
 
-Route104_PrettyPetalFlowerShop_EventScript_AlreadyReceivedBerry::
-	msgbox Route104_PrettyPetalFlowerShop_Text_MachineMixesBerries, MSGBOX_DEFAULT
-	release
-	end
+Route104_PrettyPetalFlowerShop_Text_UselessToMeNow:
+	.string "Well, looks like this is useless\n"
+	.string "to me now.$"
+
+Route104_PrettyPetalFlowerShop_Text_GrowBerriesElsewhere:
+	.string "Hopefully you can find somewhere\n"
+	.string "else that can grow BERRIES.$"
+
+Route104_PrettyPetalFlowerShop_Text_ElectricPokemonMovedIn:
+	.string "First all the electric POKéMON\n"
+	.string "moved in out back when we installed\l"
+	.string "the power line, and now this?$"
+
+Route104_PrettyPetalFlowerShop_Text_OwnerPanics:
+	.string "Oh no, oh no…\p"
+	.string "All our flowers and BERRIES come\n"
+	.string "from the soil by PETALBURG WOODS,\l"
+	.string "and it's all wilting!\p"
+	.string "If this keeps up, we'll be bankrupt\n"
+	.string "in no time!$"
+

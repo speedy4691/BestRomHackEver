@@ -10,6 +10,7 @@
 #include "event_data.h"
 #include "item.h"
 #include "pokemon.h"
+#include "caps.h"
 #include "config/exp_share.h"
 #include "constants/items.h"
 
@@ -65,10 +66,17 @@ static u32 GetPickSlot(void)
     return PARTY_SIZE;
 }
 
-// Can this party slot take a share? (The treasure ZIGZAGOON never gains EXP, so it doesn't soak one up.)
+// Can this party slot take a share? Only POKéMON that can still gain EXP: not EGGs or fainted ones, not the
+// treasure ZIGZAGOON (never gains EXP) and not one already at the level cap, so none of them soaks up a share.
 static bool32 CanTakeShare(u32 partyId)
 {
-    return IsValidForBattle(&gParties[B_TRAINER_PLAYER][partyId]) && !GetMonData(&gParties[B_TRAINER_PLAYER][partyId], MON_DATA_IS_TREASURE);
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][partyId];
+    u32 level;
+
+    if (!IsValidForBattle(mon) || GetMonData(mon, MON_DATA_IS_EGG) || GetMonData(mon, MON_DATA_IS_TREASURE))
+        return FALSE;
+    level = GetMonData(mon, MON_DATA_LEVEL);
+    return level < MAX_LEVEL && level < GetCurrentLevelCap();
 }
 
 // Returns TRUE if the two-mode EXP. SHARE changes this EXP. *shareBits = slots that weren't sent in but get EXP.
@@ -91,12 +99,12 @@ bool32 ExpShare_Prepare(u32 sentInBits, u32 *shareBits)
                 sShareBits |= 1u << i;
         }
         if (sShareBits == 0)
-            return FALSE; // nobody else to share with: normal EXP
+            return FALSE; // nobody can take the share: normal EXP, so the battler keeps 100%
         break;
     case EXP_SHARE_MODE_SINGLE:
         sPickSlot = GetPickSlot();
         if (sPickSlot >= PARTY_SIZE || !CanTakeShare(sPickSlot))
-            return FALSE; // pick can't take it: normal EXP
+            return FALSE; // the pick can't take it: it gets nothing, the battler keeps 100%
         if (!(sentInBits & (1u << sPickSlot)))
             sShareBits = 1u << sPickSlot;
         break;

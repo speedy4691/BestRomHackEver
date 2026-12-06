@@ -315,11 +315,12 @@ Route104_Text_HaleyIntro:
 Route104_Text_HaleyDefeat:
 	.string "I shouldn't have battled…$"
 
+@ BestRomHackEver Trainer dialogue row 534 (post-battle): where she caught her POKeMON.
 Route104_Text_HaleyPostBattle:
-	.string "If you're faced with a decision and\n"
-	.string "you let someone else choose for you,\l"
-	.string "you will regret it, however things\l"
-	.string "turn out.$"
+	.string "I caught these POKéMON behind the\n"
+	.string "flower shop!\p"
+	.string "There are all kinds of electric\n"
+	.string "POKéMON back there.$"
 
 Route104_Text_HaleyRegister1:
 	.string "You're strong, but should I register\n"
@@ -388,9 +389,12 @@ Route104_Text_CindyIntro:
 Route104_Text_CindyDefeat:
 	.string "Oh, my!$"
 
+@ BestRomHackEver Story dialogue (Route104_EventScript_Cindy post-battle): rare POKéMON she's seen.
 Route104_Text_CindyPostBattle:
-	.string "“Hello” is the beginning of “good-bye.”\n"
-	.string "I hope we meet again.$"
+	.string "Have you seen the TEDDIURSA in this\n"
+	.string "grass? They're so hard to find!\p"
+	.string "Sometimes a WINGULL lands here\n"
+	.string "from the sea, too.$"
 
 Route104_Text_CindyRegister1:
 	.string "Hello, we meet again.\p"
@@ -423,9 +427,11 @@ Route104_Text_DarianIntro:
 Route104_Text_DarianDefeat:
 	.string "What the…$"
 
+@ BestRomHackEver Story dialogue (Route104_EventScript_Darian post-battle): rare POKéMON he's fished.
 Route104_Text_DarianPostBattle:
-	.string "Hey, MAGIKARP, you sure don't live up\n"
-	.string "to your name, do you?$"
+	.string "Mostly MAGIKARP out here.\p"
+	.string "But every so often a STARYU bites,\n"
+	.string "and once I even reeled in a HORSEA!$"
 
 Route105_Text_FosterIntro:
 	.string "There's supposed to be a mystical\n"

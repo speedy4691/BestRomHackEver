@@ -2294,7 +2294,8 @@ static void Cmd_getexp(void)
 
             if ((twoModeShare && twoModeReward == 0)
              || (!twoModeShare && holdEffect != HOLD_EFFECT_EXP_SHARE && !wasSentOut && !IsGen6ExpShareEnabled())
-             || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES_OR_EGG) == SPECIES_EGG)
+             || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES_OR_EGG) == SPECIES_EGG
+             || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_IS_TREASURE)) // Core #42: no "gained 0 EXP"
             {
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
@@ -4098,6 +4099,8 @@ static void Cmd_getmoneyreward(void)
         money = GetTrainerMoneyToGive(TRAINER_BATTLE_PARAM.opponentA);
         if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
             money += GetTrainerMoneyToGive(TRAINER_BATTLE_PARAM.opponentB);
+        if (gIsTrainerRebattle && money != 0) // Core #57: at least ¥1
+            money = max(1, money * REBATTLE_MONEY_PERCENT / 100);
         AddMoney(&gSaveBlock1Ptr->money, money);
     }
     else

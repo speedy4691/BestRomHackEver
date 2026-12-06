@@ -392,8 +392,9 @@ void DisplayYesNoMenuWithDefault(u8 initialCursorPos)
 
 u8 AddStartMenuWindow(u8 numActions)
 {
+    // BestRomHackEver Core #50: with 9 entries (the NOTEBOOK) the window drops its padding so it stays on screen.
     if (sStartMenuWindowId == WINDOW_NONE)
-        sStartMenuWindowId = AddWindowParameterized(0, 22, 1, 7, (numActions * 2) + 2, 15, 0x139);
+        sStartMenuWindowId = AddWindowParameterized(0, 22, 1, 7, numActions > 8 ? numActions * 2 : (numActions * 2) + 2, 15, 0x139);
     return sStartMenuWindowId;
 }
 

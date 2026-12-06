@@ -10,6 +10,7 @@
 #include "data.h"
 #include "decompress.h"
 #include "event_data.h"
+#include "config/exp_share.h"
 #include "event_object_movement.h"
 #include "event_scripts.h"
 #include "field_player_avatar.h"
@@ -992,6 +993,30 @@ static void BagMenu_MoveCursorCallback(s32 itemIndex, bool8 onInit, struct ListM
     }
 }
 
+// Core #58: the state of a toggle key item, shown in the quantity column (key items have no quantity).
+// NULL for items without an on/off state.
+static const u8 *GetKeyItemToggleTag(u16 itemId)
+{
+    switch (itemId)
+    {
+    case ITEM_INFINITE_REPEL:
+        return FlagGet(FLAG_INFINITE_REPEL) ? COMPOUND_STRING("ON") : COMPOUND_STRING("OFF");
+    case ITEM_DOWSING_MACHINE: // Core #60: METAL DETECTOR
+        return FlagGet(FLAG_METAL_DETECTOR_ON) ? COMPOUND_STRING("ON") : COMPOUND_STRING("OFF");
+#if EXP_SHARE_TWO_MODES
+    case ITEM_EXP_SHARE:
+        switch (VarGet(VAR_EXP_SHARE_MODE))
+        {
+        case EXP_SHARE_MODE_PARTY:  return COMPOUND_STRING("PTY");
+        case EXP_SHARE_MODE_SINGLE: return COMPOUND_STRING("1");
+        default:                    return COMPOUND_STRING("OFF");
+        }
+#endif
+    default:
+        return NULL;
+    }
+}
+
 static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
 {
     if (itemIndex != LIST_CANCEL)
@@ -1023,9 +1048,19 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
         }
         else
         {
+            const u8 *tag = GetKeyItemToggleTag(itemSlot.itemId);
+            s32 selX = 96;
+
+            // Core #58: ON / OFF (or PTY / 1 / OFF) right-aligned where the quantity would be.
+            if (tag != NULL)
+            {
+                offset = GetStringRightAlignXOffset(FONT_NARROW, tag, 119);
+                BagMenu_Print(windowId, FONT_NARROW, tag, offset, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
+                selX = offset - 24; // the SELECT marker moves left of the tag (over the end of a long name)
+            }
             // Print registered icon
             if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
-                BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, 96, y - 1, 24, 16);
+                BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, selX, y - 1, 24, 16);
         }
     }
 }

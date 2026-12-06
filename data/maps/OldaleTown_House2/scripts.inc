@@ -37,8 +37,10 @@ OldaleTown_House2_Text_PickBerriesNow:
 OldaleTown_House2_Text_FoundAnyBerries:
 	.string "Found any good BERRIES yet?$"
 
+@ Story dialogue row 3702 (2026-12-03): CELEBI protects the BERRIES (replaces the berry-ball rumour).
 OldaleTown_House2_Text_BerriesIntoBalls:
-	.string "I heard there's someone out there\n"
-	.string "who can turn BERRIES into POKé BALLS.\p"
-	.string "Different BERRIES make different\n"
-	.string "kinds of BALLS!$"
+	.string "The BERRIES around here are the best\n"
+	.string "in HOENN.\p"
+	.string "My wife says it's because CELEBI,\n"
+	.string "the guardian of PETALBURG WOODS,\l"
+	.string "protects them.$"

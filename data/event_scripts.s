@@ -1067,8 +1067,8 @@ EventScript_AfterWhiteOutHeal::
 	lockall
 	msgbox gText_FirstShouldRestoreMonsHealth
 	call EventScript_PkmnCenterNurse_TakeAndHealPkmn
-	call_if_unset FLAG_DEFEATED_RUSTBORO_GYM, EventScript_AfterWhiteOutHealMsgPreFirstBoss
-	call_if_set FLAG_DEFEATED_RUSTBORO_GYM, EventScript_AfterWhiteOutHealMsg
+	@ Story dialogue PokemonCenter_WhiteoutHeal (playtest 2026-12-04 #2): replaces both vanilla after-whiteout lines.
+	msgbox gText_WhiteoutDontTakeItPersonally
 	applymovement VAR_LAST_TALKED, Movement_PkmnCenterNurse_Bow
 	waitmovement 0
 	fadedefaultbgm
@@ -1421,6 +1421,11 @@ gText_MonsHealedShouldBuyPotions::
 	.string "at the POKéMON MART.\p"
 	.string "We hope you excel!$"
 
+gText_WhiteoutDontTakeItPersonally::
+	.string "Don't take it personally.\p"
+	.string "Whiting out in this ROM hack\n"
+	.string "is somewhat expected.$"
+
 gText_MonsHealed::
 	.string "Your POKéMON have been healed\n"
 	.string "to perfect health.\p"
@@ -1742,3 +1747,4 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/route_lock.inc"
 	.include "data/scripts/gym_gate.inc"
 	.include "data/scripts/birch_photo_calls.inc"
+	.include "data/scripts/headbutt_tree.inc"

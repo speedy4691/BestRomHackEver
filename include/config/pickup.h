@@ -13,9 +13,10 @@
 
 // Core #42: the treasure ZIGZAGOON from the PETALBURG GYM aide. Always by steps; it finds ONLY the type-boosting
 // items below. Which item depends on the weather first, then the map. Anywhere not listed: nothing.
-// Average: 1 item per 1,000 steps (starting values; future aides sell upgrades).
-#define TREASURE_PICKUP_STEP_INTERVAL 10 // Steps between rolls.
-#define TREASURE_PICKUP_CHANCE        1  // Percent per roll.
+// Average: 1 item per (interval * 1000 / chance) = 5,000 steps (playtest 2026-12-04 #2: was 1%, cut by 5; future
+// aides sell upgrades).
+#define TREASURE_PICKUP_STEP_INTERVAL     10 // Steps between rolls.
+#define TREASURE_PICKUP_CHANCE_PERMILLE   2  // Chance per roll, in tenths of a percent (2 = 0.2%).
 
 // Weather overrides the map (the current overworld weather).
 #define TREASURE_PICKUP_WEATHER_ITEMS                        \

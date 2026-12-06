@@ -37,9 +37,10 @@ PetalburgCity_House2_Text_NatureNotebook:
 	.string "Every POKéMON has a nature. It raises\n"
 	.string "one stat and lowers another.\p"
 	.string "Your NOTEBOOK has a page for natures.\p"
-	.string "Each time you catch a POKéMON with a\n"
-	.string "nature you haven't seen before, that\l"
-	.string "nature's page fills in!$"
+	.string "Each time you catch or photograph\n"
+	.string "a POKéMON with a nature you haven't\l"
+	.string "seen before, that nature's page\l"
+	.string "fills in!$"
 
 PetalburgCity_House2_Text_IVsAndEVs:
 	.string "IVs are how strong a POKéMON could get.\p"

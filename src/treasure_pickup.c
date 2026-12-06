@@ -71,7 +71,7 @@ void Pickup_OnStep(void)
             continue;
         if (GetMonData(mon, MON_DATA_IS_TREASURE))
         {
-            if (treasureRoll && Random() % 100 < TREASURE_PICKUP_CHANCE)
+            if (treasureRoll && Random() % 1000 < TREASURE_PICKUP_CHANCE_PERMILLE)
                 item = GetTreasureItem();
         }
         else if (normalRoll

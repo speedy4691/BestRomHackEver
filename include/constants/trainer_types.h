@@ -6,6 +6,7 @@
 #define TRAINER_TYPE_SEE_ALL_DIRECTIONS 2
 #define TRAINER_TYPE_BURIED             3
 #define TRAINER_TYPE_RED_EYED           4 // not a trainer: an overworld Pokémon drawn with the red-eyed tint
+#define TRAINER_TYPE_STATUE             5 // not a trainer: an overworld Pokémon drawn in grey stone (a statue)
 #define TRAINER_TYPE_OW_WILD_ENCOUNTER  0xFF
 
 #endif  // GUARD_CONSTANTS_TRAINER_TYPES_H

@@ -2878,8 +2878,7 @@ BattleScript_LocalBattleWonLoseTexts::
 	waitstate
 	printstring STRINGID_TRAINER2LOSETEXT
 BattleScript_LocalBattleWonReward::
-	@ Roadmap S2: rebattles pay no prize money (and skip the "got ¥X" message)
-	jumpifbyte CMP_NOT_EQUAL, gIsTrainerRebattle, FALSE, BattleScript_PayDayMoneyAndPickUpItems
+	@ Core #57: rebattles pay 10% (cut in Cmd_getmoneyreward) and show the normal "got ¥X" message
 	getmoneyreward
 	printstring STRINGID_PLAYERGOTMONEY
 	waitmessage B_WAIT_TIME_LONG

@@ -489,6 +489,12 @@ bool8 MetatileBehavior_IsPlayerFacingTVScreen(u8 metatileBehavior, u8 playerDir)
         return FALSE;
 }
 
+// Core #56: recoloured headbutt trees (EventScript_HeadbuttTree).
+bool8 MetatileBehavior_IsHeadbuttTree(u8 metatileBehavior)
+{
+    return metatileBehavior == MB_HEADBUTT_TREE;
+}
+
 bool8 MetatileBehavior_IsPC(u8 metatileBehavior)
 {
     if (metatileBehavior == MB_PC)
