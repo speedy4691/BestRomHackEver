@@ -12,7 +12,8 @@ enum WildPokemonArea {
     WILD_AREA_WATER,
     WILD_AREA_ROCKS,
     WILD_AREA_FISHING,
-    WILD_AREA_HIDDEN
+    WILD_AREA_HIDDEN,
+    WILD_AREA_HEADBUTT, // Core #56: headbutt trees (headbutt_mons in wild_encounters.json)
 };
 
 struct WildPokemon
@@ -35,6 +36,7 @@ struct WildEncounterTypes
     const struct WildPokemonInfo *rockSmashMonsInfo;
     const struct WildPokemonInfo *fishingMonsInfo;
     const struct WildPokemonInfo *hiddenMonsInfo;
+    const struct WildPokemonInfo *headbuttMonsInfo; // Core #56: encounterRate = % chance a headbutt starts a battle
 };
 
 struct WildPokemonHeader
@@ -48,6 +50,20 @@ struct WildPokemonHeader
 extern const struct WildPokemonHeader gWildMonHeaders[];
 extern const struct WildPokemonHeader gBattlePikeWildMonHeaders[];
 extern const struct WildPokemonHeader gBattlePyramidWildMonHeaders[];
+extern const struct WildPokemonHeader gWildMonAreaHeaders[];
+
+// Core #59: one grass table for a rectangle of a map (src/data/wild_encounter_areas.h).
+struct WildEncounterArea
+{
+    u8 mapGroup;
+    u8 mapNum;
+    u8 left, top, right, bottom; // inclusive map coordinates
+    const struct WildPokemonInfo *land;
+    const struct WildPokemonInfo *landNight; // NULL = land at every time of day
+};
+
+const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDay timeOfDay);
+bool32 WildArea_MapHasLandSpecies(u8 mapGroup, u8 mapNum, enum Species species);
 extern const struct WildPokemon gWildFeebas;
 extern bool8 gIsFishingEncounter;
 extern bool8 gIsSurfingEncounter;

@@ -186,7 +186,9 @@ static const struct LevelUpMove sCaterpieLevelUpLearnset[] = {
 
 static const struct LevelUpMove sMetapodLevelUpLearnset[] = {
     LEVEL_UP_MOVE( 0, MOVE_HARDEN),
+    LEVEL_UP_MOVE( 0, MOVE_SILVER_WIND), // BestRomHackEver Core #53: on evolution
     LEVEL_UP_MOVE( 1, MOVE_HARDEN),
+    LEVEL_UP_MOVE( 1, MOVE_SILVER_WIND), // BestRomHackEver Core #53: so wild ones below lvl 7 know it too
     LEVEL_UP_END
 };
 
@@ -6130,12 +6132,14 @@ static const struct LevelUpMove sSneaslerLevelUpLearnset[] = {
 #endif //P_FAMILY_SNEASEL
 
 #if P_FAMILY_TEDDIURSA
+// BestRomHackEver Core #53: wild POKeMON get the LAST 4 moves at or below their level, so the attacks go last
+// (a wild lvl 5-7 TEDDIURSA knows COVET, BABY-DOLL EYES, SCRATCH, LICK; was LICK, COVET, FLING, BABY-DOLL EYES).
 static const struct LevelUpMove sTeddiursaLevelUpLearnset[] = {
+    LEVEL_UP_MOVE( 1, MOVE_FLING),
+    LEVEL_UP_MOVE( 1, MOVE_COVET),
+    LEVEL_UP_MOVE( 1, MOVE_BABY_DOLL_EYES),
     LEVEL_UP_MOVE( 1, MOVE_SCRATCH),
     LEVEL_UP_MOVE( 1, MOVE_LICK),
-    LEVEL_UP_MOVE( 1, MOVE_COVET),
-    LEVEL_UP_MOVE( 1, MOVE_FLING),
-    LEVEL_UP_MOVE( 1, MOVE_BABY_DOLL_EYES),
     LEVEL_UP_MOVE( 8, MOVE_FURY_SWIPES),
     LEVEL_UP_MOVE(13, MOVE_PAYBACK),
     LEVEL_UP_MOVE(17, MOVE_SWEET_SCENT),
@@ -7240,7 +7244,9 @@ static const struct LevelUpMove sBeautiflyLevelUpLearnset[] = {
 
 static const struct LevelUpMove sCascoonLevelUpLearnset[] = {
     LEVEL_UP_MOVE( 0, MOVE_HARDEN),
+    LEVEL_UP_MOVE( 0, MOVE_SILVER_WIND), // BestRomHackEver Core #53: on evolution
     LEVEL_UP_MOVE( 1, MOVE_HARDEN),
+    LEVEL_UP_MOVE( 1, MOVE_SILVER_WIND), // BestRomHackEver Core #53: so wild ones below lvl 7 know it too
     LEVEL_UP_END
 };
 

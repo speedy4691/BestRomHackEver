@@ -2232,6 +2232,22 @@ static u32 LoadDynamicFollowerPalette(enum Species species, bool32 shiny, bool32
     return paletteNum;
 }
 
+// Grey stone version of a palette (index 0 is transparent): brightness only, squeezed into a mid-grey range
+// with a slight warm tint so it reads as carved rock rather than a black-and-white sprite.
+#define STATUE_OBJ_PAL_TAG_BASE 0x2800 // + species; below the red-eyed tags (RED_EYED_OBJ_PAL_TAG_BASE)
+static void MakeStoneColors(const u16 *src, u16 *dst, u32 count)
+{
+    u32 i;
+
+    dst[0] = src[0];
+    for (i = 1; i < count; i++)
+    {
+        u32 lum = (GET_R(src[i]) * 77 + GET_G(src[i]) * 150 + GET_B(src[i]) * 29) >> 8; // 0-31
+        u32 grey = 6 + lum * 20 / 31;                                                 // 6-26
+        dst[i] = RGB(min(grey + 1, 31), grey, grey > 0 ? grey - 1 : 0);
+    }
+}
+
 // Red-eyed Pokémon on the overworld (object trainer type TRAINER_TYPE_RED_EYED, set in map.json)
 // get a red-tinted copy of their species palette. Other objects use the normal palette.
 static u32 LoadObjectEventMonPalette(struct ObjectEvent *objectEvent)
@@ -2255,6 +2271,25 @@ static u32 LoadObjectEventMonPalette(struct ObjectEvent *objectEvent)
                 UpdateSpritePaletteWithWeather(paletteNum, FALSE);
             if (FindTaskIdByFunc(Task_RedEyedObjectPulse) == TASK_NONE)
                 gTasks[CreateTask(Task_RedEyedObjectPulse, 80)].data[1] = 0xFF;
+            return paletteNum;
+        }
+    }
+    // PETALBURG_WOODS_04: statues (SLAKOTH, CELEBI) are the species sprite in grey stone. Own palette slot per species.
+    if (objectEvent->trainerType == TRAINER_TYPE_STATUE && gSpeciesInfo[species].overworldPalette != NULL)
+    {
+        u16 tag = STATUE_OBJ_PAL_TAG_BASE + species;
+        u32 paletteNum = IndexOfSpritePaletteTag(tag);
+        if (paletteNum >= 16)
+        {
+            u16 colors[16];
+            struct SpritePalette spritePalette = {colors, tag};
+            MakeStoneColors(gSpeciesInfo[species].overworldPalette, colors, 16);
+            paletteNum = LoadSpritePalette(&spritePalette);
+        }
+        if (paletteNum < 16)
+        {
+            if (gWeatherPtr->currWeather != WEATHER_FOG_HORIZONTAL)
+                UpdateSpritePaletteWithWeather(paletteNum, FALSE);
             return paletteNum;
         }
     }

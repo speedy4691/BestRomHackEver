@@ -1,7 +1,31 @@
 Route104_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route104_OnLoad
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, Route104_OnFrame
 	map_script MAP_SCRIPT_ON_TRANSITION, Route104_OnTransition
 	.byte 0
+
+@ Scenes ROUTE104_SICK_EDGE: once the player has been in the sick WOODS, ~25% of the trees near it turn ashen, some
+@ flowers by the WOMAN die and two BERRY patches wither (tile list in src/data/route104_sickness.h). The BERRY
+@ trees on those patches use FLAG_SEEN_WOODS_FROZEN_TIME_TEXT as their hide flag, so their BERRIES are gone too.
+Route104_OnLoad:
+	call_if_set FLAG_SEEN_WOODS_FROZEN_TIME_TEXT, Route104_EventScript_ApplySickness
+	end
+
+Route104_EventScript_ApplySickness::
+	callnative Route104_ApplySickness
+	return
+
+@ The withered BERRY plots (only reachable once their BERRY trees are hidden).
+Route104_EventScript_AshenSoil::
+	goto_if_unset FLAG_SEEN_WOODS_FROZEN_TIME_TEXT, Route104_EventScript_AshenSoilEnd
+	msgbox Route104_Text_AshenSoil, MSGBOX_SIGN
+Route104_EventScript_AshenSoilEnd::
+	end
+
+@ Scenes ROUTE104_POWER_TRANSFORMER (row 3759).
+Route104_EventScript_PowerTransformer::
+	msgbox Route104_Text_PowerTransformer, MSGBOX_SIGN
+	end
 
 Route104_OnFrame:
 	map_script_2 VAR_BOARD_BRINEY_BOAT_STATE, 1, Route104_EventScript_StartSailToDewford
@@ -15,18 +39,7 @@ Route104_EventScript_StartSailToDewford::
 Route104_OnTransition:
 	call Common_EventScript_SetupRivalGfxId
 	call Route104_EventScript_TrySetRivalPos
-	call Route104_EventScript_ShowOrHideWhiteHerbFlorist
 	end
-
-Route104_EventScript_ShowOrHideWhiteHerbFlorist::
-	goto_if_unset FLAG_MET_PRETTY_PETAL_SHOP_OWNER, Route104_EventScript_HideWhiteHerbFlorist
-	goto_if_unset FLAG_BADGE03_GET, Route104_EventScript_HideWhiteHerbFlorist
-	clearflag FLAG_HIDE_ROUTE_104_WHITE_HERB_FLORIST
-	return
-
-Route104_EventScript_HideWhiteHerbFlorist::
-	setflag FLAG_HIDE_ROUTE_104_WHITE_HERB_FLORIST
-	return
 
 Route104_EventScript_TrySetRivalPos::
 	goto_if_ge VAR_BOARD_BRINEY_BOAT_STATE, 1, Route104_EventScript_DontSetRivalPos
@@ -258,28 +271,19 @@ Route104_EventScript_ReceivedBerry::
 	release
 	end
 
-Route104_EventScript_WhiteHerbFlorist::
-	lock
-	faceplayer
-	goto_if_set FLAG_RECEIVED_WHITE_HERB, Route104_EventScript_ReceivedWhiteHerb
-	msgbox Route104_Text_DontNeedThisTakeIt, MSGBOX_DEFAULT
-	giveitem ITEM_WHITE_HERB
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	setflag FLAG_RECEIVED_WHITE_HERB
-	release
-	end
 
-Route104_EventScript_ReceivedWhiteHerb::
-	msgbox Route104_Text_FlowerShopSellingSaplings, MSGBOX_DEFAULT
-	release
-	end
-
+@ Rows 3745-3746: BERRIES at the forest edge, before and after the WOODS get sick.
 Route104_EventScript_Girl1::
-	msgbox Route104_Text_BrineyLivesInSeasideCottage, MSGBOX_NPC
+	goto_if_set FLAG_SEEN_WOODS_FROZEN_TIME_TEXT, Route104_EventScript_Girl1Sick
+	msgbox Route104_Text_BerriesGrowWell, MSGBOX_NPC
+	end
+
+Route104_EventScript_Girl1Sick::
+	msgbox Route104_Text_BerriesShriveled, MSGBOX_NPC
 	end
 
 Route104_EventScript_BugCatcher::
-	msgbox Route104_Text_WhatsItLikeAtBottomOfSea, MSGBOX_SIGN
+	msgbox Route104_Text_WhatsItLikeAtBottomOfSea, MSGBOX_NPC @ was MSGBOX_SIGN (staring at the sea); he now turns to talk
 	end
 
 Route104_EventScript_BrineysCottageSign::
@@ -302,33 +306,81 @@ Route104_EventScript_TrainerTipsDoubleBattles::
 	msgbox Route104_Text_TrainerTipsDoubleBattles, MSGBOX_SIGN
 	end
 
+@ Row 3742: BOY_1 (27,63) stands on the row where the player enters from PETALBURG, so he's the first NPC they meet.
 Route104_EventScript_Boy1::
-	msgbox Route104_Text_ThrowBallAtWeakenedPokemon, MSGBOX_NPC
+	msgbox Route104_Text_CelebiProtectsForest, MSGBOX_NPC
 	end
 
+@ Rows 3743-3744: her vanilla line until the WOODS get sick, then the dying flowers.
 Route104_EventScript_Woman::
+	goto_if_set FLAG_SEEN_WOODS_FROZEN_TIME_TEXT, Route104_EventScript_WomanSick
 	msgbox Route104_Text_OnlyThrowBallAtWildPokemon, MSGBOX_NPC
 	end
 
+Route104_EventScript_WomanSick::
+	msgbox Route104_Text_FlowersDying, MSGBOX_NPC
+	end
+
+@ Story dialogue (Route104_EventScript_Boy2): no TM BULLET SEED any more; the BERRIES he'd spit are gone.
 Route104_EventScript_Boy2::
+	msgbox Route104_Text_BerriesWiltedAndDisappeared, MSGBOX_NPC
+	end
+
+Route104_Text_BerriesWiltedAndDisappeared:
+	.string "I was going to show you how to spit\n"
+	.string "BERRY seeds…\p"
+	.string "But all the BERRIES around here just\n"
+	.string "wilted and disappeared!$"
+
+@ Story dialogue 3762 (Core #60): the beach girl is a treasure hunter and gives the METAL DETECTOR (the renamed
+@ ITEMFINDER, ITEM_DOWSING_MACHINE).
+Route104_EventScript_Girl2::
 	lock
 	faceplayer
-	goto_if_set FLAG_RECEIVED_TM_BULLET_SEED, Route104_EventScript_ReceivedBulletSeed
-	msgbox Route104_Text_LikeFillingMouthWithSeedsTakeThis, MSGBOX_DEFAULT
-	giveitem ITEM_TM_BULLET_SEED
-	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
-	setflag FLAG_RECEIVED_TM_BULLET_SEED
+	goto_if_set FLAG_RECEIVED_METAL_DETECTOR, Route104_EventScript_Girl2FoundTreasure
+	msgbox Route104_Text_ImATreasureHunter, MSGBOX_DEFAULT
+	giveitem_msg Route104_Text_ReceivedMetalDetector, ITEM_DOWSING_MACHINE, 1, MUS_OBTAIN_ITEM
+	setflag FLAG_RECEIVED_METAL_DETECTOR
+	msgbox Route104_Text_MetalDetectorWalkSlowly, MSGBOX_DEFAULT
 	release
 	end
 
-Route104_EventScript_ReceivedBulletSeed::
-	msgbox Route104_Text_TMsAreOneTimeUse, MSGBOX_DEFAULT
+Route104_EventScript_Girl2FoundTreasure::
+	msgbox Route104_Text_FoundAnyTreasure, MSGBOX_DEFAULT
 	release
 	end
 
-Route104_EventScript_Girl2::
-	msgbox Route104_Text_ImNotATrainer, MSGBOX_NPC
-	end
+Route104_Text_CelebiProtectsForest:
+	.string "That forest up ahead is\n"
+	.string "PETALBURG WOODS.\p"
+	.string "They say CELEBI protects it, and\n"
+	.string "that's why it's always so green.$"
+
+Route104_Text_FlowersDying:
+	.string "The flowers by the forest were\n"
+	.string "blooming this morning.\p"
+	.string "Now look at them.\n"
+	.string "They're all dying!$"
+
+Route104_Text_BerriesGrowWell:
+	.string "BERRIES grow so well here at the\n"
+	.string "edge of the forest.\p"
+	.string "Something about the soil, I think!$"
+
+Route104_Text_BerriesShriveled:
+	.string "The BERRIES here have all\n"
+	.string "shriveled up…\p"
+	.string "And nothing I plant will grow.$"
+
+Route104_Text_AshenSoil:
+	.string "The soil here looks ashen.\n"
+	.string "Nothing will grow in it.$"
+
+Route104_Text_PowerTransformer:
+	.string "The POWER TRANSFORMER is\n"
+	.string "humming…\p"
+	.string "There's a small label on it:\n"
+	.string "DEVON CORP.$"
 
 Route104_EventScript_SailToDewford::
 	setobjectsubpriority LOCALID_ROUTE104_BRINEY, MAP_ROUTE104, 0
@@ -836,45 +888,28 @@ Route104_EventScript_Billy::
 	msgbox Route104_Text_BillyPostBattle, MSGBOX_AUTOCLOSE
 	end
 
+@ Playtest 2026-12-04 #4: HALEY, CINDY and DARIAN say their rare-POKeMON line right after the first battle (the
+@ battle's continue script, before the player can move) and, when talked to later, before "Want to battle again?"
+@ (NO just ends). Regular trainers never register for Match Call, so the vanilla register/rematch branches are gone.
 Route104_EventScript_Haley::
-	trainerbattle_single TRAINER_HALEY_1, Route104_Text_HaleyIntro, Route104_Text_HaleyDefeat, Route104_EventScript_TryRegisterHaleyAfterBattle
-	specialvar VAR_RESULT, ShouldTryRematchBattle
-	goto_if_eq VAR_RESULT, TRUE, Route104_EventScript_RematchHaley
-	setvar VAR_0x8004, TRAINER_HALEY_1
-	specialvar VAR_RESULT, IsTrainerRegistered
-	goto_if_eq VAR_RESULT, FALSE, Route104_EventScript_TryRegisterHaley
-	msgbox Route104_Text_HaleyPostBattle, MSGBOX_DEFAULT
+	goto_if_defeated TRAINER_HALEY_1, Route104_EventScript_HaleyBeaten
+	trainerbattle_single TRAINER_HALEY_1, Route104_Text_HaleyIntro, Route104_Text_HaleyDefeat, Route104_EventScript_HaleyAfterBattle
 	release
 	end
 
-Route104_EventScript_TryRegisterHaleyAfterBattle::
+Route104_EventScript_HaleyAfterBattle::
 	special PlayerFaceTrainerAfterBattle
 	waitmovement 0
-	goto_if_set FLAG_HAS_MATCH_CALL, Route104_EventScript_RegisterHaleyAfterBattle
-	release
-	end
-
-Route104_EventScript_RegisterHaleyAfterBattle::
-	msgbox Route104_Text_HaleyRegister2, MSGBOX_DEFAULT
-	register_matchcall TRAINER_HALEY_1
-	release
-	end
-
-Route104_EventScript_TryRegisterHaley::
-	goto_if_set FLAG_HAS_MATCH_CALL, Route104_EventScript_RegisterHaley
 	msgbox Route104_Text_HaleyPostBattle, MSGBOX_DEFAULT
 	release
 	end
 
-Route104_EventScript_RegisterHaley::
-	msgbox Route104_Text_HaleyRegister1, MSGBOX_DEFAULT
-	register_matchcall TRAINER_HALEY_1
+Route104_EventScript_HaleyBeaten::
+	lock
+	faceplayer
+	msgbox Route104_Text_HaleyPostBattle, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_HALEY_1, Route104_Text_HaleyIntro, Route104_Text_HaleyDefeat
 	release
-	end
-
-Route104_EventScript_RematchHaley::
-	trainerbattle_rematch TRAINER_HALEY_1, Route104_Text_HaleyRematchIntro, Route104_Text_HaleyRematchDefeat
-	msgbox Route104_Text_HaleyPostRematch, MSGBOX_AUTOCLOSE
 	end
 
 Route104_EventScript_Winston::
@@ -919,44 +954,24 @@ Route104_EventScript_RematchWinston::
 	end
 
 Route104_EventScript_Cindy::
-	trainerbattle_single TRAINER_CINDY_1, Route104_Text_CindyIntro, Route104_Text_CindyDefeat, Route104_EventScript_TryRegisterCindyAfterBattle
-	specialvar VAR_RESULT, ShouldTryRematchBattle
-	goto_if_eq VAR_RESULT, TRUE, Route104_EventScript_RematchCindy
-	setvar VAR_0x8004, TRAINER_CINDY_1
-	specialvar VAR_RESULT, IsTrainerRegistered
-	goto_if_eq VAR_RESULT, FALSE, Route104_EventScript_TryRegisterCindy
-	msgbox Route104_Text_CindyPostBattle, MSGBOX_DEFAULT
+	goto_if_defeated TRAINER_CINDY_1, Route104_EventScript_CindyBeaten
+	trainerbattle_single TRAINER_CINDY_1, Route104_Text_CindyIntro, Route104_Text_CindyDefeat, Route104_EventScript_CindyAfterBattle
 	release
 	end
 
-Route104_EventScript_TryRegisterCindyAfterBattle::
+Route104_EventScript_CindyAfterBattle::
 	special PlayerFaceTrainerAfterBattle
 	waitmovement 0
-	goto_if_set FLAG_HAS_MATCH_CALL, Route104_EventScript_RegisterCindyAfterBattle
-	release
-	end
-
-Route104_EventScript_RegisterCindyAfterBattle::
-	msgbox Route104_Text_CindyRegister2, MSGBOX_DEFAULT
-	register_matchcall TRAINER_CINDY_1
-	release
-	end
-
-Route104_EventScript_TryRegisterCindy::
-	goto_if_set FLAG_HAS_MATCH_CALL, Route104_EventScript_RegisterCindy
 	msgbox Route104_Text_CindyPostBattle, MSGBOX_DEFAULT
 	release
 	end
 
-Route104_EventScript_RegisterCindy::
-	msgbox Route104_Text_CindyRegister1, MSGBOX_DEFAULT
-	register_matchcall TRAINER_CINDY_1
+Route104_EventScript_CindyBeaten::
+	lock
+	faceplayer
+	msgbox Route104_Text_CindyPostBattle, MSGBOX_DEFAULT
+	trainerbattle_single TRAINER_CINDY_1, Route104_Text_CindyIntro, Route104_Text_CindyDefeat
 	release
-	end
-
-Route104_EventScript_RematchCindy::
-	trainerbattle_rematch TRAINER_CINDY_1, Route104_Text_CindyRematchIntro, Route104_Text_CindyRematchDefeat
-	msgbox Route104_Text_CindyPostRematch, MSGBOX_AUTOCLOSE
 	end
 
 Route104_EventScript_Gina::
@@ -974,8 +989,24 @@ Route104_EventScript_Mia::
 	end
 
 Route104_EventScript_Darian::
+	goto_if_defeated TRAINER_DARIAN, Route104_EventScript_DarianBeaten
+	trainerbattle_single TRAINER_DARIAN, Route104_Text_DarianIntro, Route104_Text_DarianDefeat, Route104_EventScript_DarianAfterBattle
+	release
+	end
+
+Route104_EventScript_DarianAfterBattle::
+	special PlayerFaceTrainerAfterBattle
+	waitmovement 0
+	msgbox Route104_Text_DarianPostBattle, MSGBOX_DEFAULT
+	release
+	end
+
+Route104_EventScript_DarianBeaten::
+	lock
+	faceplayer
+	msgbox Route104_Text_DarianPostBattle, MSGBOX_DEFAULT
 	trainerbattle_single TRAINER_DARIAN, Route104_Text_DarianIntro, Route104_Text_DarianDefeat
-	msgbox Route104_Text_DarianPostBattle, MSGBOX_AUTOCLOSE
+	release
 	end
 
 Route104_Text_BrineyLivesInSeasideCottage:
@@ -984,10 +1015,12 @@ Route104_Text_BrineyLivesInSeasideCottage:
 	.string "He was once a mighty sailor who never\n"
 	.string "feared the sea, however stormy.$"
 
+@ Story dialogue row 3712 (2026-12-03): the forest is still healthy before the player gets there.
 Route104_Text_WhatsItLikeAtBottomOfSea:
-	.string "The sea, huh?\p"
-	.string "I wonder what it's like at the bottom\n"
-	.string "of the sea?$"
+	.string "PETALBURG WOODS is the best place\n"
+	.string "in HOENN to catch bugs.\p"
+	.string "The trees are so green, and the\n"
+	.string "POKéMON in there are always healthy!$"
 
 Route104_Text_ThrowBallAtWeakenedPokemon:
 	.string "If you're going to throw a POKé BALL,\n"
@@ -1001,12 +1034,24 @@ Route104_Text_OnlyThrowBallAtWildPokemon:
 	.string "You should throw POKé BALLS only at\n"
 	.string "wild POKéMON.$"
 
-Route104_Text_ImNotATrainer:
-	.string "Oh, no, I'm not a TRAINER.\p"
-	.string "But that's right, if TRAINERS lock eyes,\n"
-	.string "it's a challenge to battle.\p"
-	.string "If you don't want to battle, stay out\n"
-	.string "of their sight.$"
+Route104_Text_ImATreasureHunter:
+	.string "Oh, no, I'm not a TRAINER.\n"
+	.string "I'm a treasure hunter!\p"
+	.string "Here, take my spare\n"
+	.string "METAL DETECTOR.$"
+
+Route104_Text_ReceivedMetalDetector:
+	.string "{PLAYER} received the\n"
+	.string "METAL DETECTOR!$"
+
+Route104_Text_MetalDetectorWalkSlowly:
+	.string "Switch it on and walk slowly.\p"
+	.string "It beeps when you're right next to\n"
+	.string "something buried, and it tells you\l"
+	.string "which way to look.$"
+
+Route104_Text_FoundAnyTreasure:
+	.string "Found any treasure yet?$"
 
 Route104_Text_LikeFillingMouthWithSeedsTakeThis:
 	.string "I like filling my mouth with seeds,\n"
@@ -1021,20 +1066,6 @@ Route104_Text_TMsAreOneTimeUse:
 	.string "for one-time use.\p"
 	.string "Once you use it, it's gone.\n"
 	.string "Think twice before using it!$"
-
-Route104_Text_DontNeedThisTakeIt:
-	.string "This FLOWER SHOP started selling\n"
-	.string "saplings recently.\p"
-	.string "It made me so happy, I went overboard\n"
-	.string "shopping.\p"
-	.string "I don't need this WHITE HERB anymore.\n"
-	.string "Would you take it, please?$"
-
-Route104_Text_FlowerShopSellingSaplings:
-	.string "This FLOWER SHOP started selling\n"
-	.string "saplings recently.\p"
-	.string "It made me so happy, I went overboard\n"
-	.string "shopping. Where should I put them?$"
 
 Route104_Text_MrBrineysCottage:
 	.string "MR. BRINEY'S COTTAGE$"

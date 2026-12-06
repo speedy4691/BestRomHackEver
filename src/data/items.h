@@ -14104,18 +14104,19 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_SuperRod,
     },
 
+    // BestRomHackEver Core #60: the ITEMFINDER / DOWSING MACHINE is the METAL DETECTOR, an ON/OFF key item.
     [ITEM_DOWSING_MACHINE] =
     {
-        .name = ITEM_NAME("Dowsing Machine"),
+        .name = ITEM_NAME("Metal Detector"),
         .price = 0,
         .description = COMPOUND_STRING(
-            "A device that\n"
-            "signals an invisible\n"
-            "item by sound."),
+            "Switch it on and\n"
+            "walk to find items\n"
+            "buried next to you."),
         .importance = 1,
         .pocket = POCKET_KEY_ITEMS,
         .type = ITEM_USE_FIELD,
-        .fieldUseFunc = ItemUseOutOfBattle_Itemfinder,
+        .fieldUseFunc = ItemUseOutOfBattle_MetalDetector,
         .iconPic = gItemIcon_DowsingMachine,
         .iconPalette = gItemIconPalette_DowsingMachine,
     },

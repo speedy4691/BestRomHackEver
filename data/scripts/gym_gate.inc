@@ -5,3 +5,12 @@ GymGate_EventScript_Refuse::
 	msgbox gStringVar4, MSGBOX_DEFAULT
 	releaseall
 	end
+
+@ Core #60: METAL DETECTOR beep (src/item_use.c MetalDetector_TryAlert puts the direction text in gStringVar4).
+EventScript_MetalDetectorBeep::
+	lockall
+	playse SE_ITEMFINDER
+	waitse
+	msgbox gStringVar4, MSGBOX_DEFAULT
+	releaseall
+	end

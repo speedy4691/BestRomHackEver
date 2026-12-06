@@ -29,6 +29,7 @@ void PhotoReward_BoostIvs(struct Pokemon *mon);
 bool32 PhotoCamera_CanUseShortcut(void);
 bool32 PhotoStory_IsRoute103WurmpleBattle(void);
 bool32 PhotoStory_IsPetalburgRattataBattle(void);
+bool32 PhotoStory_IsPetalburgWoodsBreloomBattle(void);
 bool32 PhotoStory_IsPhotoRequired(void);
 bool32 PhotoCamera_IsShortcutChosen(void);
 

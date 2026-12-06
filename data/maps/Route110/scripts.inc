@@ -458,6 +458,9 @@ Route110_EventScript_BrendanDefeated::
 	end
 
 Route110_EventScript_GiveItemfinder::
+	@ BestRomHackEver Core #60: it's the METAL DETECTOR now, usually already given on ROUTE 104; no second copy.
+	checkitem ITEM_DOWSING_MACHINE
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_NopReturn
 	giveitem ITEM_DOWSING_MACHINE
 	return
 

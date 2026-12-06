@@ -924,7 +924,6 @@ Debug_Opening_AfterLabReturn:
 	setflag FLAG_HAS_MATCH_CALL
 	setflag FLAG_ADDED_MATCH_CALL_TO_POKENAV
 	setflag FLAG_ENABLE_PROF_BIRCH_MATCH_CALL
-	additem ITEM_NOTEBOOK
 	setflag FLAG_RECEIVED_NOTEBOOK
 	special Notebook_BackfillNatures
 	setvar VAR_REGISTER_BIRCH_STATE, 2
@@ -986,6 +985,12 @@ Debug_Opening_AfterSteveTalk:
 	setflag FLAG_STEVE_CAMERA_TALK_DONE
 	setflag FLAG_ENABLE_STEVE_MATCH_CALL
 	setvar VAR_OLDALE_TOWN_STATE, 2
+	@ Optional key items the normal route offers by now (OLDALE berry house, ROUTE 103 fisherman), so every later
+	@ debug start (SCOTT, WOODS) has them too.
+	additem ITEM_BERRY_POUCH
+	setflag FLAG_RECEIVED_BERRY_POUCH
+	additem ITEM_SUPER_ROD
+	setflag FLAG_RECEIVED_SUPER_ROD
 	return
 
 @ PETALBURG_01 done: WALLY beaten in the GYM, treasure ZIGZAGOON received (west exit open).
@@ -1099,6 +1104,31 @@ Debug_EventScript_PetalburgScott::
 	setvar VAR_0x8004, SPECIES_TAILLOW
 	callnative Debug_SetPhotoGradeNative
 	warp MAP_PETALBURG_CITY, 13, 13
+	waitstate
+	end
+
+@ PETALBURG_WOODS_02-05: after WALLY, with a SLAKOTH (lvl 8) for the statue, at the WOODS' south-west entrance.
+Debug_EventScript_PetalburgWoods::
+	call Debug_Opening_GivePartyLate
+	givemon SPECIES_SLAKOTH, 8
+	call Debug_Petalburg_AfterWally
+	warp MAP_PETALBURG_WOODS, 16, 37
+	waitstate
+	end
+
+@ As above, but the SLAKOTH is already donated and the red-eyed BRELOOM photographed and beaten: the log is gone.
+@ Standing in the plaza by the ROUTE 104 North exit, 3 steps below the MAGMA GRUNT scene (walk up).
+Debug_EventScript_PetalburgWoodsGrunt::
+	call Debug_Opening_GivePartyLate
+	call Debug_Petalburg_AfterWally
+	setflag FLAG_PETALBURG_WOODS_SLAKOTH_GIVEN
+	setflag FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM
+	setflag FLAG_HIDE_PETALBURG_WOODS_BRELOOM
+	setvar VAR_0x8004, SPECIES_BRELOOM
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	callnative Debug_SetPhotoGradeNative
+	setflag FLAG_SEEN_WOODS_FROZEN_TIME_TEXT
+	warp MAP_PETALBURG_WOODS, 15, 12
 	waitstate
 	end
 

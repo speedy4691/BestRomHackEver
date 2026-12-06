@@ -916,6 +916,7 @@ static void PlayerNotOnBikeMoving(enum Direction direction, u16 heldKeys)
      && !(FlagGet(DN_FLAG_SEARCHING) && (heldKeys & A_BUTTON))
      && IsRunningDisallowed(gObjectEvents[gPlayerAvatar.objectEventId].currentMetatileBehavior) == 0
      && !FollowerNPCComingThroughDoor()
+     && !FlagGet(FLAG_METAL_DETECTOR_ON) // BestRomHackEver Core #60: walk only while the METAL DETECTOR is on
      && (I_ORAS_DOWSING_FLAG == 0 || (I_ORAS_DOWSING_FLAG != 0 && !FlagGet(I_ORAS_DOWSING_FLAG))))
     {
         if (ObjectMovingOnRockStairs(&gObjectEvents[gPlayerAvatar.objectEventId], direction))

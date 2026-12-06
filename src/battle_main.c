@@ -1,4 +1,5 @@
 #include "global.h"
+#include "petalburg_woods.h"
 #include "photography.h"
 #include "battle.h"
 #include "red_eyed.h"
@@ -2698,6 +2699,39 @@ void SpriteCB_PlayerMonSlideIn(struct Sprite *sprite)
     }
 }
 
+// PETALBURG_WOODS_05: the opposing version of the slide-in above, for trainers whose POKeMON don't come out of a
+// POKe BALL (RedEyed_IsSendOutWithoutBall). It slides in from the right edge, the side the trainer slides out to.
+void SpriteCB_OpponentMonSlideIn(struct Sprite *sprite)
+{
+    if (sprite->data[3] == 0)
+    {
+        PlaySE(SE_BALL_TRAY_ENTER);
+        sprite->data[3]++;
+    }
+    else if (sprite->data[3] == 1)
+    {
+        // Unlike the player version, don't wait on animEnded: a front pic's animation 0 is a single frame that has
+        // already ended, so waiting on it kept the POKeMON invisible and froze the battle (playtest 2026-12-04).
+        sprite->data[4] = sprite->x;
+        sprite->x = sprite->data[4] + 25 * 4;
+        sprite->invisible = FALSE;
+        sprite->data[3]++;
+    }
+    else if (sprite->data[3] < 27)
+    {
+        sprite->x -= 4;
+        sprite->data[3]++;
+    }
+    else
+    {
+        sprite->data[3] = 0;
+        sprite->x = sprite->data[4];
+        sprite->data[4] = 0;
+        sprite->callback = SpriteCB_OpponentMonFromBall;
+        PlayCry_ByMode(sprite->sSpeciesId, 25, CRY_MODE_NORMAL);
+    }
+}
+
 static void SpriteCB_TrainerThrowObject_Main(struct Sprite *sprite)
 {
     AnimSetCenterToCornerVecX(sprite);
@@ -3456,6 +3490,7 @@ static void TryDoEventsBeforeFirstTurn(void)
         }
         #endif // TESTING
 
+        SickForest_TryConfuseWildMons(); // PETALBURG_WOODS_03: sick wild POKeMON start confused
         gBattleStruct->speedTieBreaks = RandomUniform(RNG_SPEED_TIE, 0, Factorial(MAX_BATTLERS_COUNT) - 1);
         gBattleTurnCounter = 0;
         gBattleStruct->eventState.beforeFirstTurn++;

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "red_eyed.h"
 #include "data.h"
 #include "main.h"
 #include "battle.h"
@@ -494,8 +495,12 @@ static void DoTrainerBattle(void)
     CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_A][0], TRAINER_BATTLE_PARAM.opponentA);
     if (TRAINER_BATTLE_PARAM.opponentA == TRAINER_RIVAL_LITTLEROOT || TRAINER_BATTLE_PARAM.opponentA == TRAINER_RIVAL_LITTLEROOT_BRENDAN)
         SetMonToRivalStarter(&gParties[B_TRAINER_OPPONENT_A][0]);
+    RedEyed_TryMarkTrainerParty(gParties[B_TRAINER_OPPONENT_A], TRAINER_BATTLE_PARAM.opponentA);
     if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS && !BATTLE_TWO_VS_ONE_OPPONENT)
+    {
         CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_B][0], TRAINER_BATTLE_PARAM.opponentB);
+        RedEyed_TryMarkTrainerParty(gParties[B_TRAINER_OPPONENT_B], TRAINER_BATTLE_PARAM.opponentB);
+    }
     CreateBattleStartTask(GetTrainerBattleTransition(), 0);
     IncrementGameStat(GAME_STAT_TOTAL_BATTLES);
     IncrementGameStat(GAME_STAT_TRAINER_BATTLES);

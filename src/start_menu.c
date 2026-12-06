@@ -26,6 +26,7 @@
 #include "menu.h"
 #include "moon.h"
 #include "new_game.h"
+#include "notebook.h"
 #include "rtc.h"
 #include "option_menu.h"
 #include "overworld.h"
@@ -71,6 +72,7 @@ enum
     MENU_ACTION_PYRAMID_BAG,
     MENU_ACTION_DEBUG,
     MENU_ACTION_DEXNAV,
+    MENU_ACTION_NOTEBOOK,
 };
 
 // Save status
@@ -91,7 +93,7 @@ EWRAM_DATA static u8 sBattlePyramidFloorWindowId = 0;
 EWRAM_DATA static u8 sMoonWindowId = 0; // set to WINDOW_NONE or a window when the start menu opens
 EWRAM_DATA static u8 sStartMenuCursorPos = 0;
 EWRAM_DATA static u8 sNumStartMenuActions = 0;
-EWRAM_DATA static u8 sCurrentStartMenuActions[9] = {0};
+EWRAM_DATA static u8 sCurrentStartMenuActions[10] = {0};
 EWRAM_DATA static s8 sInitStartMenuData[2] = {0};
 
 EWRAM_DATA static u8 (*sSaveDialogCallback)(void) = NULL;
@@ -114,6 +116,7 @@ static bool8 StartMenuBattlePyramidRetireCallback(void);
 static bool8 StartMenuBattlePyramidBagCallback(void);
 static bool8 StartMenuDebugCallback(void);
 static bool8 StartMenuDexNavCallback(void);
+static bool8 StartMenuNotebookCallback(void);
 
 // Menu callbacks
 static bool8 SaveStartCallback(void);
@@ -211,6 +214,7 @@ static const struct WindowTemplate sWindowTemplate_PyramidPeak = {
 };
 
 static const u8 sText_MenuDebug[] = _("DEBUG");
+static const u8 sText_MenuNotebook[] = _("NOTEBOOK");
 
 static const struct MenuAction sStartMenuItems[] =
 {
@@ -229,6 +233,7 @@ static const struct MenuAction sStartMenuItems[] =
     [MENU_ACTION_PYRAMID_BAG]     = {gText_MenuBag,     {.u8_void = StartMenuBattlePyramidBagCallback}},
     [MENU_ACTION_DEBUG]           = {sText_MenuDebug,   {.u8_void = StartMenuDebugCallback}},
     [MENU_ACTION_DEXNAV]          = {gText_MenuDexNav,  {.u8_void = StartMenuDexNavCallback}},
+    [MENU_ACTION_NOTEBOOK]        = {sText_MenuNotebook, {.u8_void = StartMenuNotebookCallback}},
 };
 
 static const struct BgTemplate sBgTemplates_LinkBattleSave[] =
@@ -360,6 +365,10 @@ static void BuildNormalStartMenu(void)
 
     if (FlagGet(FLAG_SYS_POKENAV_GET) == TRUE)
         AddStartMenuAction(MENU_ACTION_POKENAV);
+
+    // BestRomHackEver Core #50: the NOTEBOOK has its own entry once BIRCH has given it (it's not a BAG item).
+    if (FlagGet(FLAG_RECEIVED_NOTEBOOK))
+        AddStartMenuAction(MENU_ACTION_NOTEBOOK);
 
     AddStartMenuAction(MENU_ACTION_PLAYER);
     AddStartMenuAction(MENU_ACTION_SAVE);
@@ -527,6 +536,13 @@ static void RemoveExtraStartMenuWindows(void)
     }
 }
 
+// BestRomHackEver Core #50: 9 entries (with the NOTEBOOK) only fit on screen without the 9px top padding
+// (see AddStartMenuWindow).
+static u32 GetStartMenuTopOffset(void)
+{
+    return sNumStartMenuActions > 8 ? 0 : 9;
+}
+
 static bool32 PrintStartMenuActions(s8 *pIndex, u32 count)
 {
     s8 index = *pIndex;
@@ -535,12 +551,12 @@ static bool32 PrintStartMenuActions(s8 *pIndex, u32 count)
     {
         if (sStartMenuItems[sCurrentStartMenuActions[index]].func.u8_void == StartMenuPlayerNameCallback)
         {
-            PrintPlayerNameOnWindow(GetStartMenuWindowId(), sStartMenuItems[sCurrentStartMenuActions[index]].text, 8, (index << 4) + 9);
+            PrintPlayerNameOnWindow(GetStartMenuWindowId(), sStartMenuItems[sCurrentStartMenuActions[index]].text, 8, (index << 4) + GetStartMenuTopOffset());
         }
         else
         {
             StringExpandPlaceholders(gStringVar4, sStartMenuItems[sCurrentStartMenuActions[index]].text);
-            AddTextPrinterParameterized(GetStartMenuWindowId(), FONT_NORMAL, gStringVar4, 8, (index << 4) + 9, TEXT_SKIP_DRAW, NULL);
+            AddTextPrinterParameterized(GetStartMenuWindowId(), FONT_NORMAL, gStringVar4, 8, (index << 4) + GetStartMenuTopOffset(), TEXT_SKIP_DRAW, NULL);
         }
 
         index++;
@@ -592,7 +608,7 @@ static bool32 InitStartMenuStep(void)
             sInitStartMenuData[0]++;
         break;
     case 5:
-        sStartMenuCursorPos = InitMenuNormal(GetStartMenuWindowId(), FONT_NORMAL, 0, 9, 16, sNumStartMenuActions, sStartMenuCursorPos);
+        sStartMenuCursorPos = InitMenuNormal(GetStartMenuWindowId(), FONT_NORMAL, 0, GetStartMenuTopOffset(), 16, sNumStartMenuActions, sStartMenuCursorPos);
         CopyWindowToVram(GetStartMenuWindowId(), COPYWIN_MAP);
         return TRUE;
     }
@@ -705,6 +721,7 @@ static bool8 HandleStartMenuInput(void)
         if (gMenuCallback != StartMenuSaveCallback
             && gMenuCallback != StartMenuExitCallback
             && gMenuCallback != StartMenuDebugCallback
+            && gMenuCallback != StartMenuNotebookCallback
             && gMenuCallback != StartMenuSafariZoneRetireCallback
             && gMenuCallback != StartMenuBattlePyramidRetireCallback)
         {
@@ -838,6 +855,17 @@ static bool8 StartMenuExitCallback(void)
     RemoveExtraStartMenuWindows();
     HideStartMenu(); // Hide start menu
 
+    return TRUE;
+}
+
+// BestRomHackEver Core #50: the NOTEBOOK menu opens over the field, like it did from the BAG. Field controls stay
+// locked and objects frozen until the NOTEBOOK closes (it unlocks them itself).
+static bool8 StartMenuNotebookCallback(void)
+{
+    RemoveExtraStartMenuWindows();
+    ClearStdWindowAndFrame(GetStartMenuWindowId(), TRUE);
+    RemoveStartMenuWindow();
+    Notebook_Open();
     return TRUE;
 }
 

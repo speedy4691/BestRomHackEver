@@ -1080,4 +1080,10 @@
 #define METATILE_RSMossdeepGym_Switch_Down           0x239
 #define METATILE_RSMossdeepGym_Switch_Up             0x238
 
+// BestRomHackEver PETALBURG WOODS tileset (gTileset_PetalburgWoods)
+#define METATILE_PetalburgWoods_FallenLog_Left    0x206
+#define METATILE_PetalburgWoods_FallenLog_Right   0x207
+#define METATILE_PetalburgWoods_CelebiRubble 0x229
+#define METATILE_PetalburgWoods_CelebiEgg         0x22A
+
 #endif // GUARD_METATILE_LABELS_H

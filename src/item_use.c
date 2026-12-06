@@ -400,12 +400,19 @@ void ItemUseOutOfBattle_ExpShare(u8 taskId)
 
 void ItemUseOutOfBattle_Bike(u8 taskId)
 {
+    static const u8 sText_DetectorIsOn[] = _("Switch off the METAL DETECTOR\nbefore riding a BIKE.{PAUSE_UNTIL_PRESS}");
     s16 *data = gTasks[taskId].data;
     s16 coordsY;
     s16 coordsX;
     u8 behavior;
     PlayerGetDestCoords(&coordsX, &coordsY);
     behavior = MapGridGetMetatileBehaviorAt(coordsX, coordsY);
+    // Core #60: walk only while the METAL DETECTOR is on (getting OFF a bike is always allowed).
+    if (FlagGet(FLAG_METAL_DETECTOR_ON) && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
+    {
+        DisplayCannotUseItemMessage(taskId, tUsingRegisteredKeyItem, sText_DetectorIsOn);
+        return;
+    }
     if (FlagGet(FLAG_SYS_CYCLING_ROAD) == TRUE || MetatileBehavior_IsVerticalRail(behavior) == TRUE || MetatileBehavior_IsHorizontalRail(behavior) == TRUE || MetatileBehavior_IsIsolatedVerticalRail(behavior) == TRUE || MetatileBehavior_IsIsolatedHorizontalRail(behavior) == TRUE)
     {
         DisplayCannotDismountBikeMessage(taskId, tUsingRegisteredKeyItem);
@@ -483,6 +490,39 @@ static void ItemUseOnFieldCB_Rod(u8 taskId)
 {
     StartFishing(GetItemSecondaryId(gSpecialVar_ItemId));
     DestroyTask(taskId);
+}
+
+// BestRomHackEver Core #60: the METAL DETECTOR (ITEM_DOWSING_MACHINE renamed) switches ON/OFF from the BAG or SELECT.
+// While it's on the player can only walk (no running, no bike), and every step checks the tiles N/S/E/W of the player
+// and the one under them for a hidden item (MetalDetector_TryAlert, run from TryStartStepBasedScript).
+void ItemUseOutOfBattle_MetalDetector(u8 taskId)
+{
+    static const u8 sText_On[] = _("The METAL DETECTOR is on.\pYou can't run or ride a BIKE\nwhile using it.{PAUSE_UNTIL_PRESS}");
+    static const u8 sText_Off[] = _("The METAL DETECTOR is off.{PAUSE_UNTIL_PRESS}");
+    static const u8 sText_OnBike[] = _("Get off the BIKE before switching\non the METAL DETECTOR.{PAUSE_UNTIL_PRESS}");
+    const u8 *text;
+
+    if (!FlagGet(FLAG_METAL_DETECTOR_ON) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
+    {
+        DisplayCannotUseItemMessage(taskId, gTasks[taskId].tUsingRegisteredKeyItem, sText_OnBike);
+        return;
+    }
+    FlagToggle(FLAG_METAL_DETECTOR_ON);
+    if (FlagGet(FLAG_METAL_DETECTOR_ON))
+    {
+        PlaySE(SE_ITEMFINDER);
+        text = sText_On;
+    }
+    else
+    {
+        PlaySE(SE_PC_OFF);
+        text = sText_Off;
+    }
+
+    if (!gTasks[taskId].data[2]) // to account for pressing select in the overworld
+        DisplayItemMessageOnField(taskId, text, Task_CloseCantUseKeyItemMessage);
+    else
+        DisplayItemMessage(taskId, FONT_NORMAL, text, CloseItemMessage);
 }
 
 void ItemUseOutOfBattle_Itemfinder(u8 var)
@@ -1848,3 +1888,50 @@ void ItemUseOutOfBattle_TownMap(u8 taskId)
 }
 
 #undef tUsingRegisteredKeyItem
+
+
+// BestRomHackEver Core #60: METAL DETECTOR step check. A hidden item (not yet picked up) under the player or 1 tile
+// N/S/E/W of them (no diagonals; only on the current map, not across map connections) beeps and names the direction.
+// The same item doesn't beep again on the next step unless the player has moved out of its range in between.
+static EWRAM_DATA s16 sMetalDetectorLastX = 0;
+static EWRAM_DATA s16 sMetalDetectorLastY = 0;
+static EWRAM_DATA bool8 sMetalDetectorHasLast = FALSE;
+
+bool32 MetalDetector_TryAlert(void)
+{
+    static const s8 sOffsets[][2] = { {0, 0}, {0, -1}, {0, 1}, {1, 0}, {-1, 0} };
+    static const u8 *const sTexts[] =
+    {
+        COMPOUND_STRING("Beep! There's something buried\nright under your feet!"),
+        COMPOUND_STRING("Beep! There's something buried\nto the NORTH!"),
+        COMPOUND_STRING("Beep! There's something buried\nto the SOUTH!"),
+        COMPOUND_STRING("Beep! There's something buried\nto the EAST!"),
+        COMPOUND_STRING("Beep! There's something buried\nto the WEST!"),
+    };
+    s16 x, y;
+    u32 i;
+
+    if (!FlagGet(FLAG_METAL_DETECTOR_ON) || !CheckBagHasItem(ITEM_DOWSING_MACHINE, 1))
+        return FALSE;
+
+    PlayerGetDestCoords(&x, &y);
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
+    for (i = 0; i < ARRAY_COUNT(sOffsets); i++)
+    {
+        s16 itemX = x + sOffsets[i][0], itemY = y + sOffsets[i][1];
+
+        if (!IsHiddenItemPresentAtCoords(gMapHeader.events, itemX, itemY))
+            continue;
+        if (sMetalDetectorHasLast && sMetalDetectorLastX == itemX && sMetalDetectorLastY == itemY)
+            return FALSE;
+        sMetalDetectorHasLast = TRUE;
+        sMetalDetectorLastX = itemX;
+        sMetalDetectorLastY = itemY;
+        StringCopy(gStringVar4, sTexts[i]);
+        ScriptContext_SetupScript(EventScript_MetalDetectorBeep);
+        return TRUE;
+    }
+    sMetalDetectorHasLast = FALSE;
+    return FALSE;
+}

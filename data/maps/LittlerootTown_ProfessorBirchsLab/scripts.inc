@@ -529,7 +529,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_LabReturn::
 	message LittlerootTown_ProfessorBirchsLab_Text_ReceivedNotebook
 	waitmessage
 	waitfanfare
-	additem ITEM_NOTEBOOK
+	@ Core #50: the NOTEBOOK isn't a BAG item any more; the flag adds its START menu entry.
 	setflag FLAG_RECEIVED_NOTEBOOK
 	special Notebook_BackfillNatures @ Core #50: natures of the starter etc. go on the NATURES page
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_LabReturnCountingOnYou, MSGBOX_DEFAULT

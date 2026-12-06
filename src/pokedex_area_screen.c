@@ -341,7 +341,9 @@ static void FindMapsWithMon(enum Species species)
         if (GetRegionMapType(headerSectionId) != currentRegionMapType)
             continue;
 
-        if (MapHasSpecies(&gWildMonHeaders[i].encounterTypes[gAreaTimeOfDay], headerSectionId, species))
+        // Core #59: a map's encounter areas (e.g. ROUTE 104 SOUTH and NORTH) count under that map.
+        if (MapHasSpecies(&gWildMonHeaders[i].encounterTypes[gAreaTimeOfDay], headerSectionId, species)
+         || WildArea_MapHasLandSpecies(gWildMonHeaders[i].mapGroup, gWildMonHeaders[i].mapNum, species))
         {
             switch (gWildMonHeaders[i].mapGroup)
             {

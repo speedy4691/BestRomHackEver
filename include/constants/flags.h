@@ -78,21 +78,21 @@
 #define FLAG_CLUE_RED_EYED_UNCATCHABLE 0x38 // NOTEBOOK clue: after the red-eyed WURMPLE battle on Route 103 (Core #50)
 #define FLAG_CLUE_PETALBURG_RATTATA 0x39 // NOTEBOOK clue: after the red-eyed RATTATA battle in PETALBURG (Core #50)
 #define FLAG_HIDE_PETALBURG_RED_EYED_RATTATA 0x3A // Core #54: set when the player WINS the red-eyed RATTATA battle (after its photo)
-#define FLAG_UNUSED_0x03B    0x3B // Unused Flag
-#define FLAG_UNUSED_0x03C    0x3C // Unused Flag
-#define FLAG_UNUSED_0x03D    0x3D // Unused Flag
-#define FLAG_UNUSED_0x03E    0x3E // Unused Flag
-#define FLAG_UNUSED_0x03F    0x3F // Unused Flag
-#define FLAG_UNUSED_0x040    0x40 // Unused Flag
-#define FLAG_UNUSED_0x041    0x41 // Unused Flag
-#define FLAG_UNUSED_0x042    0x42 // Unused Flag
-#define FLAG_UNUSED_0x043    0x43 // Unused Flag
-#define FLAG_UNUSED_0x044    0x44 // Unused Flag
-#define FLAG_UNUSED_0x045    0x45 // Unused Flag
-#define FLAG_UNUSED_0x046    0x46 // Unused Flag
-#define FLAG_UNUSED_0x047    0x47 // Unused Flag
-#define FLAG_UNUSED_0x048    0x48 // Unused Flag
-#define FLAG_UNUSED_0x049    0x49 // Unused Flag
+#define FLAG_PETALBURG_WOODS_SLAKOTH_GIVEN 0x3B // PETALBURG_WOODS_04: a SLAKOTH was left at the statue; the loop to the tree of life stops
+#define FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM 0x3C // PETALBURG_WOODS_04: photographed the red-eyed BRELOOM (BIRCH quest)
+#define FLAG_HIDE_PETALBURG_WOODS_BRELOOM 0x3D // PETALBURG_WOODS_04: set when the player WINS the BRELOOM battle (after its photo); opens the left track
+#define FLAG_CLUE_TREE_OF_LIFE 0x3E // NOTEBOOK clue: after the red-eyed BRELOOM at the TREE OF LIFE (PETALBURG_WOODS_04)
+#define FLAG_SEEN_WOODS_FROZEN_TIME_TEXT 0x3F // PETALBURG_WOODS_03: the first-entry "frozen in evening light" text was shown
+#define FLAG_PETALBURG_WOODS_NORTH_LOG_CLEARED 0x40 // PETALBURG_WOODS_05: the LOG WORKER cleared the 2nd fallen tree at the ROUTE 104 North exit
+#define FLAG_PETALBURG_WOODS_MEWTWO_SEEN 0x41 // PETALBURG_WOODS_05 step 2: MEWTWO appeared to the player (plays once)
+#define FLAG_CLUE_WOODS_WATCHER 0x42 // NOTEBOOK clue: THE WATCHER (MEWTWO in the WOODS)
+#define FLAG_HIDE_PETALBURG_WOODS_MEWTWO 0x43 // Set on every WOODS entry; cleared only while MEWTWO is on screen in the scene
+#define FLAG_PETALBURG_WOODS_LYLE_APPROACHED 0x44 // PETALBURG_WOODS_07: BUG CATCHER LYLE already walked up to the player (once only)
+#define FLAG_CELEBI_STATUE_RESTORED     0x45 // PETALBURG_WOODS_04 step 3: the CELEBI statue puzzle is solved (WOODS wild POKéMON no longer sick)
+#define FLAG_CELEBI_PUZZLE_STARTED      0x46 // gSaveBlock3Ptr->celebiPuzzle holds a board in progress (src/celebi_puzzle.c)
+#define FLAG_RECEIVED_CELEBI_EGG        0x47 // PETALBURG_WOODS_04 step 3: took the EGG (EXEGGCUTE) from the restored CELEBI statue
+#define FLAG_METAL_DETECTOR_ON       0x48 // Core #60: the METAL DETECTOR (renamed ITEMFINDER) is switched on
+#define FLAG_RECEIVED_METAL_DETECTOR 0x49 // Core #60: GIRL_3 on ROUTE 104 gave the METAL DETECTOR
 #define FLAG_UNUSED_0x04A    0x4A // Unused Flag
 #define FLAG_UNUSED_0x04B    0x4B // Unused Flag
 #define FLAG_UNUSED_0x04C    0x4C // Unused Flag

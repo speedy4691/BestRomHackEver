@@ -425,6 +425,7 @@ static void Task_DoPokeballSendOutAnim(u8 taskId)
     switch (throwCaseId)
     {
     case POKEBALL_PLAYER_SLIDEIN: // don't actually send out, trigger the slide-in animation
+    case POKEBALL_OPPONENT_SLIDEIN:
         gBattlerTarget = battler;
         gSprites[ballSpriteId].callback = HandleBallAnimEnd;
         gSprites[ballSpriteId].invisible = TRUE;
@@ -917,6 +918,14 @@ static void HandleBallAnimEnd(struct Sprite *sprite)
     {
         gSprites[gBattlerSpriteIds[battler]].callback = SpriteCB_PlayerMonSlideIn;
         AnimateSprite(&gSprites[gBattlerSpriteIds[battler]]);
+        gSprites[gBattlerSpriteIds[battler]].data[1] = 0x1000;
+    }
+    else if (sprite->data[7] == POKEBALL_OPPONENT_SLIDEIN)
+    {
+        // Start the slide only once: this runs every frame until the (invisible) ball sprite is done, and must not
+        // restart the slide after it has finished.
+        if (gSprites[gBattlerSpriteIds[battler]].callback == SpriteCallbackDummy)
+            gSprites[gBattlerSpriteIds[battler]].callback = SpriteCB_OpponentMonSlideIn;
         gSprites[gBattlerSpriteIds[battler]].data[1] = 0x1000;
     }
     else

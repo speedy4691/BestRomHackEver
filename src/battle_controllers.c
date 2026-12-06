@@ -2036,6 +2036,10 @@ void StartSendOutAnim(enum BattlerId battler, bool32 dontClearTransform, bool32 
         else
             sendoutType = POKEBALL_PLAYER_SENDOUT;
     }
+    else if (RedEyed_IsSendOutWithoutBall(battler))
+    {
+        sendoutType = POKEBALL_OPPONENT_SLIDEIN; // PETALBURG_WOODS_05: red-eyed POKeMON come out from beside him
+    }
     else
     {
         sendoutType = POKEBALL_OPPONENT_SENDOUT;

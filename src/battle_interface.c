@@ -1,5 +1,7 @@
 #include "global.h"
 #include "photography.h"
+#include "battle_setup.h"
+#include "constants/opponents.h"
 #include "malloc.h"
 #include "battle.h"
 #include "pokemon.h"
@@ -1482,6 +1484,16 @@ u8 CreatePartyStatusSummarySprites(enum BattlerId battler, struct HpAndStatus *p
         }
 
         gSprites[ballIconSpritesIds[i]].data[2] = isOpponent;
+    }
+
+    // BestRomHackEver playtest 2026-12-04 #4: the PETALBURG WOODS MAGMA GRUNT's POKeMON fight beside him, so his party
+    // indicator was to show POKeMON icons instead of POKe BALLS. Icons (about 24px wide) don't fit the 10px ball slots
+    // on the bar, so his indicator is hidden instead (the sprites still run, so the battle intro timing is unchanged).
+    if (isOpponent && TRAINER_BATTLE_PARAM.opponentA == TRAINER_GRUNT_PETALBURG_WOODS)
+    {
+        gSprites[summaryBarSpriteId].invisible = TRUE;
+        for (i = 0; i < PARTY_SIZE; i++)
+            gSprites[ballIconSpritesIds[i]].invisible = TRUE;
     }
 
     if (IsOnPlayerSide(battler))
