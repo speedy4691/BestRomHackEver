@@ -70,7 +70,7 @@
 #define FLAG_UNUSED_0x030    0x30 // Was FLAG_EXP_SHARE_ON (modern EXP. SHARE); Core #44 now uses VAR_EXP_SHARE_MODE
 #define FLAG_RECEIVED_TREASURE_ZIGZAGOON 0x31 // Petalburg 01: the gym aide gave the treasure ZIGZAGOON (Core #42)
 #define FLAG_PHOTOGRAPHED_PETALBURG_RATTATA 0x32 // Petalburg 03: photographed the red-eyed RATTATA (also hides it)
-#define FLAG_HIDE_WALLYS_HOUSE_MOM 0x33 // WALLY's mom is in town until the WALLY battle; hides the house copy until then (was the lake REVIVE, removed 2026-11-30)
+#define FLAG_HEARD_ROXANNE_IN_RUSTBORO 0x33 // Lore 2026-12-11: heard the PETALBURG GYM's DEVON CORP employee (ROXANNE is at the RUSTBORO trainer school); was FLAG_HIDE_WALLYS_HOUSE_MOM
 #define FLAG_MR_STONE_THANKED_LETTER 0x34 // MR. STONE thanked the player for the LETTER (he no longer gives the EXP. SHARE)
 #define FLAG_RECEIVED_BERRY_POUCH 0x35 // Got the BERRY POUCH in OLDALE TOWN House2 (Core #46: needed to pick BERRIES)
 #define FLAG_RECEIVED_NOTEBOOK 0x36 // Opening 07: Birch gave the NOTEBOOK (Core #50)
@@ -93,10 +93,10 @@
 #define FLAG_RECEIVED_CELEBI_EGG        0x47 // PETALBURG_WOODS_04 step 3: took the EGG (EXEGGCUTE) from the restored CELEBI statue
 #define FLAG_METAL_DETECTOR_ON       0x48 // Core #60: the METAL DETECTOR (renamed ITEMFINDER) is switched on
 #define FLAG_RECEIVED_METAL_DETECTOR 0x49 // Core #60: GIRL_3 on ROUTE 104 gave the METAL DETECTOR
-#define FLAG_UNUSED_0x04A    0x4A // Unused Flag
-#define FLAG_UNUSED_0x04B    0x4B // Unused Flag
-#define FLAG_UNUSED_0x04C    0x4C // Unused Flag
-#define FLAG_UNUSED_0x04D    0x4D // Unused Flag
+#define FLAG_RECEIVED_EXP_EXTRACTOR  0x4A // Core #62: got the EXP EXTRACTOR (debug menu only until BILL gives it in the RUSTBORO PR)
+#define FLAG_CLUE_MAGMA_RED_GLOW 0x4B // NOTEBOOK clue: TEAM MAGMA (right after the WOODS MAGMA GRUNT battle)
+#define FLAG_ENABLE_CHAINSAW_GUY_MATCH_CALL 0x4C // WOODS: the woodcutter registers in the POKeNAV at the end of the MEWTWO scene
+#define FLAG_UNLOCKED_EV_VIEW 0x4D // Core #14 (playtest 2026-12-12): EVs show on the SUMMARY screen and in the POKeDEX (later PROF. BIRCH reveal)
 #define FLAG_UNUSED_0x04E    0x4E // Unused Flag
 #define FLAG_UNUSED_0x04F    0x4F // Unused Flag
 
@@ -1341,7 +1341,7 @@
 // See constants/opponents.h. The values there + FLAG_TRAINER_FLAG_START are the flag IDs
 
 #define TRAINER_FLAGS_START                                         0x500
-// Set when WALLY is beaten in the PETALBURG GYM; also hides his mom's town object (NPCs row 1819).
+// Set when WALLY is beaten in his mom's house in PETALBURG; also hides his object there (Scenes 56).
 #define FLAG_DEFEATED_WALLY_PETALBURG (TRAINER_FLAGS_START + TRAINER_WALLY_PETALBURG)
 #define TRAINER_FLAGS_END                                           (TRAINER_FLAGS_START + MAX_TRAINERS_COUNT - 1) // 0x85F
 

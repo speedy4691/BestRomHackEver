@@ -10,6 +10,8 @@
 #include "event_data.h"
 #include "gpu_regs.h"
 #include "item_menu.h"
+#include "overworld.h"
+#include "rtc.h"
 #include "main.h"
 #include "malloc.h"
 #include "menu.h"
@@ -173,6 +175,30 @@ static u32 GetBaseStatForReward(enum Species species, u32 stat)
     case STAT_SPDEF: return info->baseSpDefense;
     default:         return info->baseSpeed;
     }
+}
+
+// Photography row 62: " (+Atk -SpA)" after the nature's name, " (neutral)" for a neutral nature. Same stat
+// abbreviations as the IV lines.
+static const u8 *const sNatureStatNames[NUM_STATS] =
+{
+    [STAT_ATK]   = COMPOUND_STRING("Atk"),
+    [STAT_DEF]   = COMPOUND_STRING("Def"),
+    [STAT_SPATK] = COMPOUND_STRING("SpA"),
+    [STAT_SPDEF] = COMPOUND_STRING("SpD"),
+    [STAT_SPEED] = COMPOUND_STRING("Spe"),
+};
+
+static u8 *AppendNatureEffect(u8 *str, u32 nature)
+{
+    u32 up = gNaturesInfo[nature].statUp, down = gNaturesInfo[nature].statDown;
+
+    if (up == down || up >= NUM_STATS || down >= NUM_STATS || sNatureStatNames[up] == NULL || sNatureStatNames[down] == NULL)
+        return StringCopy(str, COMPOUND_STRING(" (neutral)"));
+    str = StringCopy(str, COMPOUND_STRING(" (+"));
+    str = StringCopy(str, sNatureStatNames[up]);
+    str = StringCopy(str, COMPOUND_STRING(" -"));
+    str = StringCopy(str, sNatureStatNames[down]);
+    return StringCopy(str, COMPOUND_STRING(")"));
 }
 
 // TRUE if the nature lowers the species' highest base stat (HP ignored; with a tie, any of the tied stats).
@@ -351,8 +377,9 @@ static void DrawPhotoInfo(enum BattlerId battler)
     }
     else
     {
-        // Lines 2-3: nature and ability.
-        StringCopy(StringCopy(line, COMPOUND_STRING("Nature: ")), gNaturesInfo[GetNature(mon)].name);
+        // Lines 2-3: nature (with its stat effect, Photography row 62) and ability.
+        str = StringCopy(StringCopy(line, COMPOUND_STRING("Nature: ")), gNaturesInfo[GetNature(mon)].name);
+        AppendNatureEffect(str, GetNature(mon));
         PrintPhotoInfoLine(1, line);
         StringCopy(StringCopy(line, COMPOUND_STRING("Ability: ")), gAbilitiesInfo[GetMonAbility(mon)].name);
         PrintPhotoInfoLine(2, line);
@@ -526,6 +553,7 @@ bool32 PhotoInfo_HandleInput(void)
 #define TAG_PHOTO_CROSS  0x5A11
 #define TAG_PHOTO_CENTRE 0x5A12
 #define TAG_PHOTO_PAL    0x5A10
+#define TAG_PHOTO_MARK_PAL 0x5A13 // crosshair and red x: their own copy of the frame palette, so only they get the light tint
 #define MON_PAL_SLOT     15   // OBJ palette slot for the POKéMON (the frame's palette takes a tag slot from 0).
 #define UNLIMITED_SHOTS  0xFF
 #define WIN_TEXT         0
@@ -595,6 +623,7 @@ static const struct SpriteSheet sCornerSheet = { sCornerGfx, sizeof(sCornerGfx),
 static const struct SpriteSheet sCrossSheet = { sCrossGfx, sizeof(sCrossGfx), TAG_PHOTO_CROSS };
 static const struct SpriteSheet sCentreSheet = { sCentreGfx, sizeof(sCentreGfx), TAG_PHOTO_CENTRE };
 static const struct SpritePalette sFrameSpritePal = { sFramePal, TAG_PHOTO_PAL };
+static const struct SpritePalette sMarkSpritePal = { sFramePal, TAG_PHOTO_MARK_PAL };
 
 static const struct OamData sOam_Corner = { .shape = SPRITE_SHAPE(16x16), .size = SPRITE_SIZE(16x16), .priority = 0 };
 static const struct OamData sOam_Cross = { .shape = SPRITE_SHAPE(8x8), .size = SPRITE_SIZE(8x8), .priority = 0 };
@@ -606,12 +635,12 @@ static const struct SpriteTemplate sCornerTemplate =
 };
 static const struct SpriteTemplate sCrossTemplate =
 {
-    .tileTag = TAG_PHOTO_CROSS, .paletteTag = TAG_PHOTO_PAL, .oam = &sOam_Cross,
+    .tileTag = TAG_PHOTO_CROSS, .paletteTag = TAG_PHOTO_MARK_PAL, .oam = &sOam_Cross,
     .anims = gDummySpriteAnimTable, .images = NULL, .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy,
 };
 static const struct SpriteTemplate sCentreTemplate =
 {
-    .tileTag = TAG_PHOTO_CENTRE, .paletteTag = TAG_PHOTO_PAL, .oam = &sOam_Cross,
+    .tileTag = TAG_PHOTO_CENTRE, .paletteTag = TAG_PHOTO_MARK_PAL, .oam = &sOam_Cross,
     .anims = gDummySpriteAnimTable, .images = NULL, .affineAnims = gDummySpriteAffineAnimTable, .callback = SpriteCallbackDummy,
 };
 
@@ -681,6 +710,48 @@ static void VBlankCB_Viewfinder(void)
     LoadOam();
     ProcessSpriteCopyRequests();
     TransferPlttBuffer();
+}
+
+// Photography row 61: hook for future camera gear (e.g. a flash or a lens hood) that cuts the lighting effect.
+// Returns how much to take off the strength (0-16).
+static u32 GetPhotoLightGearReduction(void)
+{
+    return 0;
+}
+
+// Tints the scene (background palettes 2-4), the POKeMON (its OBJ palette) and the white crosshair and red x
+// (playtest 2026-12-06 #2) by time of day, before the fade-in. The frame corners stay as they are.
+// The tint is written into the unfaded palettes so fades (fade-in, the photo flash) keep it.
+static void ApplyViewfinderLighting(void)
+{
+    u32 strength, color, reduction = GetPhotoLightGearReduction();
+    u32 palettes = (7 << 2) | (1 << (16 + MON_PAL_SLOT));
+    u32 markPal = IndexOfSpritePaletteTag(TAG_PHOTO_MARK_PAL);
+
+    if (markPal < 16)
+        palettes |= 1u << (16 + markPal);
+
+    if (gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_PETALBURG_WOODS)
+     && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_PETALBURG_WOODS))
+        return; // the WOODS count as evening
+    if (!MapHasNaturalLight(gMapHeader.mapType))
+        return;
+    switch (GetTimeOfDay())
+    {
+    case TIME_DAY:
+        strength = PHOTO_LIGHT_DAY_STRENGTH;
+        color = RGB_WHITE;
+        break;
+    case TIME_NIGHT:
+        strength = PHOTO_LIGHT_NIGHT_STRENGTH;
+        color = RGB_BLACK;
+        break;
+    default:
+        return;
+    }
+    strength = (strength > reduction) ? min(strength - reduction, 16) : 0;
+    if (strength != 0)
+        BlendPalettesFine(palettes, gPlttBufferUnfaded, gPlttBufferUnfaded, strength, color);
 }
 
 static void LoadViewfinderBackground(void)
@@ -839,6 +910,7 @@ static void CB2_InitViewfinder(void)
         LoadSpriteSheet(&sCornerSheet);
         LoadSpriteSheet(&sCrossSheet);
         LoadSpritePalette(&sFrameSpritePal);
+        LoadSpritePalette(&sMarkSpritePal);
         for (i = 0; i < 4; i++)
         {
             struct Sprite *corner;
@@ -893,6 +965,7 @@ static void CB2_InitViewfinder(void)
         SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP | DISPCNT_WIN0_ON);
         ShowBg(0);
         ShowBg(3);
+        ApplyViewfinderLighting(); // Photography row 61
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         SetVBlankCallback(VBlankCB_Viewfinder);
         SetMainCallback2(CB2_Viewfinder);

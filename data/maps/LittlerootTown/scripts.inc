@@ -963,7 +963,7 @@ LittlerootTown_Text_MomBoxLink:
 	.string "DAD: This BOX LINK is your mom's own\n"
 	.string "creation.\p"
 	.string "She built it as a prototype while she\n"
-	.string "was working on BILL's PC.\p"
+	.string "was building the PC.\p"
 	.string "With it you can reach your PC boxes\n"
 	.string "anywhere and swap POKéMON.\p"
 	.string "It can't heal them, though!$"
@@ -983,7 +983,7 @@ LittlerootTown_Text_MomInfiniteRepel:
 LittlerootTown_Text_MomLevelCap:
 	.string "DAD: One more thing: your POKéMON\n"
 	.string "won't grow past Lv. {STR_VAR_1} until you\l"
-	.string "beat ROXANNE in RUSTBORO.\p"
+	.string "earn ROXANNE's badge.\p"
 	.string "Wild POKéMON stronger than that won't\n"
 	.string "let you catch them yet, either!$"
 

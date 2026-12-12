@@ -1,5 +1,6 @@
 #include "global.h"
 #include "item_menu.h"
+#include "config/button_shortcuts.h"
 #include "battle.h"
 #include "battle_controllers.h"
 #include "battle_pyramid.h"
@@ -174,6 +175,7 @@ static void Task_RemoveItemFromBag(u8);
 static void Task_TossItemFromBag(u8 taskId);
 static void ItemMenu_Cancel(u8);
 static void HandleErrorMessage(u8);
+static bool32 IsItemRegisteredAnywhere(u16 itemId);
 static void PrintItemCantBeHeld(u8);
 static void DisplayCurrentMoneyWindow(void);
 static void DisplaySellItemPriceAndConfirm(u8);
@@ -1061,6 +1063,11 @@ static void BagMenu_ItemPrintCallback(u8 windowId, u32 itemIndex, u8 y)
             // Print registered icon
             if (gSaveBlock1Ptr->registeredItem != ITEM_NONE && gSaveBlock1Ptr->registeredItem == itemSlot.itemId)
                 BlitBitmapToWindow(windowId, sRegisteredSelect_Gfx, selX, y - 1, 24, 16);
+            // Core #64: an item on L or R shows that letter where the SELECT marker goes.
+            else if (OW_REGISTER_L_R_ITEMS && itemSlot.itemId != ITEM_NONE && GetRegisteredItem(REGISTERED_SLOT_L) == itemSlot.itemId)
+                BagMenu_Print(windowId, FONT_NARROW, COMPOUND_STRING("L"), selX + 14, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
+            else if (OW_REGISTER_L_R_ITEMS && itemSlot.itemId != ITEM_NONE && GetRegisteredItem(REGISTERED_SLOT_R) == itemSlot.itemId)
+                BagMenu_Print(windowId, FONT_NARROW, COMPOUND_STRING("R"), selX + 14, y, 0, 0, TEXT_SKIP_DRAW, COLORID_NORMAL);
         }
     }
 }
@@ -1743,7 +1750,7 @@ static void OpenContextMenu(u8 taskId)
                 gBagMenu->contextMenuItemsPtr = gBagMenu->contextMenuItemsBuffer;
                 gBagMenu->contextMenuNumItems = ARRAY_COUNT(sContextMenuItems_KeyItemsPocket);
                 memcpy(&gBagMenu->contextMenuItemsBuffer, &sContextMenuItems_KeyItemsPocket, sizeof(sContextMenuItems_KeyItemsPocket));
-                if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)
+                if (IsItemRegisteredAnywhere(gSpecialVar_ItemId)) // Core #64: SELECT, L or R
                     gBagMenu->contextMenuItemsBuffer[1] = ACTION_DESELECT;
                 if (gSpecialVar_ItemId == ITEM_MACH_BIKE || gSpecialVar_ItemId == ITEM_ACRO_BIKE || gSpecialVar_ItemId == ITEM_BICYCLE)
                 {
@@ -2055,22 +2062,153 @@ static void Task_RemoveItemFromBag(u8 taskId)
     }
 }
 
-static void ItemMenu_Register(u8 taskId)
+// BestRomHackEver Core #64: SELECT, L and R can each hold one registered item.
+u16 GetRegisteredItem(enum RegisteredSlot slot)
+{
+    switch (slot)
+    {
+    case REGISTERED_SLOT_L:
+        return OW_REGISTER_L_R_ITEMS ? VarGet(VAR_REGISTERED_ITEM_L) : ITEM_NONE;
+    case REGISTERED_SLOT_R:
+        return OW_REGISTER_L_R_ITEMS ? VarGet(VAR_REGISTERED_ITEM_R) : ITEM_NONE;
+    default:
+        return gSaveBlock1Ptr->registeredItem;
+    }
+}
+
+void SetRegisteredItem(enum RegisteredSlot slot, u16 itemId)
+{
+    switch (slot)
+    {
+    case REGISTERED_SLOT_L:
+        VarSet(VAR_REGISTERED_ITEM_L, itemId);
+        break;
+    case REGISTERED_SLOT_R:
+        VarSet(VAR_REGISTERED_ITEM_R, itemId);
+        break;
+    default:
+        gSaveBlock1Ptr->registeredItem = itemId;
+        break;
+    }
+}
+
+static bool32 IsItemRegisteredAnywhere(u16 itemId)
+{
+    u32 slot;
+    for (slot = 0; slot < REGISTERED_SLOT_COUNT; slot++)
+    {
+        if (GetRegisteredItem(slot) == itemId)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static void UnregisterItemEverywhere(u16 itemId)
+{
+    u32 slot;
+    for (slot = 0; slot < REGISTERED_SLOT_COUNT; slot++)
+    {
+        if (GetRegisteredItem(slot) == itemId)
+            SetRegisteredItem(slot, ITEM_NONE);
+    }
+}
+
+static void RefreshBagListAfterRegister(u8 taskId)
 {
     s16 *data = gTasks[taskId].data;
     u16 *scrollPos = &gBagPosition.scrollPosition[gBagPosition.pocket];
     u16 *cursorPos = &gBagPosition.cursorPosition[gBagPosition.pocket];
 
-    if (gSaveBlock1Ptr->registeredItem == gSpecialVar_ItemId)
-        gSaveBlock1Ptr->registeredItem = ITEM_NONE;
-    else
-        gSaveBlock1Ptr->registeredItem = gSpecialVar_ItemId;
     DestroyListMenuTask(tListTaskId, scrollPos, cursorPos);
     LoadBagItemListBuffers(gBagPosition.pocket);
     tListTaskId = ListMenuInit(&gMultiuseListMenuTemplate, *scrollPos, *cursorPos);
     ScheduleBgCopyTilemapToVram(0);
-    ItemMenu_Cancel(taskId);
 }
+
+#define tRegisterWindowId data[9]
+
+static const struct WindowTemplate sRegisterButtonWindowTemplate =
+{
+    .bg = 1,
+    .tilemapLeft = 22,
+    .tilemapTop = 13,
+    .width = 7,
+    .height = 6,
+    .paletteNum = 15,
+    .baseBlock = 0x21D,
+};
+
+static void CloseRegisterButtonMenu(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+
+    ClearStdWindowAndFrameToTransparent(tRegisterWindowId, FALSE);
+    ClearWindowTilemap(tRegisterWindowId);
+    RemoveWindow(tRegisterWindowId);
+    PrintItemDescription(tListPosition);
+    ScheduleBgCopyTilemapToVram(0);
+    ScheduleBgCopyTilemapToVram(1);
+    BagMenu_PrintCursor(tListTaskId, COLORID_NORMAL);
+    ReturnToItemList(taskId);
+}
+
+static void Task_HandleRegisterButtonInput(u8 taskId)
+{
+    s8 input = Menu_ProcessInputNoWrap();
+
+    switch (input)
+    {
+    case MENU_NOTHING_CHOSEN:
+        return;
+    case MENU_B_PRESSED:
+        PlaySE(SE_SELECT);
+        CloseRegisterButtonMenu(taskId);
+        return;
+    default:
+        PlaySE(SE_SELECT);
+        UnregisterItemEverywhere(gSpecialVar_ItemId); // one button per item
+        SetRegisteredItem(input, gSpecialVar_ItemId); // the menu order is REGISTERED_SLOT_SELECT, _L, _R
+        RefreshBagListAfterRegister(taskId);
+        CloseRegisterButtonMenu(taskId);
+        return;
+    }
+}
+
+static void ItemMenu_Register(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    u8 windowId;
+
+    // DESELECT (or REGISTER with L/R registration off): clear / toggle as before.
+    if (!OW_REGISTER_L_R_ITEMS || IsItemRegisteredAnywhere(gSpecialVar_ItemId))
+    {
+        if (IsItemRegisteredAnywhere(gSpecialVar_ItemId))
+            UnregisterItemEverywhere(gSpecialVar_ItemId);
+        else
+            gSaveBlock1Ptr->registeredItem = gSpecialVar_ItemId;
+        RefreshBagListAfterRegister(taskId);
+        ItemMenu_Cancel(taskId);
+        return;
+    }
+
+    // Core #64: REGISTER asks which button.
+    RemoveContextWindow();
+    FillWindowPixelBuffer(WIN_DESCRIPTION, PIXEL_FILL(0));
+    BagMenu_Print(WIN_DESCRIPTION, FONT_NORMAL, COMPOUND_STRING("Register it to\nwhich button?"), 3, 1, 0, 0, 0, COLORID_NORMAL);
+    windowId = AddWindow(&sRegisterButtonWindowTemplate);
+    tRegisterWindowId = windowId;
+    DrawStdFrameWithCustomTileAndPalette(windowId, FALSE, 1, 14);
+    AddTextPrinterParameterized(windowId, FONT_NARROW, COMPOUND_STRING("SELECT"), 8, 1, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NARROW, COMPOUND_STRING("L"), 8, 17, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NARROW, COMPOUND_STRING("R"), 8, 33, TEXT_SKIP_DRAW, NULL);
+    InitMenuInUpperLeftCornerNormal(windowId, REGISTERED_SLOT_COUNT, 0);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+    ScheduleBgCopyTilemapToVram(0);
+    ScheduleBgCopyTilemapToVram(1);
+    gTasks[taskId].func = Task_HandleRegisterButtonInput;
+}
+
+#undef tRegisterWindowId
 
 static void ItemMenu_Give(u8 taskId)
 {
@@ -2200,29 +2338,36 @@ static void Task_ItemContext_GiveToPC(u8 taskId)
 
 bool8 UseRegisteredKeyItemOnField(void)
 {
+    return UseRegisteredItemInSlot(REGISTERED_SLOT_SELECT);
+}
+
+// Core #64: SELECT, L or R. An empty SELECT explains registering; an empty L or R does nothing.
+bool8 UseRegisteredItemInSlot(enum RegisteredSlot slot)
+{
     u8 taskId;
+    u16 itemId = GetRegisteredItem(slot);
 
     if (InUnionRoom() == TRUE || CurrentBattlePyramidLocation() != PYRAMID_LOCATION_NONE || InBattlePike() || InMultiPartnerRoom() == TRUE)
         return FALSE;
+    if (itemId != ITEM_NONE && CheckBagHasItem(itemId, 1) != TRUE)
+    {
+        SetRegisteredItem(slot, ITEM_NONE);
+        itemId = ITEM_NONE;
+    }
+    if (itemId == ITEM_NONE && slot != REGISTERED_SLOT_SELECT)
+        return FALSE;
     HideMapNamePopUpWindow();
     ChangeBgY_ScreenOff(0, 0, BG_COORD_SET);
-    if (gSaveBlock1Ptr->registeredItem != ITEM_NONE)
+    if (itemId != ITEM_NONE)
     {
-        if (CheckBagHasItem(gSaveBlock1Ptr->registeredItem, 1) == TRUE)
-        {
-            LockPlayerFieldControls();
-            FreezeObjectEvents();
-            PlayerFreeze();
-            StopPlayerAvatar();
-            gSpecialVar_ItemId = gSaveBlock1Ptr->registeredItem;
-            taskId = CreateTask(GetItemFieldFunc(gSaveBlock1Ptr->registeredItem), 8);
-            gTasks[taskId].tUsingRegisteredKeyItem = TRUE;
-            return TRUE;
-        }
-        else
-        {
-            gSaveBlock1Ptr->registeredItem = ITEM_NONE;
-        }
+        LockPlayerFieldControls();
+        FreezeObjectEvents();
+        PlayerFreeze();
+        StopPlayerAvatar();
+        gSpecialVar_ItemId = itemId;
+        taskId = CreateTask(GetItemFieldFunc(itemId), 8);
+        gTasks[taskId].tUsingRegisteredKeyItem = TRUE;
+        return TRUE;
     }
     ScriptContext_SetupScript(EventScript_SelectWithoutRegisteredItem);
     return TRUE;

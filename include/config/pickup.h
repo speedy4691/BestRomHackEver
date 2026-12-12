@@ -11,12 +11,17 @@
 #define PICKUP_STEP_INTERVAL   20   // Steps between rolls.
 #define PICKUP_STEP_CHANCE     1    // Percent per roll.
 
-// Core #42: the treasure ZIGZAGOON from the PETALBURG GYM aide. Always by steps; it finds ONLY the type-boosting
-// items below. Which item depends on the weather first, then the map. Anywhere not listed: nothing.
-// Average: 1 item per (interval * 1000 / chance) = 5,000 steps (playtest 2026-12-04 #2: was 1%, cut by 5; future
-// aides sell upgrades).
+// Core #42 / #66: the treasure ZIGZAGOON from the PETALBURG GYM aide (the COMPANION). Always by steps, and what it
+// finds goes straight to the BAG. Every TREASURE_PICKUP_STEP_INTERVAL steps it makes TWO separate rolls:
+// - TYPE-BOOSTING items (the lists below; which one depends on the weather first, then the map; anywhere not
+//   listed: no roll). Average: 1 per (interval * 1000 / chance) = 5,000 steps (playtest 2026-12-04 #2: was 1%,
+//   cut by 5; future aides sell upgrades).
+// - GENERAL items: anywhere, one roll on the vanilla Pickup table for its level (like normal Pickup).
+//   Average: 1 per 1,000 steps (Core #66, Claude's starting value).
+// If both roll on the same check, it finds the type-boosting item.
 #define TREASURE_PICKUP_STEP_INTERVAL     10 // Steps between rolls.
-#define TREASURE_PICKUP_CHANCE_PERMILLE   2  // Chance per roll, in tenths of a percent (2 = 0.2%).
+#define TREASURE_PICKUP_CHANCE_PERMILLE   2  // Type-boosting chance per roll, in tenths of a percent (2 = 0.2%).
+#define TREASURE_PICKUP_GENERAL_PERMILLE  10 // General-item chance per roll, in tenths of a percent (10 = 1%).
 
 // Weather overrides the map (the current overworld weather).
 #define TREASURE_PICKUP_WEATHER_ITEMS                        \

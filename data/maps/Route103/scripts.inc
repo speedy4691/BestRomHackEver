@@ -303,7 +303,7 @@ Route103_Text_BirchFirstPhotoCall:
 	.string "It was pulsing red, just like the\n"
 	.string "POOCHYENA that attacked me.\p"
 	.string "I have a few theories I want to test.\p"
-	.string "Can you get me pictures of 4 more\n"
+	.string "Can you get me pictures of 3 more\n"
 	.string "red-glowing POKéMON?\p"
 	.string "Call me if you find anything!\p"
 	.string "… … … … … …\n"

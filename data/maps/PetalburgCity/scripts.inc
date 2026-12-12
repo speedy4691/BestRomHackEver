@@ -10,10 +10,6 @@ PetalburgCity_OnTransition:
 	call_if_eq VAR_PETALBURG_GYM_STATE, 8, PetalburgCity_EventScript_SetGymDoorsUnlocked
 	end
 
-PetalburgCity_EventScript_MoveGymBoyToWestEntrance::
-	setobjectxyperm LOCALID_GYM_BOY, 5, 11
-	return
-
 PetalburgCity_EventScript_DisableMapNameAndMusic::
 	setflag FLAG_HIDE_MAP_NAME_POPUP
 	savebgm MUS_FOLLOW_ME
@@ -91,19 +87,6 @@ PetalburgCity_EventScript_Boy::
 PetalburgCity_EventScript_WallysMom::
 	msgbox PetalburgCity_Text_WhereIsWally, MSGBOX_NPC
 	end
-
-@ NPCs row 1819: WALLY's mom waits near the POKéMON CENTER until WALLY is beaten (her object is hidden by
-@ FLAG_DEFEATED_WALLY_PETALBURG); after that she's in WALLY's house.
-PetalburgCity_EventScript_WallysMomInTown::
-	msgbox PetalburgCity_Text_WallysMomInTown, MSGBOX_NPC
-	end
-
-PetalburgCity_Text_WallysMomInTown:
-	.string "WALLY's MOM: Have you seen my son,\n"
-	.string "WALLY?\p"
-	.string "He stormed off to the GYM again.\p"
-	.string "If you run into him… I'm sorry\n"
-	.string "in advance.$"
 
 PetalburgCity_Movement_WalkToWallyHousePlayer:
 	delay_8
@@ -246,268 +229,7 @@ PetalburgCity_EventScript_WallyHouseSign::
 	msgbox PetalburgCity_Text_WallyHouseSign, MSGBOX_SIGN
 	end
 
-PetalburgCity_EventScript_ShowGymToPlayer0::
-	lockall
-	setvar VAR_0x8008, 0
-	goto PetalburgCity_EventScript_ShowGymToPlayer
-	end
-
-PetalburgCity_EventScript_ShowGymToPlayer1::
-	lockall
-	setvar VAR_0x8008, 1
-	goto PetalburgCity_EventScript_ShowGymToPlayer
-	end
-
-PetalburgCity_EventScript_ShowGymToPlayer2::
-	lockall
-	setvar VAR_0x8008, 2
-	goto PetalburgCity_EventScript_ShowGymToPlayer
-	end
-
-PetalburgCity_EventScript_ShowGymToPlayer3::
-	lockall
-	setvar VAR_0x8008, 3
-	goto PetalburgCity_EventScript_ShowGymToPlayer
-	end
-
-PetalburgCity_EventScript_ShowGymToPlayer::
-	applymovement LOCALID_GYM_BOY, Common_Movement_FacePlayer
-	waitmovement 0
-	playbgm MUS_FOLLOW_ME, FALSE
-	playse SE_PIN
-	applymovement LOCALID_GYM_BOY, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_GYM_BOY, Common_Movement_Delay48
-	waitmovement 0
-	call_if_eq VAR_0x8008, 0, PetalburgCity_EventScript_BoyApproachPlayer0
-	call_if_eq VAR_0x8008, 1, PetalburgCity_EventScript_BoyApproachPlayer1
-	call_if_eq VAR_0x8008, 2, PetalburgCity_EventScript_BoyApproachPlayer2
-	call_if_eq VAR_0x8008, 3, PetalburgCity_EventScript_BoyApproachPlayer3
-	msgbox PetalburgCity_Text_AreYouRookieTrainer, MSGBOX_DEFAULT
-	closemessage
-	call_if_eq VAR_0x8008, 0, PetalburgCity_EventScript_LeadPlayerToGym0
-	call_if_eq VAR_0x8008, 1, PetalburgCity_EventScript_LeadPlayerToGym1
-	call_if_eq VAR_0x8008, 2, PetalburgCity_EventScript_LeadPlayerToGym2
-	call_if_eq VAR_0x8008, 3, PetalburgCity_EventScript_LeadPlayerToGym3
-	msgbox PetalburgCity_Text_ThisIsPetalburgGym, MSGBOX_DEFAULT
-	applymovement LOCALID_GYM_BOY, Common_Movement_WalkInPlaceFasterRight
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	msgbox PetalburgCity_Text_ThisIsGymSign, MSGBOX_DEFAULT
-	closemessage
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyWalkAway
-	waitmovement 0
-	fadedefaultbgm
-	releaseall
-	end
-
-PetalburgCity_EventScript_BoyApproachPlayer0::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyApproachPlayer0
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_BoyApproachPlayer1::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyApproachPlayer1
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_BoyApproachPlayer2::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyApproachPlayer2
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_BoyApproachPlayer3::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyApproachPlayer3
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_LeadPlayerToGym0::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyWalkToGym0
-	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerWalkToGym0
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_LeadPlayerToGym1::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyWalkToGym1
-	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerWalkToGym1
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_LeadPlayerToGym2::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyWalkToGym2
-	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerWalkToGym2
-	waitmovement 0
-	return
-
-PetalburgCity_EventScript_LeadPlayerToGym3::
-	applymovement LOCALID_GYM_BOY, PetalburgCity_Movement_BoyWalkToGym3
-	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerWalkToGym3
-	waitmovement 0
-	return
-
-@ Unused
-PetalburgCity_Movement_Delay48::
-	delay_16
-	delay_16
-	delay_16
-	step_end
-
-PetalburgCity_Movement_BoyApproachPlayer0:
-	walk_right
-	walk_right
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-PetalburgCity_Movement_BoyApproachPlayer1:
-	walk_right
-	walk_right
-	step_end
-
-PetalburgCity_Movement_BoyApproachPlayer2:
-	walk_right
-	walk_right
-	walk_right
-	walk_in_place_faster_down
-	step_end
-
-PetalburgCity_Movement_BoyApproachPlayer3:
-	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_in_place_faster_down
-	step_end
-
-PetalburgCity_Movement_BoyWalkToGym0:
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-PetalburgCity_Movement_BoyWalkToGym1:
-	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	walk_up
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-PetalburgCity_Movement_BoyWalkToGym2:
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-PetalburgCity_Movement_BoyWalkToGym3:
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	walk_up
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-PetalburgCity_Movement_BoyWalkAway:
-	walk_down
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	step_end
-
-PetalburgCity_Movement_PlayerWalkToGym0:
-	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	step_end
-
-PetalburgCity_Movement_PlayerWalkToGym1:
-	delay_16
-	delay_16
-	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	walk_up
-	step_end
-
-PetalburgCity_Movement_PlayerWalkToGym2:
-	walk_up
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	step_end
-
-PetalburgCity_Movement_PlayerWalkToGym3:
-	walk_up
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_up
-	walk_up
-	step_end
-
+@ Scenes 60 (2): the vanilla GYM-tour boy (LOCALID_GYM_BOY) and his scene were deleted.
 PetalburgCity_EventScript_Scott0::
 	lockall
 	addobject LOCALID_PETALBURG_SCOTT
@@ -706,29 +428,10 @@ PetalburgCity_Movement_PlayerWatchScottExit3:
 	walk_in_place_faster_left
 	step_end
 
-PetalburgCity_EventScript_GymBoy::
-	msgbox PetalburgCity_Text_AreYouRookieTrainer, MSGBOX_NPC
-	end
-
 PetalburgCity_Text_WhereIsWally:
 	.string "Where has our WALLY gone?\p"
 	.string "We have to leave for VERDANTURF TOWN\n"
 	.string "very soon…$"
-
-PetalburgCity_Text_AreYouRookieTrainer:
-	.string "Hiya! Are you maybe…\n"
-	.string "A rookie TRAINER?\p"
-	.string "Do you know what POKéMON TRAINERS\n"
-	.string "do when they reach a new town?\p"
-	.string "They first check what kind of GYM\n"
-	.string "is in the town.$"
-
-PetalburgCity_Text_ThisIsPetalburgGym:
-	.string "See? This is PETALBURG CITY's GYM.$"
-
-PetalburgCity_Text_ThisIsGymSign:
-	.string "This is the GYM's sign. Look for it\n"
-	.string "whenever you're looking for a GYM.$"
 
 PetalburgCity_Text_WaterReflection:
 	.string "My face is reflected in the water.\p"
@@ -743,10 +446,10 @@ PetalburgCity_Text_FullPartyExplanation:
 	.string "It is automatically sent to a STORAGE\n"
 	.string "BOX over a PC connection.$"
 
+@ Story dialogue 3700.
 PetalburgCity_Text_GymSign:
 	.string "PETALBURG CITY POKéMON GYM\n"
-	.string "LEADER: ???\l"
-	.string "“Closed until further notice.”$"
+	.string "LEADER: ROXANNE$"
 
 PetalburgCity_Text_CitySign:
 	.string "PETALBURG CITY\n"
@@ -774,36 +477,167 @@ PetalburgCity_Text_ImLookingForTalentedTrainers:
 	.string "I'm sorry to have taken your time.$"
 
 @ ---------------------------------------------------------------------------------------------------------------
-@ PETALBURG_05: west exit gate. Before WALLY is beaten, stepping onto 8,11-8,13 (the neck of the road west, 8 tiles
-@ in from ROUTE 104 so the man doesn't pop in) pushes the player back one step, like VINNY's gate, then he talks.
-@ He stands at 8,10. Afterwards the triggers are off (VAR_PETALBURG_CITY_STATE 3) and he thanks you.
+@ PETALBURG_05 rework 2 (Scenes 58, lore 2026-12-11): the RESEARCH AIDE (moved out of the GYM) blocks the west exit
+@ at 3,10, west of the path to WALLY's house, so the whole town is open before him. Stepping onto 3,11-3,13
+@ (VAR_PETALBURG_CITY_STATE 0) pushes the player back one step, like VINNY's gate, until WALLY is beaten AND the
+@ GYM's DEVON CORP employee has been heard. Then that step (or talking to him) gives the treasure ZIGZAGOON, state 3
+@ turns the triggers off. He then walks off east (Scenes 60 (7)), so he's never seen from ROUTE 104 and the old
+@ "8+ tiles from the edge" rule doesn't matter.
+@ Playtest 2026-12-12 (Scenes 60 (3)): he walks down to the player first (the triggers are straight below him), and
+@ after line 1 and the push-back he walks back to his post.
 PetalburgCity_EventScript_WestExitGate::
 	lockall
-	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerPushedBack
-	applymovement LOCALID_PETALBURG_WEST_GATE, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	msgbox PetalburgCity_Text_CantLetYouThrough, MSGBOX_DEFAULT
+	turnobject LOCALID_PLAYER, DIR_NORTH
+	getplayerxy VAR_0x8004, VAR_0x8005
+	call_if_eq VAR_0x8005, 12, PetalburgCity_EventScript_AideWalkDown1
+	call_if_eq VAR_0x8005, 13, PetalburgCity_EventScript_AideWalkDown2
+	call PetalburgCity_EventScript_CheckWestExitOpen
+	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_EventScript_AideGivesZigzagoon
+	msgbox PetalburgCity_Text_AideHoldOn, MSGBOX_DEFAULT
 	closemessage
+	applymovement LOCALID_PLAYER, PetalburgCity_Movement_PlayerPushedBack
+	waitmovement 0
+	call_if_eq VAR_0x8005, 12, PetalburgCity_EventScript_AideWalkBack1
+	call_if_eq VAR_0x8005, 13, PetalburgCity_EventScript_AideWalkBack2
 	releaseall
 	end
+
+PetalburgCity_EventScript_AideWalkDown1::
+	applymovement LOCALID_PETALBURG_WEST_GATE, Common_Movement_WalkDown
+	waitmovement 0
+	return
+
+PetalburgCity_EventScript_AideWalkDown2::
+	applymovement LOCALID_PETALBURG_WEST_GATE, PetalburgCity_Movement_AideWalkDown2
+	waitmovement 0
+	return
+
+PetalburgCity_EventScript_AideWalkBack1::
+	applymovement LOCALID_PETALBURG_WEST_GATE, PetalburgCity_Movement_AideWalkBack1
+	waitmovement 0
+	return
+
+PetalburgCity_EventScript_AideWalkBack2::
+	applymovement LOCALID_PETALBURG_WEST_GATE, PetalburgCity_Movement_AideWalkBack2
+	waitmovement 0
+	return
+
+PetalburgCity_Movement_AideWalkDown2:
+	walk_down
+	walk_down
+	step_end
+
+PetalburgCity_Movement_AideWalkBack1:
+	walk_up
+	face_down
+	step_end
+
+PetalburgCity_Movement_AideWalkBack2:
+	walk_up
+	walk_up
+	face_down
+	step_end
 
 PetalburgCity_Movement_PlayerPushedBack:
 	delay_8
 	walk_right
 	step_end
 
+@ VAR_RESULT = TRUE once WALLY is beaten and the DEVON CORP employee in the GYM has been heard.
+PetalburgCity_EventScript_CheckWestExitOpen::
+	setvar VAR_RESULT, FALSE
+	goto_if_unset FLAG_HEARD_ROXANNE_IN_RUSTBORO, Common_EventScript_NopReturn
+	goto_if_unset FLAG_DEFEATED_WALLY_PETALBURG, Common_EventScript_NopReturn
+	setvar VAR_RESULT, TRUE
+	return
+
 PetalburgCity_EventScript_WestExitBlocker::
 	lock
 	faceplayer
-	goto_if_defeated TRAINER_WALLY_PETALBURG, PetalburgCity_EventScript_WestExitBlockerThanks
-	msgbox PetalburgCity_Text_CantLetYouThrough, MSGBOX_DEFAULT
+	call PetalburgCity_EventScript_CheckWestExitOpen
+	goto_if_eq VAR_RESULT, TRUE, PetalburgCity_EventScript_AideGivesZigzagoon
+	msgbox PetalburgCity_Text_AideHoldOn, MSGBOX_DEFAULT
 	release
 	end
 
-PetalburgCity_EventScript_WestExitBlockerThanks::
-	msgbox PetalburgCity_Text_FinallyQuiet, MSGBOX_DEFAULT
-	release
+@ Treasure ZIGZAGOON (Core #42 / #66, moved here from the GYM): lvl 5, can't battle or gain EXP, digs things up
+@ as you walk. GiveTreasureZigzagoon puts it straight into the COMPANION slot (reported as "to the party").
+PetalburgCity_EventScript_AideGivesZigzagoon::
+	msgbox PetalburgCity_Text_AideMetWally, MSGBOX_DEFAULT
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_ZIGZAGOON
+	special GiveTreasureZigzagoon
+	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, PetalburgCity_EventScript_ZigzagoonToParty
+	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, PetalburgCity_EventScript_ZigzagoonToPC
+	goto Common_EventScript_NoMoreRoomForPokemon
 	end
+
+PetalburgCity_EventScript_ZigzagoonToParty::
+	call PetalburgCity_EventScript_ZigzagoonFanfare
+	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, PetalburgCity_EventScript_AideExplainsZigzagoon
+	fadescreen FADE_TO_BLACK
+	special Companion_Nickname
+	goto PetalburgCity_EventScript_AideExplainsZigzagoon
+	end
+
+PetalburgCity_EventScript_ZigzagoonToPC::
+	call PetalburgCity_EventScript_ZigzagoonFanfare
+	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, PetalburgCity_EventScript_ZigzagoonTransferredToPC
+	call Common_EventScript_NameReceivedBoxMon
+	goto PetalburgCity_EventScript_ZigzagoonTransferredToPC
+	end
+
+PetalburgCity_EventScript_ZigzagoonTransferredToPC::
+	call Common_EventScript_TransferredToPC
+	goto PetalburgCity_EventScript_AideExplainsZigzagoon
+	end
+
+PetalburgCity_EventScript_ZigzagoonFanfare::
+	@ The nickname prompt (gText_NicknameThisPokemon) reads STR_VAR_1: without this it showed whatever was left
+	@ in it (playtest 2026-12-03: "300" with a full party).
+	bufferspeciesname STR_VAR_1, SPECIES_ZIGZAGOON
+	bufferspeciesname STR_VAR_2, SPECIES_ZIGZAGOON
+	playfanfare MUS_OBTAIN_ITEM
+	message PetalburgCity_Text_ReceivedZigzagoon
+	waitmessage
+	waitfanfare
+	return
+
+@ Scenes 60 (7): after the gift he walks off east toward OLDALE, off screen, and is gone for good (his object is
+@ hidden by FLAG_RECEIVED_TREASURE_ZIGZAGOON). He leaves along his own row; if the player stands right of him (talked
+@ from 4,10) he steps down first.
+PetalburgCity_EventScript_AideExplainsZigzagoon::
+	setflag FLAG_RECEIVED_TREASURE_ZIGZAGOON
+	setvar VAR_PETALBURG_CITY_STATE, 3 @ west exit triggers off
+	msgbox PetalburgCity_Text_AideExplainsZigzagoon, MSGBOX_DEFAULT
+	closemessage
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_ne VAR_0x8004, 4, PetalburgCity_EventScript_AideLeaveEast
+	goto_if_ne VAR_0x8005, 10, PetalburgCity_EventScript_AideLeaveEast
+	applymovement LOCALID_PETALBURG_WEST_GATE, Common_Movement_WalkDown
+	waitmovement 0
+PetalburgCity_EventScript_AideLeaveEast::
+	applymovement LOCALID_PETALBURG_WEST_GATE, PetalburgCity_Movement_AideLeaveEast
+	waitmovement 0
+	removeobject LOCALID_PETALBURG_WEST_GATE
+	releaseall
+	end
+
+PetalburgCity_Movement_AideLeaveEast:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	step_end
 
 @ PETALBURG_02: JESUS (by the lake, 23,9) tells the hidden path through the water to the MAX REVIVE on the far shore.
 @ Path tiles (walkable water metatiles 0x290-0x292, no encounters): 21,8 21,7 22,7 22,6 22,5 22,4 22,3 21,3,
@@ -829,22 +663,31 @@ PetalburgCity_EventScript_RedEyedRattata::
 	dowildbattle
 	@ Core #54: the battle can't be escaped, so the script only gets here after a WIN (a whiteout warps away and
 	@ the RATTATA stays; a photo taken in that battle still counts). NOTEBOOK clue (row 3710) after the first win.
+	@ It leaves after a win once its photo exists (this battle or an earlier one); without one it stays to retry.
+	@ Playtest 2026-12-12 (Scenes 60): the sprite goes first, then the NOTEBOOK note, then BIRCH's call.
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, PetalburgCity_EventScript_RedEyedRattataStays
-	goto_if_set FLAG_CLUE_PETALBURG_RATTATA, PetalburgCity_EventScript_RedEyedRattataClueDone
+	goto_if_unset FLAG_PHOTOGRAPHED_PETALBURG_RATTATA, PetalburgCity_EventScript_RedEyedRattataNoPhoto
+	setflag FLAG_HIDE_PETALBURG_RED_EYED_RATTATA
+	removeobject LOCALID_PETALBURG_RED_EYED_RATTATA
+	call PetalburgCity_EventScript_RattataClue
+	call EventScript_BirchRattataPhotoCall
+	release
+	end
+
+PetalburgCity_EventScript_RedEyedRattataNoPhoto::
+	call PetalburgCity_EventScript_RattataClue
+PetalburgCity_EventScript_RedEyedRattataStays::
+	release
+	end
+
+PetalburgCity_EventScript_RattataClue::
+	goto_if_set FLAG_CLUE_PETALBURG_RATTATA, Common_EventScript_NopReturn
 	delay 30
 	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_CLUE_PETALBURG_RATTATA
-PetalburgCity_EventScript_RedEyedRattataClueDone::
-	@ It leaves after a win once its photo exists (this battle or an earlier one); without one it stays to retry.
-	goto_if_unset FLAG_PHOTOGRAPHED_PETALBURG_RATTATA, PetalburgCity_EventScript_RedEyedRattataStays
-	setflag FLAG_HIDE_PETALBURG_RED_EYED_RATTATA
-	removeobject LOCALID_PETALBURG_RED_EYED_RATTATA
-	call EventScript_BirchRedEyedPhotoCall
-PetalburgCity_EventScript_RedEyedRattataStays::
-	release
-	end
+	return
 
 @ PETALBURG_04: SCOTT stays until he gives the EXP. SHARE (Core #44), for 5 different species photographed.
 PetalburgCity_EventScript_ScottTalk::
@@ -852,6 +695,7 @@ PetalburgCity_EventScript_ScottTalk::
 	faceplayer
 	specialvar VAR_RESULT, GetPhotographedSpeciesCountSpecial
 	goto_if_ge VAR_RESULT, 5, PetalburgCity_EventScript_ScottGiveExpShare
+	buffernumberstring STR_VAR_1, VAR_RESULT @ Story dialogue 3693: species photographed so far
 	msgbox PetalburgCity_Text_ScottAskForPhotos, MSGBOX_DEFAULT
 	setvar VAR_SCOTT_PETALBURG_ENCOUNTER, 1
 	release
@@ -901,16 +745,36 @@ PetalburgCity_Movement_ScottLeaveWest:
 	walk_left
 	step_end
 
-PetalburgCity_Text_CantLetYouThrough:
-	.string "Sorry, can't let you through\n"
-	.string "right now.\p"
-	.string "Some kid's been yelling at the poor\n"
-	.string "aide in the GYM all morning.\p"
-	.string "Could you go see what's going on?$"
+@ Story dialogue 3696.
+PetalburgCity_Text_AideHoldOn:
+	.string "RESEARCH AIDE: Hold on! Before you\n"
+	.string "head for the WOODS, check in at\l"
+	.string "the GYM.\p"
+	.string "And watch out for the boy visiting\n"
+	.string "his mom on this side of town.$"
 
-PetalburgCity_Text_FinallyQuiet:
-	.string "Thanks! It's finally quiet\n"
-	.string "around here.$"
+@ Story dialogue 3678.
+PetalburgCity_Text_AideMetWally:
+	.string "RESEARCH AIDE: Oh, you met WALLY?\p"
+	.string "I tried to give him this ZIGZAGOON,\n"
+	.string "but he didn't want it because it\l"
+	.string "doesn't battle.\p"
+	.string "I think it likes you better anyway.$"
+
+PetalburgCity_Text_ReceivedZigzagoon:
+	.string "{PLAYER} received ZIGZAGOON!$"
+
+PetalburgCity_Text_AideExplainsZigzagoon:
+	.string "It won't battle, but it has a great\n"
+	.string "nose, and it'll follow you\l"
+	.string "everywhere.\p"
+	.string "Every so often as you walk, it digs\n"
+	.string "something up.\p"
+	.string "Sometimes it's an item that powers up\n"
+	.string "a certain type of move, depending on\l"
+	.string "where you are and the weather.\p"
+	.string "Other aides out there can help train\n"
+	.string "its nose, for a price.$"
 
 PetalburgCity_Text_LakeJesus:
 	.string "JESUS: Oh, the water? Walking on it\n"
@@ -938,6 +802,7 @@ PetalburgCity_Text_ScottAskForPhotos:
 	.string "those.\p"
 	.string "Tell you what. Photograph 5 different\n"
 	.string "kinds of POKéMON and come show me.\p"
+	.string "You've photographed {STR_VAR_1} so far.\p"
 	.string "I'll make it worth your while!$"
 
 PetalburgCity_Text_ScottFiveAlready:

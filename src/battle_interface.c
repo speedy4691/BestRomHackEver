@@ -3088,6 +3088,63 @@ bool32 CanThrowLastUsedBall(void)
         return FALSE;
     return TRUE;
 }
+// BestRomHackEver Core #64: the last-used-ball box shows how many of that ball are left (up to 99), in 3x5 digits
+// drawn straight into the box's sprite tiles, between the cycle arrows under the ball (rows 45-49, x 9-15).
+#define LAST_BALL_COUNT_TOP     45
+#define LAST_BALL_COUNT_LEFT    9
+#define LAST_BALL_COUNT_RIGHT   15
+#define LAST_BALL_COUNT_COLOR   0xB // dark grey, the box outline's colour
+#define LAST_BALL_COUNT_BG      0xD // the box interior
+#define LAST_BALL_WIN_TILES_W   4   // the window sprite is 32 px (4 tiles) wide
+
+static const u8 sLastBallCountDigits[10][5] =
+{
+    {7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7}, {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1},
+    {7, 4, 7, 1, 7}, {7, 4, 7, 5, 7}, {7, 1, 2, 2, 2}, {7, 5, 7, 5, 7}, {7, 5, 7, 1, 7},
+};
+
+static void SetLastBallWindowPixel(u8 *tiles, u32 x, u32 y, u32 color)
+{
+    u32 offset = ((y / 8) * LAST_BALL_WIN_TILES_W + (x / 8)) * TILE_SIZE_4BPP + (y % 8) * 4 + (x % 8) / 2;
+    vu16 *halfword = (vu16 *)(tiles + (offset & ~1)); // VRAM takes 16-bit writes only
+    u32 shift = (offset & 1) * 8 + (x & 1) * 4;
+
+    *halfword = (*halfword & ~(0xF << shift)) | (color << shift);
+}
+
+static void DrawLastBallCountDigit(u8 *tiles, u32 digit, u32 left)
+{
+    u32 row, col;
+    for (row = 0; row < 5; row++)
+        for (col = 0; col < 3; col++)
+            if (sLastBallCountDigits[digit][row] & (4 >> col))
+                SetLastBallWindowPixel(tiles, left + col, LAST_BALL_COUNT_TOP + row, LAST_BALL_COUNT_COLOR);
+}
+
+static void DrawLastUsedBallCount(void)
+{
+    u16 tileStart = GetSpriteTileStartByTag(TAG_LAST_BALL_WINDOW);
+    u8 *tiles;
+    u32 x, y, count;
+
+    if (tileStart == 0xFFFF)
+        return;
+    tiles = (u8 *)(OBJ_VRAM0 + tileStart * TILE_SIZE_4BPP);
+    for (y = LAST_BALL_COUNT_TOP; y < LAST_BALL_COUNT_TOP + 5; y++)
+        for (x = LAST_BALL_COUNT_LEFT; x <= LAST_BALL_COUNT_RIGHT; x++)
+            SetLastBallWindowPixel(tiles, x, y, LAST_BALL_COUNT_BG);
+    count = min(CountTotalItemQuantityInBag(gBallToDisplay), 99);
+    if (count >= 10)
+    {
+        DrawLastBallCountDigit(tiles, count / 10, LAST_BALL_COUNT_LEFT);
+        DrawLastBallCountDigit(tiles, count % 10, LAST_BALL_COUNT_LEFT + 4);
+    }
+    else
+    {
+        DrawLastBallCountDigit(tiles, count, LAST_BALL_COUNT_LEFT + 2);
+    }
+}
+
 
 void TryAddLastUsedBallItemSprites(void)
 {
@@ -3138,6 +3195,7 @@ void TryAddLastUsedBallItemSprites(void)
         gSprites[gBattleStruct->moveInfoSpriteId].sHide = TRUE;
         gLastUsedBallMenuPresent = TRUE;
     }
+    DrawLastUsedBallCount(); // Core #64
     if (B_LAST_USED_BALL_CYCLE == TRUE)
         ArrowsChangeColorLastBallCycle(0); //Default the arrows to be invisible
 }
@@ -3335,6 +3393,7 @@ static void TryHideOrRestoreLastUsedBall(u8 caseId)
         if (gBattleStruct->ballSpriteIds[1] != MAX_SPRITES)
             gSprites[gBattleStruct->ballSpriteIds[1]].sHide = FALSE;
         gLastUsedBallMenuPresent = TRUE;
+        DrawLastUsedBallCount(); // Core #64: a ball may have been thrown since
         break;
     }
     if (B_LAST_USED_BALL_CYCLE == TRUE)
@@ -3447,6 +3506,7 @@ void SwapBallToDisplay(bool32 sameBall)
     u8 taskId;
     taskId = CreateTask(Task_BounceBall, 10);
     gTasks[taskId].sSameBall = sameBall;
+    DrawLastUsedBallCount(); // Core #64: the new ball's count
 }
 
 void ArrowsChangeColorLastBallCycle(bool32 showArrows)

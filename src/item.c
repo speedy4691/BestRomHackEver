@@ -512,14 +512,22 @@ void CompactPCItems(void)
 
 void SwapRegisteredBike(void)
 {
-    switch (gSaveBlock1Ptr->registeredItem)
+    u32 slot;
+
+    // Core #64: the bike can be on SELECT, L or R.
+    for (slot = 0; slot < REGISTERED_SLOT_COUNT; slot++)
     {
-    case ITEM_MACH_BIKE:
-        gSaveBlock1Ptr->registeredItem = ITEM_ACRO_BIKE;
-        break;
-    case ITEM_ACRO_BIKE:
-        gSaveBlock1Ptr->registeredItem = ITEM_MACH_BIKE;
-        break;
+        switch (GetRegisteredItem(slot))
+        {
+        case ITEM_MACH_BIKE:
+            SetRegisteredItem(slot, ITEM_ACRO_BIKE);
+            break;
+        case ITEM_ACRO_BIKE:
+            SetRegisteredItem(slot, ITEM_MACH_BIKE);
+            break;
+        default:
+            break;
+        }
     }
 }
 

@@ -643,6 +643,8 @@ gSpecials::
 	def_special BufferCurrentLevelCap
 	def_special BufferNextGymGateSpecies
 	def_special GiveTreasureZigzagoon
+	def_special Companion_Nickname
+	def_special Companion_BufferName
 	def_special Notebook_BackfillNatures
 	def_special GetPhotographedSpeciesCountSpecial
 	def_special GetRedEyedPhotoCount

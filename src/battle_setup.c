@@ -57,6 +57,7 @@
 #include "constants/game_stat.h"
 #include "constants/items.h"
 #include "constants/songs.h"
+#include "constants/script_commands.h"
 #include "constants/trainers.h"
 #include "constants/trainer_hill.h"
 #include "constants/weather.h"
@@ -1439,6 +1440,20 @@ void ConfigureApproachingFacilityTrainerBattle(struct ApproachingTrainer *approa
     BattleSetup_ConfigureApproachingFacilityTrainerBattle(&gTrainerBattleParameter, &trainerBattleScriptStack);
     ScriptContext_SetupGlobalContextFromStack(&trainerBattleScriptStack);
     ScriptContext_Enable();
+}
+
+// BestRomHackEver (playtest 2026-12-06 #3): the trainer an object's script belongs to, for scripts that start with
+// `trainerbattle` or with `goto_if_defeated TRAINER_X, ...` (HALEY, CINDY, DARIAN on ROUTE 104: they talk before
+// "Want to battle again?"). TRAINER_NONE for any other script.
+u32 GetTrainerIdFromObjectScript(const u8 *script)
+{
+    if (script == NULL)
+        return TRAINER_NONE;
+    if (script[0] == SCR_OP_TRAINERBATTLE)
+        return ((const TrainerBattleParameter *)(script + TRAINERBATTLE_OPCODE_OFFSET))->params.opponentA;
+    if (script[0] == SCR_OP_CHECKTRAINERFLAG)
+        return script[1] | (script[2] << 8);
+    return TRAINER_NONE;
 }
 
 bool32 GetTrainerFlagFromScriptPointer(const u8 *data)

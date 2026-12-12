@@ -1,4 +1,5 @@
 #include "global.h"
+#include "companion.h"
 #include "petalburg_woods.h"
 #include "overworld.h"
 #include "battle_pyramid.h"
@@ -2141,6 +2142,7 @@ void CB2_ContinueSavedGame(void)
 
     LoadSaveblockMapHeader();
     ClearDiveAndHoleWarps();
+    Companion_MigrateFromSave(); // BestRomHackEver Core #66: old saves move the treasure ZIGZAGOON to its slot
     trainerHillMapId = GetCurrentTrainerHillMapId();
     if (gMapHeader.mapLayoutId == LAYOUT_BATTLE_FRONTIER_BATTLE_PYRAMID_FLOOR)
         LoadBattlePyramidFloorObjectEventScripts();

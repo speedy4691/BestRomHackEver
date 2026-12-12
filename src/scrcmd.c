@@ -1,4 +1,5 @@
 #include "global.h"
+#include "config/companion.h"
 #include "frontier_util.h"
 #include "battle_setup.h"
 #include "battle_util.h"
@@ -1263,7 +1264,8 @@ struct ObjectEvent *ScriptHideFollower(void)
 {
     struct ObjectEvent *obj = GetFollowerObject();
 
-    if (obj == NULL || obj->invisible)
+    // BestRomHackEver Core #66: the COMPANION keeps its own sprite through scripted scenes.
+    if (OW_FOLLOWERS_COMPANION_ONLY || obj == NULL || obj->invisible)
         return NULL;
 
     ClearObjectEventMovement(obj, &gSprites[obj->spriteId]);

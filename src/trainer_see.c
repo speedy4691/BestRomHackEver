@@ -532,6 +532,12 @@ static u8 CheckTrainer(u8 objectEventId)
     else
     {
         trainerBattlePtr = GetObjectEventScriptPointerByObjectEventId(objectEventId);
+        // BestRomHackEver (playtest 2026-12-06 #3): a beaten trainer whose script first checks "already beaten?"
+        // and then talks (HALEY, CINDY, DARIAN) would otherwise count as a scripted approach and walk up again.
+        u32 scriptTrainer = GetTrainerIdFromObjectScript(trainerBattlePtr);
+        if (scriptTrainer != TRAINER_NONE && trainerBattlePtr[0] == SCR_OP_CHECKTRAINERFLAG
+         && FlagGet(TRAINER_FLAGS_START + scriptTrainer))
+            return 0;
         struct ScriptContext ctx;
         if (RunScriptImmediatelyUntilEffect(SCREFF_V1 | SCREFF_SAVE | SCREFF_HARDWARE | SCREFF_TRAINERBATTLE, trainerBattlePtr, &ctx))
         {

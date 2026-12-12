@@ -1833,7 +1833,7 @@ static u8 IncrementSkillsStatsMode(u8 mode)
         }
 
     case SUMMARY_SKILLS_MODE_IVS:
-        if (P_SUMMARY_SCREEN_IV_ONLY)
+        if (P_SUMMARY_SCREEN_IV_ONLY || !P_EV_VIEW_UNLOCKED())
         {
             sMonSummaryScreen->skillsPageMode = SUMMARY_SKILLS_MODE_STATS;
             return SUMMARY_SKILLS_MODE_STATS;
@@ -4800,7 +4800,7 @@ static inline void ShowUtilityPrompt(s16 mode)
             }
             else if (mode == SUMMARY_SKILLS_MODE_IVS)
             {
-                if (P_SUMMARY_SCREEN_IV_ONLY)
+                if (P_SUMMARY_SCREEN_IV_ONLY || !P_EV_VIEW_UNLOCKED())
                     promptText = gText_SkillPageStats;
                 else
                     promptText = gText_SkillPageEvs;

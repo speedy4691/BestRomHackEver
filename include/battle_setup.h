@@ -109,6 +109,7 @@ void ConfigureFacilityTrainerBattle(u8 facility, const u8 *scriptEndPtr);
 void ConfigureApproachingTrainerBattle(struct ApproachingTrainer *approachingTrainer);
 void ConfigureApproachingFacilityTrainerBattle(struct ApproachingTrainer *ApproachingTrainer);
 bool32 GetTrainerFlagFromScriptPointer(const u8 *data);
+u32 GetTrainerIdFromObjectScript(const u8 *script);
 bool32 GetRematchFromScriptPointer(const u8 *data);
 void SetTrainerFacingDirection(void);
 bool8 GetTrainerFlag(void);

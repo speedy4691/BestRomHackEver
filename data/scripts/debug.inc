@@ -993,18 +993,46 @@ Debug_Opening_AfterSteveTalk:
 	setflag FLAG_RECEIVED_SUPER_ROD
 	return
 
-@ PETALBURG_01 done: WALLY beaten in the GYM, treasure ZIGZAGOON received (west exit open).
+@ PETALBURG_01 + PETALBURG_05 done (lore 2026-12-11): the GYM's DEVON CORP employee heard, WALLY beaten in his
+@ house, treasure ZIGZAGOON received from the RESEARCH AIDE (west exit open). No EXP EXTRACTOR: it isn't in the
+@ normal route until the RUSTBORO PR (debug menu: Utilities > Give EXP EXTRACTOR).
 Debug_Petalburg_AfterWally:
 	call Debug_Opening_AfterSteveTalk
 	setflag FLAG_VISITED_PETALBURG_CITY
+	setflag FLAG_HEARD_ROXANNE_IN_RUSTBORO
 	settrainerflag TRAINER_WALLY_PETALBURG
 	setflag FLAG_HIDE_PETALBURG_GYM_WALLY
-	clearflag FLAG_HIDE_WALLYS_HOUSE_MOM
 	setvar VAR_PETALBURG_GYM_STATE, 2
 	setvar VAR_PETALBURG_CITY_STATE, 3
-	special GiveTreasureZigzagoon
+	special GiveTreasureZigzagoon @ Core #66: straight into the COMPANION slot
 	setflag FLAG_RECEIVED_TREASURE_ZIGZAGOON
 	setrespawn HEAL_LOCATION_PETALBURG_CITY
+	return
+
+@ PETALBURG_04: the 5 species SCOTT asks for photographed (WURMPLE is set by the opening).
+Debug_Petalburg_FivePhotos:
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	setvar VAR_0x8004, SPECIES_POOCHYENA
+	callnative Debug_SetPhotoGradeNative
+	setvar VAR_0x8004, SPECIES_ZIGZAGOON
+	callnative Debug_SetPhotoGradeNative
+	setvar VAR_0x8004, SPECIES_WINGULL
+	callnative Debug_SetPhotoGradeNative
+	setvar VAR_0x8004, SPECIES_TAILLOW
+	callnative Debug_SetPhotoGradeNative
+	return
+
+@ PETALBURG_04 done: SCOTT gave the EXP. SHARE (PARTY mode) and left; then ROUTE 104 South's METAL DETECTOR.
+Debug_Petalburg_AfterScott:
+	call Debug_Petalburg_AfterWally
+	call Debug_Petalburg_FivePhotos
+	additem ITEM_EXP_SHARE
+	setflag FLAG_RECEIVED_EXP_SHARE
+	setvar VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_PARTY
+	setvar VAR_SCOTT_STATE, 1
+	setvar VAR_SCOTT_PETALBURG_ENCOUNTER, 1
+	additem ITEM_DOWSING_MACHINE
+	setflag FLAG_RECEIVED_METAL_DETECTOR
 	return
 
 @ OPENING_04: Littleroot, just below the exit. Walk north into Route 101.
@@ -1072,16 +1100,19 @@ Debug_EventScript_PetalburgArrive::
 	waitstate
 	end
 
-@ PETALBURG_01: just below the GYM door. Walk in for the aide + WALLY scene.
+@ PETALBURG_01 rework 2: just below WALLY's house door. Walk in for the WALLY battle; the GYM (DEVON CORP employee)
+@ and the RESEARCH AIDE at the west exit are a short walk away.
 Debug_EventScript_PetalburgGym::
 	call Debug_Opening_GivePartyLate
 	call Debug_Opening_AfterSteveTalk
+	setflag FLAG_VISITED_PETALBURG_CITY
 	setrespawn HEAL_LOCATION_PETALBURG_CITY
-	warp MAP_PETALBURG_CITY, 15, 9
+	warp MAP_PETALBURG_CITY, 7, 6
 	waitstate
 	end
 
-@ After WALLY: below the GYM door, with the treasure ZIGZAGOON; the west exit to ROUTE 104 is open.
+@ After PETALBURG (DEVON employee heard, WALLY beaten, treasure ZIGZAGOON received): below the GYM door; the west
+@ exit to ROUTE 104 is open.
 Debug_EventScript_PetalburgAfterWally::
 	call Debug_Opening_GivePartyLate
 	call Debug_Petalburg_AfterWally
@@ -1094,15 +1125,7 @@ Debug_EventScript_PetalburgAfterWally::
 Debug_EventScript_PetalburgScott::
 	call Debug_Opening_GivePartyLate
 	call Debug_Petalburg_AfterWally
-	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
-	setvar VAR_0x8004, SPECIES_POOCHYENA
-	callnative Debug_SetPhotoGradeNative
-	setvar VAR_0x8004, SPECIES_ZIGZAGOON
-	callnative Debug_SetPhotoGradeNative
-	setvar VAR_0x8004, SPECIES_WINGULL
-	callnative Debug_SetPhotoGradeNative
-	setvar VAR_0x8004, SPECIES_TAILLOW
-	callnative Debug_SetPhotoGradeNative
+	call Debug_Petalburg_FivePhotos
 	warp MAP_PETALBURG_CITY, 13, 13
 	waitstate
 	end
@@ -1111,7 +1134,7 @@ Debug_EventScript_PetalburgScott::
 Debug_EventScript_PetalburgWoods::
 	call Debug_Opening_GivePartyLate
 	givemon SPECIES_SLAKOTH, 8
-	call Debug_Petalburg_AfterWally
+	call Debug_Petalburg_AfterScott
 	warp MAP_PETALBURG_WOODS, 16, 37
 	waitstate
 	end
@@ -1120,7 +1143,7 @@ Debug_EventScript_PetalburgWoods::
 @ Standing in the plaza by the ROUTE 104 North exit, 3 steps below the MAGMA GRUNT scene (walk up).
 Debug_EventScript_PetalburgWoodsGrunt::
 	call Debug_Opening_GivePartyLate
-	call Debug_Petalburg_AfterWally
+	call Debug_Petalburg_AfterScott
 	setflag FLAG_PETALBURG_WOODS_SLAKOTH_GIVEN
 	setflag FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM
 	setflag FLAG_HIDE_PETALBURG_WOODS_BRELOOM
@@ -1131,6 +1154,70 @@ Debug_EventScript_PetalburgWoodsGrunt::
 	warp MAP_PETALBURG_WOODS, 15, 12
 	waitstate
 	end
+
+@ ROUTE 104 cleared: ROUTE 104 North, just below the RUSTBORO CITY edge. Party around Lv 14; every key item so far
+@ (EXP. SHARE, COMPANION ZIGZAGOON, METAL DETECTOR, WAILMER PAIL, BERRY POUCH, SUPER ROD).
+@ WOODS arc done (SLAKOTH offered, BRELOOM photographed and beaten, MAGMA GRUNT beaten, MEWTWO seen, all 4 clues),
+@ ROUTE 104 and WOODS trainers beaten. The CELEBI statue is NOT solved.
+Debug_EventScript_Route104Cleared::
+	givemon SPECIES_MUDKIP, 14
+	givemon SPECIES_HOOTHOOT, 13
+	givemon SPECIES_SLAKOTH, 13
+	call Debug_Petalburg_AfterScott
+	setflag FLAG_PETALBURG_WOODS_SLAKOTH_GIVEN
+	setflag FLAG_SEEN_WOODS_FROZEN_TIME_TEXT
+	setvar VAR_0x8004, SPECIES_BRELOOM
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	callnative Debug_SetPhotoGradeNative
+	setflag FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM
+	setflag FLAG_HIDE_PETALBURG_WOODS_BRELOOM
+	setflag FLAG_CLUE_TREE_OF_LIFE
+	settrainerflag TRAINER_GRUNT_PETALBURG_WOODS
+	setflag FLAG_HIDE_PETALBURG_WOODS_AQUA_GRUNT
+	setflag FLAG_CLUE_MAGMA_RED_GLOW
+	setflag FLAG_PETALBURG_WOODS_NORTH_LOG_CLEARED
+	setflag FLAG_HIDE_PETALBURG_WOODS_DEVON_EMPLOYEE
+	setvar VAR_PETALBURG_WOODS_STATE, 1
+	setflag FLAG_PETALBURG_WOODS_MEWTWO_SEEN
+	setflag FLAG_CLUE_WOODS_WATCHER
+	setflag FLAG_ENABLE_CHAINSAW_GUY_MATCH_CALL
+	setflag FLAG_PETALBURG_WOODS_LYLE_APPROACHED
+	settrainerflag TRAINER_JAMES_1
+	settrainerflag TRAINER_CINDY_1
+	settrainerflag TRAINER_BILLY
+	settrainerflag TRAINER_DARIAN
+	settrainerflag TRAINER_HALEY_1
+	settrainerflag TRAINER_IVAN
+	settrainerflag TRAINER_GINA_AND_MIA_1
+	settrainerflag TRAINER_WINSTON_1
+	additem ITEM_WAILMER_PAIL
+	setflag FLAG_RECEIVED_WAILMER_PAIL
+	setvar VAR_ROUTE_LOCK_CLEARED_1, 1 @ L1 route lock: ROUTE 104 North (route 0) cleared
+	warp MAP_ROUTE104, 20, 3
+	waitstate
+	end
+
+@ Core #62: the EXP EXTRACTOR for testing (no debug start gives it; BILL gives it in the RUSTBORO PR).
+Debug_EventScript_GiveExpExtractor::
+	additem ITEM_EXP_EXTRACTOR
+	setflag FLAG_RECEIVED_EXP_EXTRACTOR
+	msgbox Debug_Text_GotExpExtractor, MSGBOX_DEFAULT
+	release
+	end
+
+Debug_Text_GotExpExtractor:
+	.string "Got the EXP EXTRACTOR.$"
+
+@ Core #14: FLAG_UNLOCKED_EV_VIEW (normally a later PROF. BIRCH reveal).
+Debug_EventScript_UnlockEvView::
+	setflag FLAG_UNLOCKED_EV_VIEW
+	msgbox Debug_Text_EvViewUnlocked, MSGBOX_DEFAULT
+	release
+	end
+
+Debug_Text_EvViewUnlocked:
+	.string "EVs now show on the SUMMARY screen\n"
+	.string "and in the POKéDEX.$"
 
 Debug_Opening_SetRespawnMale:
 	setrespawn HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F

@@ -36,6 +36,7 @@
 #include "item_menu.h"
 #include "item_use.h"
 #include "caps.h"
+#include "companion.h"
 #include "link.h"
 #include "link_rfu.h"
 #include "mail.h"
@@ -82,6 +83,8 @@
 #include "constants/rgb.h"
 #include "constants/songs.h"
 #include "route_lock.h"
+#include "exp_extractor.h"
+#include "tv.h"
 
 enum {
     MENU_SUMMARY,
@@ -112,6 +115,11 @@ enum {
     MENU_CATALOG_MOWER,
     MENU_CHANGE_FORM,
     MENU_CHANGE_ABILITY,
+    MENU_EXTRACT_ALL,    // BestRomHackEver Core #62: EXP EXTRACTOR choices
+    MENU_EXTRACT_AMOUNT,
+    MENU_EXTRACT_CANCEL,
+    MENU_COMPANION_SUMMARY, // BestRomHackEver Core #66: the COMPANION's mini box
+    MENU_COMPANION_CANCEL,
     MENU_FIELD_MOVES
 };
 
@@ -210,6 +218,12 @@ struct PartyMenuBox
 
 // EWRAM vars
 static EWRAM_DATA struct PartyMenuInternal *sPartyMenuInternal = NULL;
+// Core #66: the COMPANION's mini box under the first slot (WINDOW_NONE = none), its icon, and whether the cursor
+// is on it. sReturnToCompanionBox puts the cursor back on it after its summary.
+static EWRAM_DATA u8 sCompanionWindowId = 0;
+static EWRAM_DATA u8 sCompanionIconSpriteId = 0;
+static EWRAM_DATA bool8 sCompanionSelected = FALSE;
+static EWRAM_DATA bool8 sReturnToCompanionBox = FALSE;
 EWRAM_DATA struct PartyMenu gPartyMenu = {0};
 static EWRAM_DATA struct PartyMenuBox *sPartyMenuBoxes = NULL;
 static EWRAM_DATA u8 *sPartyBgGfxTilemap = NULL;
@@ -337,6 +351,11 @@ static u8 GetPartySlotEntryStatus(s8);
 static void Task_UpdateHeldItemSprite(u8);
 static void Task_HandleSelectionMenuInput(u8);
 static void CB2_ShowPokemonSummaryScreen(void);
+static void CB2_ShowCompanionSummaryScreen(void);
+static void CursorCb_CompanionSummary(u8 taskId);
+static void CursorCb_CompanionCancel(u8 taskId);
+static u8 DisplaySelectionWindow(u8 windowType);
+static void Task_ClosePartyMenu(u8 taskId);
 static void UpdatePartyToBattleOrder(void);
 static void SlidePartyMenuBoxOneStep(u8);
 static void Task_SlideSelectedSlotsOffscreen(u8);
@@ -484,6 +503,9 @@ static void CursorCb_CatalogFan(u8);
 static void CursorCb_CatalogMower(u8);
 static void CursorCb_ChangeForm(u8);
 static void CursorCb_ChangeAbility(u8);
+static void CursorCb_ExtractAll(u8);
+static void CursorCb_ExtractAmount(u8);
+static void CursorCb_ExtractCancel(u8);
 void TryItemHoldFormChange(struct Pokemon *mon, s8 slotId, enum BattleTrainer trainer);
 static void ShowMoveSelectWindow(u8 slot);
 static void Task_HandleWhichMoveInput(u8 taskId);
@@ -1305,8 +1327,214 @@ static bool8 CreatePartyMonSpritesLoop(void)
         return FALSE;
 }
 
+// Core #66 (playtest 2026-12-06 #3): the COMPANION has its own mini box under the first party slot (field menus
+// only). It isn't a party slot: the cursor reaches it with the D-pad (DOWN from the first slot, UP from the second),
+// and A opens SUMMARY / CANCEL. sCompanionSelected says the cursor is on it (gPartyMenu.slotId stays where it was).
+#define COMPANION_BOX_LEFT   1
+#define COMPANION_BOX_TOP    11
+#define COMPANION_BOX_WIDTH  10
+#define COMPANION_BOX_HEIGHT 3
+#define COMPANION_BOX_PAL    11 // a free BG palette in the party screen (0-10 are its graphics, 13-15 text)
+
+static const struct WindowTemplate sCompanionBoxWindowTemplate =
+{
+    .bg = 0,
+    .tilemapLeft = COMPANION_BOX_LEFT,
+    .tilemapTop = COMPANION_BOX_TOP,
+    .width = COMPANION_BOX_WIDTH,
+    .height = COMPANION_BOX_HEIGHT,
+    .paletteNum = COMPANION_BOX_PAL,
+    .baseBlock = 0x3D8, // after every other party screen window (the last one ends at 0x3D3)
+};
+
+static bool32 ShowsCompanionBox(void)
+{
+    return Companion_Exists() && gPartyMenu.layout == PARTY_LAYOUT_SINGLE && gPartyMenu.menuType == PARTY_MENU_TYPE_FIELD;
+}
+
+static bool32 CanSelectCompanionBox(void)
+{
+    return sCompanionWindowId != WINDOW_NONE && gPartyMenu.action == PARTY_ACTION_CHOOSE_MON;
+}
+
+// A party box the shared drawing code can use for the mini box (palette, name and level positions).
+static void GetCompanionMenuBox(struct PartyMenuBox *box)
+{
+    box->infoRects = &sPartyBoxInfoRects[PARTY_BOX_RIGHT_COLUMN];
+    box->spriteCoords = NULL;
+    box->windowId = sCompanionWindowId;
+    box->monSpriteId = sCompanionIconSpriteId;
+}
+
+// The right-column box (18 tiles wide) cut down to 10: its first 9 columns, then its right edge.
+static void DrawCompanionBoxFrame(void)
+{
+    u8 *pixels = AllocZeroed(COMPANION_BOX_WIDTH * COMPANION_BOX_HEIGHT * TILE_SIZE_4BPP);
+    u32 x, y, srcX;
+
+    if (pixels == NULL)
+        return;
+    for (y = 0; y < COMPANION_BOX_HEIGHT; y++)
+    {
+        for (x = 0; x < COMPANION_BOX_WIDTH; x++)
+        {
+            srcX = (x == COMPANION_BOX_WIDTH - 1) ? 17 : x;
+            CpuCopy16(GetPartyMenuBgTile(sSlotTilemap_WideNoHP[srcX + y * 18]),
+                      &pixels[(y * COMPANION_BOX_WIDTH + x) * TILE_SIZE_4BPP], TILE_SIZE_4BPP);
+        }
+    }
+    BlitBitmapToWindow(sCompanionWindowId, pixels, 0, 0, COMPANION_BOX_WIDTH * 8, COMPANION_BOX_HEIGHT * 8);
+    Free(pixels);
+}
+
+static void SetCompanionBoxSelected(bool32 selected)
+{
+    struct PartyMenuBox box;
+
+    sCompanionSelected = selected;
+    GetCompanionMenuBox(&box);
+    LoadPartyBoxPalette(&box, selected ? PARTY_PAL_SELECTED : 0);
+    if (sCompanionIconSpriteId != MAX_SPRITES)
+        AnimateSelectedPartyIcon(sCompanionIconSpriteId, selected ? 0 : 1);
+}
+
+static void CreateCompanionBox(void)
+{
+    struct Pokemon *mon = Companion_GetMon();
+    struct PartyMenuBox box;
+    bool32 reselect = sReturnToCompanionBox;
+
+    sCompanionWindowId = WINDOW_NONE;
+    sCompanionIconSpriteId = MAX_SPRITES;
+    sCompanionSelected = FALSE;
+    sReturnToCompanionBox = FALSE;
+    if (!ShowsCompanionBox())
+        return;
+
+    sCompanionWindowId = AddWindow(&sCompanionBoxWindowTemplate);
+    if (sCompanionWindowId == WINDOW_NONE)
+        return;
+    PartyPaletteBufferCopy(COMPANION_BOX_PAL);
+    FillWindowPixelBuffer(sCompanionWindowId, PIXEL_FILL(0));
+    DrawCompanionBoxFrame();
+    GetCompanionMenuBox(&box);
+    LoadPartyBoxPalette(&box, 0);
+    DisplayPartyPokemonNickname(mon, &box, 0);
+    DisplayPartyPokemonLevelCheck(mon, &box, 0);
+    DisplayPartyPokemonGenderNidoranCheck(mon, &box, 0);
+    PutWindowTilemap(sCompanionWindowId);
+    CopyWindowToVram(sCompanionWindowId, COPYWIN_FULL);
+    ScheduleBgCopyTilemapToVram(0);
+
+    // Same place in the box as the icon in the right-column boxes (8 px right, 10 px down from the box's corner).
+    sCompanionIconSpriteId = CreateMonIcon(GetMonData(mon, MON_DATA_SPECIES), SpriteCB_MonIcon,
+                                           COMPANION_BOX_LEFT * 8 + 16, COMPANION_BOX_TOP * 8 + 10, 4,
+                                           GetMonData(mon, MON_DATA_PERSONALITY));
+    if (sCompanionIconSpriteId != MAX_SPRITES)
+        gSprites[sCompanionIconSpriteId].oam.priority = 1;
+
+    // Back from its summary: the cursor goes back onto the mini box.
+    if (reselect && CanSelectCompanionBox())
+    {
+        AnimatePartySlot(gPartyMenu.slotId, 0);
+        SetCompanionBoxSelected(TRUE);
+    }
+}
+
+static void MoveCursorFromCompanionBox(s8 *slotPtr, s8 newSlot)
+{
+    PlaySE(SE_SELECT);
+    SetCompanionBoxSelected(FALSE);
+    *slotPtr = newSlot;
+    AnimatePartySlot(newSlot, 1);
+}
+
+
+// Called before the normal party input. Returns TRUE if it used the input.
+static bool32 HandleCompanionBoxInput(u8 taskId, s8 *slotPtr)
+{
+    if (!CanSelectCompanionBox())
+        return FALSE;
+    if (!sCompanionSelected)
+    {
+        // DOWN from the first slot, or UP from the second, lands on the mini box.
+        if ((*slotPtr == 0 && JOY_REPEAT(DPAD_DOWN)) || (*slotPtr == 1 && JOY_REPEAT(DPAD_UP)))
+        {
+            PlaySE(SE_SELECT);
+            AnimatePartySlot(*slotPtr, 0);
+            SetCompanionBoxSelected(TRUE);
+            return TRUE;
+        }
+        return FALSE;
+    }
+
+    if (JOY_NEW(A_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        GetMonNickname(Companion_GetMon(), gStringVar1);
+        sPartyMenuInternal->numActions = 2;
+        sPartyMenuInternal->actions[0] = MENU_COMPANION_SUMMARY;
+        sPartyMenuInternal->actions[1] = MENU_COMPANION_CANCEL;
+        PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+        DisplaySelectionWindow(SELECTWINDOW_ACTIONS);
+        DisplayPartyMenuStdMessage(PARTY_MSG_DO_WHAT_WITH_MON);
+        gTasks[taskId].data[0] = 0xFF;
+        gTasks[taskId].func = Task_HandleSelectionMenuInput;
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        // Same as B on a party slot: leave the party screen.
+        SetCompanionBoxSelected(FALSE);
+        HandleChooseMonCancel(taskId, slotPtr);
+    }
+    else if (JOY_REPEAT(DPAD_UP))
+    {
+        MoveCursorFromCompanionBox(slotPtr, 0);
+    }
+    else if (JOY_REPEAT(DPAD_DOWN))
+    {
+        MoveCursorFromCompanionBox(slotPtr, gPartiesCount[B_TRAINER_PLAYER] > 1 ? 1 : PARTY_SIZE + 1);
+    }
+    else if (JOY_REPEAT(DPAD_RIGHT) && gPartiesCount[B_TRAINER_PLAYER] > 1)
+    {
+        MoveCursorFromCompanionBox(slotPtr, sPartyMenuInternal->lastSelectedSlot != 0 ? sPartyMenuInternal->lastSelectedSlot : 1);
+    }
+    return TRUE;
+}
+
+static void CursorCb_CompanionSummary(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    sReturnToCompanionBox = TRUE;
+    sPartyMenuInternal->exitCallback = CB2_ShowCompanionSummaryScreen;
+    Task_ClosePartyMenu(taskId);
+}
+
+static void CursorCb_CompanionCancel(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+    DisplayPartyMenuStdMessage(PARTY_MSG_CHOOSE_MON);
+    gTasks[taskId].func = Task_HandleChooseMonInput; // the cursor is still on the mini box
+}
+
+static void CB2_ReturnToPartyMenuFromCompanionSummary(void)
+{
+    gPaletteFade.bufferTransferDisabled = TRUE;
+    InitPartyMenu(gPartyMenu.menuType, KEEP_PARTY_LAYOUT, gPartyMenu.action, TRUE, PARTY_MSG_CHOOSE_MON,
+                  Task_HandleChooseMonInput, gPartyMenu.exitCallback);
+}
+
+static void CB2_ShowCompanionSummaryScreen(void)
+{
+    ShowPokemonSummaryScreen(SUMMARY_MODE_NORMAL, Companion_GetMon(), 0, 0, CB2_ReturnToPartyMenuFromCompanionSummary);
+}
+
 static void CreateCancelConfirmPokeballSprites(void)
 {
+    CreateCompanionBox();
+
     if (gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_SHOWCASE
      || gPartyMenu.menuType == PARTY_MENU_TYPE_MULTI_FULL_SHOWCASE)
     {
@@ -1478,6 +1706,8 @@ void Task_HandleChooseMonInput(u8 taskId)
     {
         s8 *slotPtr = GetCurrentPartySlotPtr();
 
+        if (HandleCompanionBoxInput(taskId, slotPtr)) // Core #66
+            return;
         switch (PartyMenuButtonHandler(slotPtr))
         {
         case A_BUTTON: // Selected mon
@@ -2873,6 +3103,9 @@ static u8 DisplaySelectionWindow(u8 windowType)
         break;
     case SELECTWINDOW_ZYGARDECUBE:
         window = sZygardeCubeSelectWindowTemplate;
+        break;
+    case SELECTWINDOW_EXTRACTOR: // Core #62: above the message box, where YES / NO goes
+        SetWindowTemplateFields(&window, 2, 19, 7, 10, 6, 14, 0x2E9);
         break;
     default: // SELECTWINDOW_MOVES
         window = sMoveSelectWindowTemplate;
@@ -5960,6 +6193,299 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc task)
         }
     }
 }
+
+// BestRomHackEver Core #62: giving EXP from the EXP EXTRACTOR (BAG use: src/item_use.c, bank: src/exp_extractor.c).
+// Pick a POKeMON -> ALL / AMOUNT / CANCEL -> (AMOUNT: digit-by-digit number) -> YES / NO -> it gains the EXP and
+// levels like a RARE CANDY (level-up stats, new moves, evolution). The amount never takes it past the level cap.
+static EWRAM_DATA u32 sExtractorAmount = 0;
+static EWRAM_DATA u32 sExtractorMax = 0;
+
+#define tExtractorDigit data[15] // which digit AMOUNT changes, 0 = ones
+
+static const u8 sText_ExtractorHowMuch[] = _("How much EXP. should\n{STR_VAR_1} get?");
+static const u8 sText_ExtractorConfirm[] = _("Give {STR_VAR_2} EXP. to\n{STR_VAR_1}?");
+static const u8 sText_ExtractorReceived[] = _("{STR_VAR_1} received {STR_VAR_2} EXP.!{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ExtractorReceivedLevel[] = _("{STR_VAR_1} received {STR_VAR_2} EXP.\nand grew to Lv. {STR_VAR_3}!");
+static const u8 sText_ExtractorCapped[] = _("{STR_VAR_1} can't take any more\nEXP. right now.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ExtractorEgg[] = _("An EGG can't take EXP.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ExtractorTreasure[] = _("{STR_VAR_1} doesn't seem interested.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ExtractorEmpty[] = _("The EXP EXTRACTOR is empty.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_ExtractorMax[] = _("MAX ");
+
+static void Task_ExtractorAmountInput(u8 taskId);
+static void Task_ExtractorConfirm(u8 taskId);
+static void Task_HandleExtractorConfirmInput(u8 taskId);
+
+// The question goes in the big message box; ALL / AMOUNT / CANCEL sit above it, like YES / NO.
+static void Task_ExtractorShowChoices(u8 taskId)
+{
+    if (IsPartyMenuTextPrinterActive() == TRUE)
+        return;
+    sPartyMenuInternal->numActions = 3;
+    sPartyMenuInternal->actions[0] = MENU_EXTRACT_ALL;
+    sPartyMenuInternal->actions[1] = MENU_EXTRACT_AMOUNT;
+    sPartyMenuInternal->actions[2] = MENU_EXTRACT_CANCEL;
+    DisplaySelectionWindow(SELECTWINDOW_EXTRACTOR);
+    gTasks[taskId].data[0] = 0xFF;
+    gTasks[taskId].func = Task_HandleSelectionMenuInput;
+}
+
+static void ShowExtractorChoices(u8 taskId)
+{
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]); // "Use on which POKeMON?"
+    GetMonNickname(&gParties[B_TRAINER_PLAYER][gPartyMenu.slotId], gStringVar1);
+    StringExpandPlaceholders(gStringVar4, sText_ExtractorHowMuch);
+    DisplayPartyMenuMessage(gStringVar4, TRUE);
+    ScheduleBgCopyTilemapToVram(2);
+    gTasks[taskId].func = Task_ExtractorShowChoices;
+}
+
+static void ExtractorFail(u8 taskId, const u8 *text)
+{
+    gPartyMenuUseExitCallback = FALSE;
+    StringExpandPlaceholders(gStringVar4, text);
+    DisplayPartyMenuMessage(gStringVar4, TRUE);
+    ScheduleBgCopyTilemapToVram(2);
+    gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+}
+
+void ItemUseCB_ExpExtractor(u8 taskId, TaskFunc task)
+{
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
+    u32 bank = ExpExtractor_GetBank();
+    u32 room = ExpExtractor_GetRoomBeforeCap(mon);
+
+    PlaySE(SE_SELECT);
+    GetMonNickname(mon, gStringVar1);
+    // Nothing is spent when it fails.
+    if (GetMonData(mon, MON_DATA_IS_EGG))
+        ExtractorFail(taskId, sText_ExtractorEgg);
+    else if (GetMonData(mon, MON_DATA_IS_TREASURE))
+        ExtractorFail(taskId, sText_ExtractorTreasure);
+    else if (bank == 0)
+        ExtractorFail(taskId, sText_ExtractorEmpty);
+    else if (room == 0)
+        ExtractorFail(taskId, sText_ExtractorCapped);
+    else
+    {
+        sExtractorMax = min(bank, room);
+        ShowExtractorChoices(taskId);
+    }
+}
+
+static void ExtractorRemoveWindows(void)
+{
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+    ClearStdWindowAndFrameToTransparent(WIN_MSG, FALSE);
+    ClearWindowTilemap(WIN_MSG);
+    ScheduleBgCopyTilemapToVram(2);
+}
+
+static void ExtractorAskConfirm(u8 taskId)
+{
+    GetMonNickname(&gParties[B_TRAINER_PLAYER][gPartyMenu.slotId], gStringVar1);
+    ConvertIntToDecimalStringN(gStringVar2, sExtractorAmount, STR_CONV_MODE_LEFT_ALIGN, CountDigits(sExtractorAmount));
+    StringExpandPlaceholders(gStringVar4, sText_ExtractorConfirm);
+    DisplayPartyMenuMessage(gStringVar4, TRUE);
+    ScheduleBgCopyTilemapToVram(2);
+    gTasks[taskId].func = Task_ExtractorConfirm;
+}
+
+static void CursorCb_ExtractAll(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    ExtractorRemoveWindows();
+    sExtractorAmount = sExtractorMax; // as much as it can take up to the level cap
+    ExtractorAskConfirm(taskId);
+}
+
+static void CursorCb_ExtractCancel(u8 taskId)
+{
+    PlaySE(SE_SELECT);
+    ExtractorRemoveWindows();
+    DisplayPartyMenuStdMessage(PARTY_MSG_USE_ON_WHICH_MON);
+    gTasks[taskId].func = Task_HandleChooseMonInput;
+}
+
+static u32 Pow10(u32 n)
+{
+    u32 result = 1;
+    while (n--)
+        result *= 10;
+    return result;
+}
+
+static void PrintExtractorAmount(u8 taskId)
+{
+    static const u8 sNormalColors[3] = {TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GRAY, TEXT_COLOR_LIGHT_GRAY};
+    static const u8 sSelectedColors[3] = {TEXT_COLOR_WHITE, TEXT_COLOR_RED, TEXT_COLOR_LIGHT_RED};
+    u8 windowId = sPartyMenuInternal->windowId[0];
+    u32 digits = CountDigits(sExtractorMax);
+    u32 i, x = 0;
+    u8 digitStr[2];
+
+    FillWindowPixelBuffer(windowId, PIXEL_FILL(1));
+    for (i = 0; i < digits; i++)
+    {
+        u32 place = digits - 1 - i;
+        digitStr[0] = CHAR_0 + (sExtractorAmount / Pow10(place)) % 10;
+        digitStr[1] = EOS;
+        AddTextPrinterParameterized3(windowId, FONT_NORMAL, x, 1,
+                                     (place == (u32)gTasks[taskId].tExtractorDigit) ? sSelectedColors : sNormalColors,
+                                     TEXT_SKIP_DRAW, digitStr);
+        x += 7;
+    }
+    StringCopy(gStringVar4, sText_ExtractorMax);
+    ConvertIntToDecimalStringN(gStringVar4 + StringLength(sText_ExtractorMax), sExtractorMax, STR_CONV_MODE_LEFT_ALIGN, digits);
+    AddTextPrinterParameterized3(windowId, FONT_SMALL, 0, 17, sNormalColors, TEXT_SKIP_DRAW, gStringVar4);
+    CopyWindowToVram(windowId, COPYWIN_GFX);
+}
+
+static void CursorCb_ExtractAmount(u8 taskId)
+{
+    struct WindowTemplate window;
+
+    PlaySE(SE_SELECT);
+    PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]); // the question stays in the message box
+    sExtractorAmount = sExtractorMax;
+    gTasks[taskId].tExtractorDigit = 0;
+    SetWindowTemplateFields(&window, 2, 19, 9, 10, 4, 14, 0x2E9);
+    sPartyMenuInternal->windowId[0] = AddWindow(&window);
+    DrawStdFrameWithCustomTileAndPalette(sPartyMenuInternal->windowId[0], FALSE, 0x4F, 13);
+    PrintExtractorAmount(taskId);
+    ScheduleBgCopyTilemapToVram(2);
+    gTasks[taskId].func = Task_ExtractorAmountInput;
+}
+
+// D-pad LEFT/RIGHT picks a digit, UP/DOWN changes it (0-9, wrapping); the total never goes over the max.
+static void Task_ExtractorAmountInput(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    u32 digits = CountDigits(sExtractorMax);
+    u32 place = Pow10(tExtractorDigit);
+    u32 digit = (sExtractorAmount / place) % 10;
+    bool32 changed = FALSE;
+
+    if (JOY_REPEAT(DPAD_UP))
+    {
+        sExtractorAmount += (digit == 9) ? 0 - 9 * place : place;
+        changed = TRUE;
+    }
+    else if (JOY_REPEAT(DPAD_DOWN))
+    {
+        sExtractorAmount -= (digit == 0) ? 0 - 9 * place : place;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(DPAD_LEFT) && (u32)tExtractorDigit + 1 < digits)
+    {
+        tExtractorDigit++;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(DPAD_RIGHT) && tExtractorDigit > 0)
+    {
+        tExtractorDigit--;
+        changed = TRUE;
+    }
+    else if (JOY_NEW(A_BUTTON))
+    {
+        if (sExtractorAmount == 0)
+        {
+            PlaySE(SE_FAILURE);
+            return;
+        }
+        PlaySE(SE_SELECT);
+        ExtractorRemoveWindows();
+        ExtractorAskConfirm(taskId);
+        return;
+    }
+    else if (JOY_NEW(B_BUTTON))
+    {
+        PlaySE(SE_SELECT);
+        PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
+        gTasks[taskId].func = Task_ExtractorShowChoices; // back to ALL / AMOUNT / CANCEL
+        return;
+    }
+
+    if (changed)
+    {
+        PlaySE(SE_SELECT);
+        if (sExtractorAmount > sExtractorMax)
+            sExtractorAmount = sExtractorMax;
+        PrintExtractorAmount(taskId);
+    }
+}
+
+static void Task_ExtractorConfirm(u8 taskId)
+{
+    if (IsPartyMenuTextPrinterActive() != TRUE)
+    {
+        PartyMenuDisplayYesNoMenu();
+        gTasks[taskId].func = Task_HandleExtractorConfirmInput;
+    }
+}
+
+static void GiveExtractorExp(u8 taskId)
+{
+    struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][gPartyMenu.slotId];
+    s16 *arrayPtr = sPartyMenuInternal->data;
+    u32 amount = sExtractorAmount;
+    u32 exp;
+
+    // Re-check: never more than the bank holds or the POKeMON can take before the level cap.
+    amount = min(amount, ExpExtractor_GetBank());
+    amount = min(amount, ExpExtractor_GetRoomBeforeCap(mon));
+    sInitialLevel = GetMonData(mon, MON_DATA_LEVEL);
+    BufferMonStatsToTaskData(mon, arrayPtr);
+    exp = GetMonData(mon, MON_DATA_EXP) + amount;
+    SetMonData(mon, MON_DATA_EXP, &exp);
+    CalculateMonStats(mon); // also sets the new level from the EXP (EVs are untouched)
+    BufferMonStatsToTaskData(mon, &arrayPtr[NUM_STATS]);
+    ExpExtractor_SetBank(ExpExtractor_GetBank() - amount);
+    sFinalLevel = GetMonData(mon, MON_DATA_LEVEL);
+
+    gPartyMenuUseExitCallback = TRUE;
+    UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
+    GetMonNickname(mon, gStringVar1);
+    ConvertIntToDecimalStringN(gStringVar2, amount, STR_CONV_MODE_LEFT_ALIGN, CountDigits(amount));
+    if (sFinalLevel > sInitialLevel)
+    {
+        PlayFanfareByFanfareNum(FANFARE_LEVEL_UP);
+        ConvertIntToDecimalStringN(gStringVar3, sFinalLevel, STR_CONV_MODE_LEFT_ALIGN, 3);
+        StringExpandPlaceholders(gStringVar4, sText_ExtractorReceivedLevel);
+        DisplayPartyMenuMessage(gStringVar4, TRUE);
+        ScheduleBgCopyTilemapToVram(2);
+        gTasks[taskId].func = Task_DisplayLevelUpStatsPg1; // then new moves and evolution, as with a RARE CANDY
+    }
+    else
+    {
+        PlaySE(SE_USE_ITEM);
+        sInitialLevel = 0;
+        sFinalLevel = 0;
+        StringExpandPlaceholders(gStringVar4, sText_ExtractorReceived);
+        DisplayPartyMenuMessage(gStringVar4, FALSE);
+        ScheduleBgCopyTilemapToVram(2);
+        gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+    }
+}
+
+static void Task_HandleExtractorConfirmInput(u8 taskId)
+{
+    switch (Menu_ProcessInputNoWrapClearOnChoose())
+    {
+    case 0:
+        GiveExtractorExp(taskId);
+        break;
+    case MENU_B_PRESSED:
+        PlaySE(SE_SELECT);
+        // fallthrough
+    case 1:
+        gTasks[taskId].func = Task_ReturnToChooseMonAfterText;
+        break;
+    }
+}
+
+#undef tExtractorDigit
 
 static void UpdateMonDisplayInfoAfterRareCandy(u8 slot, struct Pokemon *mon)
 {

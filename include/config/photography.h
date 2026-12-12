@@ -25,6 +25,14 @@
 #define PHOTO_PLAY_AREA_BOTTOM      120   // The POKéMON and frame stay above the text box.
 #define PHOTO_OUTSIDE_DARKEN        7     // How dark it is outside the frame (0-16).
 
+// --- Lighting by time of day (Photography row 61) ---
+// Outdoors (maps with natural light), the scene and the POKéMON look different by time of day. Visibility only:
+// the score doesn't change. DAY (10-17) is brightened / washed out, NIGHT (18-6) darkened, MORNING and EVENING
+// normal. PETALBURG WOODS always counts as evening; indoors and caves are normal. Strength 0-16 (0 = off).
+// Future camera gear can lower these (GetPhotoLightGearReduction in src/photography.c).
+#define PHOTO_LIGHT_DAY_STRENGTH    6     // Toward white.
+#define PHOTO_LIGHT_NIGHT_STRENGTH  7     // Toward black.
+
 // --- Zoom (hardware sprite scaling) ---
 // Size of the POKéMON per zoom step, 256 = normal size. L zooms in, R zooms out.
 #define PHOTO_ZOOM_STEPS            { 256, 320, 384, 448 } // 1x, 1.25x, 1.5x, 1.75x
