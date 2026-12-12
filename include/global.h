@@ -276,6 +276,9 @@ struct SaveBlock3
     // BestRomHackEver PETALBURG_WOODS_04 step 3: CELEBI statue sliding puzzle in progress, 4 bits per cell
     // (src/celebi_puzzle.c; valid when FLAG_CELEBI_PUZZLE_STARTED is set).
     u8 celebiPuzzle[8];
+    // BestRomHackEver Core #66: the COMPANION slot, one struct Pokemon (100 bytes). struct Pokemon is declared
+    // later than this, so it's kept as words and cast in src/companion.c. Species NONE = empty.
+    u32 companionMon[25];
 #if APRICORN_TREE_COUNT > 0
     u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif

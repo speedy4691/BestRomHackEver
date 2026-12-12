@@ -11,6 +11,7 @@ const u8 *ExpShare_GetDescription(void);
 bool32 ExpShare_Prepare(u32 sentInBits, u32 *shareBits);
 u32 ExpShare_GetReward(u32 partyId, u32 totalExp, u32 sentInBits);
 bool32 ExpShare_IsActive(void);
+u32 ExpShare_GetCompanionShare(u32 totalExp); // Core #66: banked in the EXP EXTRACTOR
 void ItemUseCB_ExpSharePick(u8 taskId, TaskFunc task); // src/party_menu.c
 
 #endif // GUARD_EXP_SHARE_H

@@ -1,6 +1,9 @@
 #include "global.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
+#include "companion.h"
+#include "event_object_movement.h"
+#include "pokedex.h"
 #include "event_data.h"
 #include "field_weather.h"
 #include "pokemon.h"
@@ -12,8 +15,9 @@
 #include "constants/species.h"
 #include "constants/weather.h"
 
-// BestRomHackEver Core #42: the treasure ZIGZAGOON. It can't gain EXP (battle EXP, RARE CANDY and the Daycare check
-// MON_DATA_IS_TREASURE) and its Pickup finds only the type-boosting items below.
+// BestRomHackEver Core #42 / #66: the treasure ZIGZAGOON (the COMPANION). It can't gain EXP (battle EXP, RARE CANDY
+// and the Daycare check MON_DATA_IS_TREASURE). Its Pickup rolls separately for the type-boosting items below and for
+// general items from the vanilla Pickup table (rates in include/config/pickup.h).
 
 static enum Item GetTreasureWeatherItem(u32 weather)
 {
@@ -44,22 +48,38 @@ static enum Item GetTreasureItem(void)
     return item;
 }
 
+// Core #66: the companion's two separate rolls (config/pickup.h). The type-boosting item wins if both hit.
+static enum Item GetCompanionPickupItem(void)
+{
+    struct Pokemon *mon = Companion_GetMon();
+    enum Item typeItem = GetTreasureItem();
+    bool32 typeHit = typeItem != ITEM_NONE && Random() % 1000 < TREASURE_PICKUP_CHANCE_PERMILLE;
+    bool32 generalHit = Random() % 1000 < TREASURE_PICKUP_GENERAL_PERMILLE;
+
+    if (typeHit)
+        return typeItem;
+    if (generalHit && mon != NULL)
+        return GetPickupTableItem(GetMonData(mon, MON_DATA_LEVEL));
+    return ITEM_NONE;
+}
+
 // Only spaces the rolls out, so it isn't saved; it starts over after a reset.
 static EWRAM_DATA u16 sPickupStepCounter = 0;
 
-void Pickup_OnStep(void)
+// Returns TRUE if it started a script (the companion found something).
+bool8 Pickup_OnStep(void)
 {
     u32 i;
     bool32 treasureRoll, normalRoll;
 
     if (InBattlePyramid() || InBattlePike())
-        return;
+        return FALSE;
     if (++sPickupStepCounter >= TREASURE_PICKUP_STEP_INTERVAL * PICKUP_STEP_INTERVAL)
         sPickupStepCounter = 0;
     treasureRoll = (sPickupStepCounter % TREASURE_PICKUP_STEP_INTERVAL) == 0;
     normalRoll = PICKUP_BY_STEPS && (sPickupStepCounter % PICKUP_STEP_INTERVAL) == 0;
     if (!treasureRoll && !normalRoll)
-        return;
+        return FALSE;
 
     for (i = 0; i < gPartiesCount[B_TRAINER_PLAYER]; i++)
     {
@@ -71,7 +91,8 @@ void Pickup_OnStep(void)
             continue;
         if (GetMonData(mon, MON_DATA_IS_TREASURE))
         {
-            if (treasureRoll && Random() % 1000 < TREASURE_PICKUP_CHANCE_PERMILLE)
+            // Core #66: the treasure ZIGZAGOON finds items from the COMPANION slot (below), not from the party.
+            if (!COMPANION_ENABLED && treasureRoll && Random() % 1000 < TREASURE_PICKUP_CHANCE_PERMILLE)
                 item = GetTreasureItem();
         }
         else if (normalRoll
@@ -83,9 +104,16 @@ void Pickup_OnStep(void)
         if (item != ITEM_NONE)
             SetMonData(mon, MON_DATA_HELD_ITEM, &item);
     }
+
+    // Core #66: the companion never holds items, so it's never blocked; what it finds goes straight to the BAG.
+    if (treasureRoll && Companion_Exists())
+        return Companion_TryFindItemOnStep(GetCompanionPickupItem());
+    return FALSE;
 }
 
-// Petalburg 01: the gym aide's gift. Lvl 5, shiny, normal ability slot 1 (PICKUP), marked as treasure.
+// PETALBURG_05 rework 2: the RESEARCH AIDE's gift at the west exit. Lvl 5, shiny, normal ability slot 1 (PICKUP), marked as treasure.
+// Core #66: it goes straight into the COMPANION slot (VAR_RESULT = MON_GIVEN_TO_PARTY, so the gift script's party
+// path plays); without the companion system it's a normal gift (party, or the PC when the party is full).
 void GiveTreasureZigzagoon(void)
 {
     struct Pokemon mon;
@@ -96,5 +124,15 @@ void GiveTreasureZigzagoon(void)
     SetMonData(&mon, MON_DATA_ABILITY_NUM, &abilityNum);
     SetMonData(&mon, MON_DATA_IS_TREASURE, &isTreasure);
     SetMonData(&mon, MON_DATA_IS_SHINY, &isTreasure); // Always shiny so it's easy to tell apart (TRUE)
+    if (COMPANION_ENABLED)
+    {
+        u32 species = SPECIES_ZIGZAGOON;
+        GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_SEEN);
+        GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_SET_CAUGHT);
+        Companion_Set(&mon);
+        UpdateFollowingPokemon(); // it starts following right away
+        gSpecialVar_Result = MON_GIVEN_TO_PARTY;
+        return;
+    }
     gSpecialVar_Result = GiveScriptedMonToPlayer(&mon, PARTY_SIZE);
 }

@@ -424,6 +424,9 @@ extern const u8 Debug_EventScript_PetalburgAfterWally[];
 extern const u8 Debug_EventScript_PetalburgScott[];
 extern const u8 Debug_EventScript_PetalburgWoods[];
 extern const u8 Debug_EventScript_PetalburgWoodsGrunt[];
+extern const u8 Debug_EventScript_Route104Cleared[];
+extern const u8 Debug_EventScript_GiveExpExtractor[];
+extern const u8 Debug_EventScript_UnlockEvView[];
 extern const u8 Debug_EventScript_RedEyedMewtwo[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
@@ -639,11 +642,12 @@ static const struct DebugMenuOption sDebugMenu_Actions_OpeningStart[] =
     { COMPOUND_STRING("10 Wurmple photo"), DebugAction_ExecuteScript, Debug_EventScript_Opening10 },
     { COMPOUND_STRING("12 Vinny+Steve"),   DebugAction_ExecuteScript, Debug_EventScript_Opening12 },
     { COMPOUND_STRING("PB arrival"),       DebugAction_ExecuteScript, Debug_EventScript_PetalburgArrive },
-    { COMPOUND_STRING("PB gym WALLY"),     DebugAction_ExecuteScript, Debug_EventScript_PetalburgGym },
-    { COMPOUND_STRING("PB after WALLY"),   DebugAction_ExecuteScript, Debug_EventScript_PetalburgAfterWally },
+    { COMPOUND_STRING("PB WALLY house"),   DebugAction_ExecuteScript, Debug_EventScript_PetalburgGym },
+    { COMPOUND_STRING("PB done +ZIGZAG"),  DebugAction_ExecuteScript, Debug_EventScript_PetalburgAfterWally },
     { COMPOUND_STRING("PB SCOTT 5 photos"), DebugAction_ExecuteScript, Debug_EventScript_PetalburgScott },
     { COMPOUND_STRING("WOODS +SLAKOTH"),    DebugAction_ExecuteScript, Debug_EventScript_PetalburgWoods },
     { COMPOUND_STRING("WOODS MAGMA scene"),  DebugAction_ExecuteScript, Debug_EventScript_PetalburgWoodsGrunt },
+    { COMPOUND_STRING("R104 cleared"),       DebugAction_ExecuteScript, Debug_EventScript_Route104Cleared },
     { NULL }
 };
 
@@ -680,6 +684,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Choose starter again"),      DebugAction_ExecuteScript, Debug_EventScript_ChooseStarterAgain },
     { COMPOUND_STRING("Start at opening…"),         DebugAction_OpenSubMenu, sDebugMenu_Actions_OpeningStart },
     { COMPOUND_STRING("Red-eyed Mewtwo battle"),    DebugAction_ExecuteScript, Debug_EventScript_RedEyedMewtwo },
+    { COMPOUND_STRING("Give EXP EXTRACTOR"),        DebugAction_ExecuteScript, Debug_EventScript_GiveExpExtractor },
+    { COMPOUND_STRING("Unlock EV view"),            DebugAction_ExecuteScript, Debug_EventScript_UnlockEvView },
     { COMPOUND_STRING("Photography…"),              DebugAction_OpenSubMenu, sDebugMenu_Actions_Photography },
     { COMPOUND_STRING("Berry Functions…"),          DebugAction_OpenSubMenu, sDebugMenu_Actions_BerryFunctions },
     { COMPOUND_STRING("EWRAM Counters…"),           DebugAction_ExecuteScript, Debug_EventScript_EWRAMCounters },
@@ -3974,7 +3980,7 @@ static void DebugAction_PCBag_Fill_PocketKeyItems(u8 taskId)
     static const enum Item sCustomKeyItems[] =
     {
         ITEM_TELEPORT, ITEM_POKEMON_BOX_LINK, ITEM_MACH_BIKE, ITEM_ACRO_BIKE, ITEM_INFINITE_REPEL,
-        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH, ITEM_EXP_SHARE
+        ITEM_PACKAGE, ITEM_CAMERA, ITEM_BERRY_POUCH, ITEM_EXP_SHARE, ITEM_EXP_EXTRACTOR
     };
     u32 i;
 

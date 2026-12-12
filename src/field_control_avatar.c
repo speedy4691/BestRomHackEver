@@ -1,4 +1,5 @@
 #include "global.h"
+#include "config/button_shortcuts.h"
 #include "item_use.h"
 #include "battle_setup.h"
 #include "bike.h"
@@ -100,11 +101,15 @@ void FieldClearPlayerInput(struct FieldInput *input)
     input->tookStep = FALSE;
     input->pressedBButton = FALSE;
     input->pressedRButton = FALSE;
+    input->pressedLButton = FALSE;
+    input->pressedRItemButton = FALSE;
     input->input_field_1_1 = FALSE;
     input->input_field_1_2 = FALSE;
     input->input_field_1_3 = FALSE;
     input->dpadDirection = 0;
 }
+
+static EWRAM_DATA bool8 sRHeldForItem = FALSE; // Core #64, see FieldGetPlayerInput
 
 void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
 {
@@ -126,6 +131,8 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
                 input->pressedBButton = TRUE;
             if (newKeys & R_BUTTON)
                 input->pressedRButton = TRUE;
+            if (newKeys & L_BUTTON)
+                input->pressedLButton = TRUE;
         }
 
         if (heldKeys & (DPAD_UP | DPAD_DOWN | DPAD_LEFT | DPAD_RIGHT))
@@ -151,6 +158,26 @@ void FieldGetPlayerInput(struct FieldInput *input, u16 newKeys, u16 heldKeys)
         input->dpadDirection = DIR_WEST;
     else if (heldKeys & DPAD_RIGHT)
         input->dpadDirection = DIR_EAST;
+
+    // Core #64: R uses its registered item. With the debug menu on (hold R + START), that happens when R is let go
+    // without START, so holding R for the debug menu doesn't use the item first.
+    if (DEBUG_OVERWORLD_MENU && !DEBUG_OVERWORLD_IN_MENU && (DEBUG_OVERWORLD_HELD_KEYS & R_BUTTON))
+    {
+        if (newKeys & R_BUTTON)
+            sRHeldForItem = TRUE;
+        if (newKeys & START_BUTTON)
+            sRHeldForItem = FALSE;
+        if (sRHeldForItem && !(heldKeys & R_BUTTON))
+        {
+            sRHeldForItem = FALSE;
+            if ((tileTransitionState == T_TILE_CENTER && forcedMove == FALSE) || tileTransitionState == T_NOT_MOVING)
+                input->pressedRItemButton = TRUE;
+        }
+    }
+    else
+    {
+        input->pressedRItemButton = input->pressedRButton;
+    }
 
     if (DEBUG_OVERWORLD_MENU && !DEBUG_OVERWORLD_IN_MENU)
     {
@@ -245,6 +272,12 @@ int ProcessPlayerFieldInput(struct FieldInput *input)
         return TRUE;
 
     if (input->pressedSelectButton && UseRegisteredKeyItemOnField() == TRUE)
+        return TRUE;
+
+    if (OW_REGISTER_L_R_ITEMS && input->pressedLButton && UseRegisteredItemInSlot(REGISTERED_SLOT_L))
+        return TRUE;
+
+    if (OW_REGISTER_L_R_ITEMS && input->pressedRItemButton && UseRegisteredItemInSlot(REGISTERED_SLOT_R))
         return TRUE;
 
     if (input->pressedRButton && TryStartDexNavSearch())
@@ -770,7 +803,8 @@ static bool8 TryStartStepCountScript(u16 metatileBehavior)
     UpdateFriendshipStepCounter();
     UpdateFarawayIslandStepCounter();
     UpdateFollowerStepCounter();
-    Pickup_OnStep(); // BestRomHackEver Core #42 / #47
+    if (Pickup_OnStep()) // BestRomHackEver Core #42 / #47 / #66: TRUE when the companion found an item
+        return TRUE;
 
     if (!(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_FORCED_MOVE) && !MetatileBehavior_IsForcedMovementTile(metatileBehavior))
     {

@@ -209,6 +209,7 @@ enum
     MC_HEADER_DRAKE,
     MC_HEADER_WALLACE,
     MC_HEADER_STEVE, // BestRomHackEver: SAFARI GUIDE STEVE (Story dialogue row 3708)
+    MC_HEADER_CHAINSAW_GUY, // BestRomHackEver: the PETALBURG WOODS woodcutter (Story dialogue rows 3772-3773)
     MC_HEADER_COUNT
 };
 
@@ -418,6 +419,9 @@ mapsec_u16_t GetMatchCallMapSec(int index);
 bool32 ShouldDrawRematchPokeballIcon(int index);
 void ClearRematchPokeballIcon(u16 windowId, u32 tileOffset);
 enum TrainerPicID GetMatchCallTrainerPic(int index);
+#define MATCH_CALL_NO_OVERWORLD_PIC 0xFFFF
+u16 GetMatchCallOverworldPic(int index); // BestRomHackEver: MATCH_CALL_NO_OVERWORLD_PIC unless the face pic is an overworld sprite
+u16 MatchCall_GetOverworldPicGfxId(u32 headerId);
 const u8 *GetMatchCallFlavorText(int index, int checkPageEntry);
 const u8 *GetMatchCallMessageText(int index, bool8 *newRematchRequest);
 u16 GetMatchCallOptionCursorPos(void);

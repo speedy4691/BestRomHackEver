@@ -35,11 +35,12 @@ PetalburgCity_Gym_EventScript_UnlockAllDoors::
 	call PetalburgCity_Gym_EventScript_OpenOHKORoomDoors
 	return
 
-@ PETALBURG_01: NORMAN isn't in the GYM before his battle (state 6); the RESEARCH AIDE stands at the entrance.
-@ State 0 = WALLY not beaten yet: the scene plays on entering (OnFrame). Beating WALLY sets state 2, which is where
-@ vanilla left it after the catching tutorial, so the badge count (+1 per badge) still reaches NORMAN's battle at 6.
+@ PETALBURG_01 rework 2 (Scenes 56, lore 2026-12-11): no WALLY here and NORMAN isn't in the GYM; a DEVON CORP
+@ employee stands at the entrance and walks up on the first entry (OnFrame, VAR_TEMP_1 0) until he's been heard.
+@ Beating WALLY (in his house) sets state 2, where vanilla left it after the catching tutorial.
 PetalburgCity_Gym_OnTransition:
 	call_if_eq VAR_PETALBURG_GYM_STATE, 0, PetalburgCity_Gym_EventScript_HideWally
+	call_if_set FLAG_HEARD_ROXANNE_IN_RUSTBORO, PetalburgCity_Gym_EventScript_DevonEmployeeTriggerOff
 	call_if_lt VAR_PETALBURG_GYM_STATE, 6, PetalburgCity_Gym_EventScript_HideNorman
 	call_if_ge VAR_PETALBURG_GYM_STATE, 6, PetalburgCity_Gym_EventScript_ShowNorman
 	call_if_set FLAG_SYS_GAME_CLEAR, PetalburgCity_Gym_EventScript_CheckNormanForRematch
@@ -86,166 +87,93 @@ PetalburgCity_Gym_EventScript_TurnPlayerNorth::
 	end
 
 PetalburgCity_Gym_OnFrame:
-	map_script_2 VAR_PETALBURG_GYM_STATE, 0, PetalburgCity_Gym_EventScript_WallyScene
 	map_script_2 VAR_PETALBURG_GYM_STATE, 1, PetalburgCity_Gym_EventScript_ReturnFromWallyTutorial
+	map_script_2 VAR_TEMP_1, 0, PetalburgCity_Gym_EventScript_DevonEmployeeApproach
 	.2byte 0
 
-@ PETALBURG_01: the aide says the GYM LEADER isn't available, WALLY walks in behind the player and battles.
-@ Losing is a normal whiteout and the scene plays again on the next visit.
-PetalburgCity_Gym_EventScript_WallyScene::
-	lockall
-	applymovement LOCALID_PLAYER, PetalburgCity_Gym_Movement_PlayerWalkInTwo
-	waitmovement 0
-	msgbox PetalburgCity_Gym_Text_AideNotAvailable, MSGBOX_DEFAULT
-	closemessage
-	clearflag FLAG_HIDE_PETALBURG_GYM_WALLY
-	addobject LOCALID_PETALBURG_GYM_WALLY
-	playse SE_DOOR
-	@ Playtest 2026-11-30: WALLY stops beside the player (5,109); the aide is right in front of them (4,108).
-	applymovement LOCALID_PETALBURG_GYM_WALLY, PetalburgCity_Gym_Movement_WallyWalkInTwo
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
-	applymovement LOCALID_PETALBURG_GYM_WALLY, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
-	msgbox PetalburgCity_Gym_Text_WallyIntro, MSGBOX_DEFAULT
-	closemessage
-	trainerbattle_no_intro TRAINER_WALLY_PETALBURG, PetalburgCity_Gym_Text_WallyDefeat
-	msgbox PetalburgCity_Gym_Text_WallyPostBattle, MSGBOX_DEFAULT
-	closemessage
-	applymovement LOCALID_PETALBURG_GYM_WALLY, PetalburgCity_Gym_Movement_WallyStormOut
-	waitmovement 0
-	playse SE_EXIT
-	removeobject LOCALID_PETALBURG_GYM_WALLY
-	setflag FLAG_HIDE_PETALBURG_GYM_WALLY
-	clearflag FLAG_HIDE_WALLYS_HOUSE_MOM
-	setvar VAR_PETALBURG_GYM_STATE, 2
-	setvar VAR_PETALBURG_CITY_STATE, 3
-	delay 30
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto PetalburgCity_Gym_EventScript_AideGivesZigzagoon
-	end
-
-PetalburgCity_Gym_Movement_PlayerWalkInTwo:
-	walk_up
-	walk_up
-	step_end
-
-PetalburgCity_Gym_Movement_WallyWalkInTwo:
-	walk_up
-	walk_up
-	step_end
-
-PetalburgCity_Gym_Movement_WallyStormOut:
-	walk_fast_down
-	walk_fast_down
-	step_end
-
-@ The aide's line 1 is his only line, except right after WALLY (or if the ZIGZAGOON couldn't be given then).
-PetalburgCity_Gym_EventScript_Aide::
-	lock
-	faceplayer
-	goto_if_unset FLAG_RECEIVED_TREASURE_ZIGZAGOON, PetalburgCity_Gym_EventScript_AideCheckWally
-	msgbox PetalburgCity_Gym_Text_AideNotAvailable, MSGBOX_DEFAULT
-	release
-	end
-
-PetalburgCity_Gym_EventScript_AideCheckWally::
-	goto_if_defeated TRAINER_WALLY_PETALBURG, PetalburgCity_Gym_EventScript_AideGivesZigzagoon
-	msgbox PetalburgCity_Gym_Text_AideNotAvailable, MSGBOX_DEFAULT
-	release
-	end
-
-@ Treasure ZIGZAGOON (Core #42): lvl 5, can't gain EXP, special Pickup. Party full: it goes to the PC.
-PetalburgCity_Gym_EventScript_AideGivesZigzagoon::
-	msgbox PetalburgCity_Gym_Text_AideThanks, MSGBOX_DEFAULT
-	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_ZIGZAGOON
-	special GiveTreasureZigzagoon
-	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, PetalburgCity_Gym_EventScript_ZigzagoonToParty
-	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, PetalburgCity_Gym_EventScript_ZigzagoonToPC
-	goto Common_EventScript_NoMoreRoomForPokemon
-	end
-
-PetalburgCity_Gym_EventScript_ZigzagoonToParty::
-	call PetalburgCity_Gym_EventScript_ZigzagoonFanfare
-	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, PetalburgCity_Gym_EventScript_AideExplainsZigzagoon
-	call Common_EventScript_GetGiftMonPartySlot
-	call Common_EventScript_NameReceivedPartyMon
-	goto PetalburgCity_Gym_EventScript_AideExplainsZigzagoon
-	end
-
-PetalburgCity_Gym_EventScript_ZigzagoonToPC::
-	call PetalburgCity_Gym_EventScript_ZigzagoonFanfare
-	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, NO, PetalburgCity_Gym_EventScript_ZigzagoonTransferredToPC
-	call Common_EventScript_NameReceivedBoxMon
-	goto PetalburgCity_Gym_EventScript_ZigzagoonTransferredToPC
-	end
-
-PetalburgCity_Gym_EventScript_ZigzagoonTransferredToPC::
-	call Common_EventScript_TransferredToPC
-	goto PetalburgCity_Gym_EventScript_AideExplainsZigzagoon
-	end
-
-PetalburgCity_Gym_EventScript_ZigzagoonFanfare::
-	@ The nickname prompt (gText_NicknameThisPokemon) reads STR_VAR_1: without this it showed whatever was left
-	@ in it (playtest 2026-12-03: "300" with a full party).
-	bufferspeciesname STR_VAR_1, SPECIES_ZIGZAGOON
-	bufferspeciesname STR_VAR_2, SPECIES_ZIGZAGOON
-	playfanfare MUS_OBTAIN_ITEM
-	message PetalburgCity_Gym_Text_ReceivedZigzagoon
-	waitmessage
-	waitfanfare
+@ Story dialogue 3677. On the first entry he walks from his post (4,108) to right in front of the player (who comes
+@ in on 4,111), says his line, then walks back to his post (Scenes 60 (4)); talking to him repeats it. Either sets
+@ FLAG_HEARD_ROXANNE_IN_RUSTBORO (half of the west exit's condition). Sprite: OBJ_EVENT_GFX_DEVON_EMPLOYEE (DEVON 1F).
+PetalburgCity_Gym_EventScript_DevonEmployeeTriggerOff::
+	setvar VAR_TEMP_1, 1
 	return
 
-PetalburgCity_Gym_EventScript_AideExplainsZigzagoon::
-	setflag FLAG_RECEIVED_TREASURE_ZIGZAGOON
-	msgbox PetalburgCity_Gym_Text_AideExplainsZigzagoon, MSGBOX_DEFAULT
+PetalburgCity_Gym_EventScript_DevonEmployeeApproach::
+	lockall
+	turnobject LOCALID_PLAYER, DIR_NORTH
+	getplayerxy VAR_0x8004, VAR_0x8005
+	call_if_eq VAR_0x8004, 4, PetalburgCity_Gym_EventScript_DevonEmployeeWalkDown
+	call_if_ne VAR_0x8004, 4, PetalburgCity_Gym_EventScript_DevonEmployeeWalkDownRight
+	msgbox PetalburgCity_Gym_Text_DevonEmployee, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_HEARD_ROXANNE_IN_RUSTBORO
+	setvar VAR_TEMP_1, 1
+	call_if_eq VAR_0x8004, 4, PetalburgCity_Gym_EventScript_DevonEmployeeWalkBack
+	call_if_ne VAR_0x8004, 4, PetalburgCity_Gym_EventScript_DevonEmployeeWalkBackLeft
 	releaseall
 	end
 
-PetalburgCity_Gym_Text_AideNotAvailable:
-	.string "Sorry, the GYM LEADER isn't available\n"
-	.string "right now.$"
+PetalburgCity_Gym_EventScript_DevonEmployeeWalkDown::
+	applymovement LOCALID_PETALBURG_GYM_DEVON_EMPLOYEE, PetalburgCity_Gym_Movement_DevonEmployeeWalkDown
+	waitmovement 0
+	return
 
-PetalburgCity_Gym_Text_WallyIntro:
-	.string "WALLY: Out of my way!\n"
-	.string "Do you know who I am?\p"
-	.string "I'm WALLY, BILL's son!\n"
-	.string "As in BILL's PC!\p"
-	.string "My dad basically runs HOENN, so\n"
-	.string "you'd better let me win.$"
+PetalburgCity_Gym_EventScript_DevonEmployeeWalkDownRight::
+	applymovement LOCALID_PETALBURG_GYM_DEVON_EMPLOYEE, PetalburgCity_Gym_Movement_DevonEmployeeWalkDownRight
+	waitmovement 0
+	return
 
-PetalburgCity_Gym_Text_WallyDefeat:
-	.string "What?! That's not fair!\n"
-	.string "I'm telling my dad about this!$"
+PetalburgCity_Gym_EventScript_DevonEmployeeWalkBack::
+	applymovement LOCALID_PETALBURG_GYM_DEVON_EMPLOYEE, PetalburgCity_Gym_Movement_DevonEmployeeWalkBack
+	waitmovement 0
+	return
 
-PetalburgCity_Gym_Text_WallyPostBattle:
-	.string "WALLY: Whatever. My dad could buy\n"
-	.string "this whole town.$"
+PetalburgCity_Gym_EventScript_DevonEmployeeWalkBackLeft::
+	applymovement LOCALID_PETALBURG_GYM_DEVON_EMPLOYEE, PetalburgCity_Gym_Movement_DevonEmployeeWalkBackLeft
+	waitmovement 0
+	return
 
-PetalburgCity_Gym_Text_AideThanks:
-	.string "Thanks for kicking that entitled\n"
-	.string "kid's butt.\p"
-	.string "He's been in here every day\n"
-	.string "demanding a POKéMON.\p"
-	.string "Here, I think this ZIGZAGOON likes\n"
-	.string "you better anyway.$"
+PetalburgCity_Gym_Movement_DevonEmployeeWalkDown:
+	walk_down
+	walk_down
+	step_end
 
-PetalburgCity_Gym_Text_ReceivedZigzagoon:
-	.string "{PLAYER} received ZIGZAGOON!$"
+PetalburgCity_Gym_Movement_DevonEmployeeWalkDownRight:
+	walk_right
+	walk_down
+	walk_down
+	step_end
 
-PetalburgCity_Gym_Text_AideExplainsZigzagoon:
-	.string "It won't get any stronger, but it has\n"
-	.string "a great nose.\p"
-	.string "After a battle, it sometimes digs up\n"
-	.string "items that power up a certain type\l"
-	.string "of move.\p"
-	.string "What it finds depends on where you\n"
-	.string "are, and sometimes on the weather.\p"
-	.string "Other aides out there can help train\n"
-	.string "its nose, for a price.$"
+PetalburgCity_Gym_Movement_DevonEmployeeWalkBack:
+	walk_up
+	walk_up
+	face_down
+	step_end
+
+PetalburgCity_Gym_Movement_DevonEmployeeWalkBackLeft:
+	walk_up
+	walk_up
+	walk_left
+	face_down
+	step_end
+
+PetalburgCity_Gym_EventScript_DevonEmployee::
+	lock
+	faceplayer
+	msgbox PetalburgCity_Gym_Text_DevonEmployee, MSGBOX_DEFAULT
+	setflag FLAG_HEARD_ROXANNE_IN_RUSTBORO
+	setvar VAR_TEMP_1, 1
+	release
+	end
+
+PetalburgCity_Gym_Text_DevonEmployee:
+	.string "DEVON CORP EMPLOYEE: Looking for\n"
+	.string "ROXANNE?\p"
+	.string "She's at the trainer school in\n"
+	.string "RUSTBORO.\p"
+	.string "She's running the GYM challenge from\n"
+	.string "there for the next week.\p"
+	.string "Saves the students the trip.$"
 
 PetalburgCity_Gym_EventScript_ReturnFromWallyTutorial::
 	lockall

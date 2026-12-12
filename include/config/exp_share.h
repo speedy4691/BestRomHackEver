@@ -10,7 +10,9 @@
 //  - OFF:    normal EXP.
 // Catch EXP is shared the same way. Level caps still apply to each POKéMON's share.
 // If nobody can take the shared part (PARTY with no other POKéMON able to battle, or a SINGLE pick that has
-// fainted, left the party, is an EGG or is the treasure ZIGZAGOON), the battle gives normal EXP.
+// fainted, left the party, is an EGG, is at the level cap or is the treasure ZIGZAGOON), the battle gives normal EXP.
+// Core #62: in PARTY mode the treasure ZIGZAGOON and POKéMON at the level cap still count in the split; their share
+// goes to the EXP EXTRACTOR once the player has it (lost without it).
 
 #define EXP_SHARE_TWO_MODES       TRUE  // FALSE = the expansion's held EXP. SHARE (I_EXP_SHARE_* in config/item.h).
 #define EXP_SHARE_BATTLER_PERCENT 50

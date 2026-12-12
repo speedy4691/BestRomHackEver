@@ -2040,6 +2040,12 @@ MatchCall_Text_Steve::
 	.string "easier to catch too!\p"
 	.string "Say hi to BIRCH BOI for me!$"
 
+@ BestRomHackEver Story dialogue MatchCall_Woodcutter (row 3773): placeholder until his late-game call.
+MatchCall_Text_ChainsawGuy::
+	.string "CHAINSAW GUY: Hey, kid.\n"
+	.string "The forest's still quiet.\p"
+	.string "Too quiet, if you ask me.$"
+
 MatchCall_Text_Mom1::
 	.string "MOM: Your father and you…\n"
 	.string "Everyone is captivated by POKéMON.\p"

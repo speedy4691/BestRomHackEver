@@ -107,6 +107,18 @@ void CB2_ReturnToBagMenuPocket(void);
 void CB2_BagMenuFromStartMenu(void);
 u8 GetItemListPosition(u8 pocketId);
 bool8 UseRegisteredKeyItemOnField(void);
+
+// BestRomHackEver Core #64: items registered to SELECT, L and R (include/config/button_shortcuts.h).
+enum RegisteredSlot
+{
+    REGISTERED_SLOT_SELECT,
+    REGISTERED_SLOT_L,
+    REGISTERED_SLOT_R,
+    REGISTERED_SLOT_COUNT
+};
+u16 GetRegisteredItem(enum RegisteredSlot slot);
+void SetRegisteredItem(enum RegisteredSlot slot, u16 itemId);
+bool8 UseRegisteredItemInSlot(enum RegisteredSlot slot);
 void CB2_GoToSellMenu(void);
 void GoToBagMenu(u8 location, u8 pocket, MainCallback exitCallback);
 void DoWallyTutorialBagMenu(void);

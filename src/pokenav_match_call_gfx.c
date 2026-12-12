@@ -1,4 +1,5 @@
 #include "global.h"
+#include "event_object_movement.h"
 #include "bg.h"
 #include "data.h"
 #include "decompress.h"
@@ -1239,11 +1240,56 @@ static struct Sprite *CreateTrainerPicSprite(void)
     return &gSprites[spriteId];
 }
 
+// BestRomHackEver: draws an NPC's overworld sprite (first frame, facing down) at double size in the middle of the
+// 64x64 trainer pic. Only for uncompressed 16x32 sprites; returns FALSE otherwise (the trainer pic is used instead).
+static bool32 DrawOverworldPicAsTrainerPic(struct Pokenav_MatchCallGfx *gfx, u16 graphicsId)
+{
+    const struct ObjectEventGraphicsInfo *info = GetObjectEventGraphicsInfo(graphicsId);
+    const u8 *src;
+    const u16 *pal;
+    u32 x, y, color, dstX, dstY, srcTileWidth;
+
+    if (info == NULL || info->compressed || info->width != 16 || info->height != 32)
+        return FALSE;
+    pal = GetObjectEventPaletteDataByTag(info->paletteTag);
+    if (pal == NULL)
+        return FALSE;
+    src = info->images[0].data;
+    srcTileWidth = info->width / 8;
+    memset(gfx->trainerPicGfx, 0, sizeof(gfx->trainerPicGfx));
+    for (y = 0; y < 64; y++)
+    {
+        for (x = 0; x < 32; x++)
+        {
+            u32 sx = x / 2, sy = y / 2;
+            u32 srcPixel = ((sy / 8) * srcTileWidth + sx / 8) * 64 + (sy % 8) * 8 + sx % 8;
+            u8 *dst;
+            color = (src[srcPixel / 2] >> ((srcPixel % 2) * 4)) & 0xF;
+            dstX = x + 16; // centred: 32 px wide in a 64 px pic
+            dstY = y;
+            u32 dstPixel = ((dstY / 8) * 8 + dstX / 8) * 64 + (dstY % 8) * 8 + dstX % 8;
+            dst = &gfx->trainerPicGfx[dstPixel / 2];
+            *dst |= color << ((dstPixel % 2) * 4);
+        }
+    }
+    memcpy(gfx->trainerPicPal, pal, sizeof(gfx->trainerPicPal));
+    return TRUE;
+}
+
 static void LoadCheckPageTrainerPic(struct Pokenav_MatchCallGfx *gfx)
 {
     u16 cursor;
+    u16 overworldPic = GetMatchCallOverworldPic(PokenavList_GetSelectedIndex());
     enum TrainerPicID trainerPic = GetMatchCallTrainerPic(PokenavList_GetSelectedIndex());
-    if (trainerPic >= 0)
+    if (overworldPic != MATCH_CALL_NO_OVERWORLD_PIC && DrawOverworldPicAsTrainerPic(gfx, overworldPic))
+    {
+        cursor = RequestDma3Copy(gfx->trainerPicGfx, gfx->trainerPicGfxPtr, sizeof(gfx->trainerPicGfx), 1);
+        LoadPalette(gfx->trainerPicPal, gfx->trainerPicPalOffset, sizeof(gfx->trainerPicPal));
+        gfx->trainerPicSprite->data[0] = 0;
+        gfx->trainerPicSprite->data[7] = cursor;
+        gfx->trainerPicSprite->callback = SpriteCB_TrainerPicSlideOnscreen;
+    }
+    else if (trainerPic >= 0)
     {
         DecompressDataWithHeaderWram(GetTrainerFrontPicData(trainerPic), gfx->trainerPicGfx);
         memcpy(gfx->trainerPicPal, GetTrainerFrontPicPalette(trainerPic), 32);

@@ -2618,7 +2618,7 @@ static void PrintStatsScreen_Left(u8 taskId)
         PrintStatsScreenTextSmall(WIN_STATS_LEFT, strBase, base_x+base_x_offset, base_y + base_y_offset*base_i);
         base_i++;
     }
-    else //EV increases
+    else if (P_EV_VIEW_UNLOCKED()) //EV increases (BestRomHackEver Core #14: hidden until FLAG_UNLOCKED_EV_VIEW)
     {
         //If 1 or 2 EVs display with the same layout as the base stats
         if (sPokedexView->sPokemonStats.differentEVs < 3)

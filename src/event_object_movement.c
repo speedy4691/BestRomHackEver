@@ -1,4 +1,5 @@
 #include "global.h"
+#include "companion.h"
 #include "malloc.h"
 #include "battle_anim.h"
 #include "battle_pyramid.h"
@@ -2106,9 +2107,15 @@ u8 CreateVirtualObject(u16 graphicsId, u8 virtualObjId, s16 x, s16 y, u8 elevati
 }
 
 // Return address of first conscious party mon or NULL
+// BestRomHackEver Core #66: with OW_FOLLOWERS_COMPANION_ONLY this is the COMPANION (NULL without one), so only the
+// companion ever follows the player. Every follower feature asks this function for "the follower".
 struct Pokemon *GetFirstLiveMon(void)
 {
     u32 i;
+
+    if (OW_FOLLOWERS_COMPANION_ONLY)
+        return Companion_GetMon();
+
     for (i = 0; i < PARTY_SIZE; i++)
     {
         struct Pokemon *mon = &gParties[B_TRAINER_PLAYER][i];
@@ -3484,6 +3491,16 @@ void PatchObjectPaletteRange(const u16 *paletteTags, u8 minSlot, u8 maxSlot)
         paletteTags++;
         minSlot++;
     }
+}
+
+// BestRomHackEver: an object event palette's colours, for drawing an NPC's sprite elsewhere (POKeNAV CHECK page).
+const u16 *GetObjectEventPaletteDataByTag(u16 tag)
+{
+    u8 i = FindObjectEventPaletteIndexByTag(tag);
+
+    if (i == 0xFF)
+        return NULL;
+    return sObjectEventSpritePalettes[i].data;
 }
 
 static u8 FindObjectEventPaletteIndexByTag(u16 tag)

@@ -1058,6 +1058,7 @@ enum __attribute__((packed)) Item
     ITEM_PACKAGE = 876,
     ITEM_CAMERA = 877,
     ITEM_NOTEBOOK = 878,
+    ITEM_EXP_EXTRACTOR = 879,
 
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,

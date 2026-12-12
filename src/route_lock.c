@@ -129,11 +129,18 @@ static void ResetRouteTrainers(const struct RouteLock *route)
     {
         const struct ObjectEventTemplate *template = &header->events->objectEvents[i];
         const TrainerBattleParameter *params;
+        u32 trainerId;
 
-        if (!IsInArea(route, template->x, template->y) || template->script == NULL || template->script[0] != SCR_OP_TRAINERBATTLE)
+        if (!IsInArea(route, template->x, template->y))
+            continue;
+        // Also scripts that start with goto_if_defeated (HALEY, CINDY, DARIAN), not only trainerbattle.
+        trainerId = GetTrainerIdFromObjectScript(template->script);
+        if (trainerId == TRAINER_NONE)
+            continue;
+        ClearTrainerFlag(trainerId);
+        if (template->script[0] != SCR_OP_TRAINERBATTLE)
             continue;
         params = (const TrainerBattleParameter *)(template->script + TRAINERBATTLE_OPCODE_OFFSET);
-        ClearTrainerFlag(params->params.opponentA);
         if (params->params.opponentB != TRAINER_NONE)
             ClearTrainerFlag(params->params.opponentB);
     }

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "constants/event_objects.h"
 #include "battle_setup.h"
 #include "data.h"
 #include "event_data.h"
@@ -330,6 +331,15 @@ bool32 ShouldDrawRematchPokeballIcon(int index)
 #else
     return FALSE;
 #endif //FREE_MATCH_CALL
+}
+
+u16 GetMatchCallOverworldPic(int index)
+{
+    struct Pokenav_MatchCallMenu *state = GetSubstructPtr(POKENAV_SUBSTRUCT_MATCH_CALL_MAIN);
+
+    if (!state->matchCallEntries[index].isSpecialTrainer)
+        return MATCH_CALL_NO_OVERWORLD_PIC;
+    return MatchCall_GetOverworldPicGfxId(state->matchCallEntries[index].headerId);
 }
 
 enum TrainerPicID GetMatchCallTrainerPic(int index)

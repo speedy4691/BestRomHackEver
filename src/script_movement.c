@@ -1,4 +1,5 @@
 #include "global.h"
+#include "config/companion.h"
 #include "script_movement.h"
 #include "event_object_movement.h"
 #include "event_scripts.h"
@@ -237,7 +238,9 @@ static void ScriptMovement_TakeStep(u8 taskId, u8 moveScrId, u8 objEventId, cons
         // a non-player object collides with an active follower Pokémon,
         // put that follower into a pokeball
         // (sTimer helps limit this expensive check to once per step)
-        if (OW_FOLLOWERS_SCRIPT_MOVEMENT && gSprites[obj->spriteId].sTimer == 1
+        // BestRomHackEver Core #66 (playtest 2026-12-06 #3): the COMPANION never goes into its ball here; this check
+        // ran on every step the NPC overlapped it and could cut the ball animation short, leaving a POKe BALL sprite.
+        if (OW_FOLLOWERS_SCRIPT_MOVEMENT && !OW_FOLLOWERS_COMPANION_ONLY && gSprites[obj->spriteId].sTimer == 1
          && (objEventId = GetObjectObjectCollidesWith(obj, 0, 0, TRUE)) < OBJECT_EVENTS_COUNT
             // switch `obj` to follower
          && ((obj = &gObjectEvents[objEventId])->movementType == MOVEMENT_TYPE_FOLLOW_PLAYER)

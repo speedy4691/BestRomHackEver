@@ -241,4 +241,12 @@ static const struct { u8 x, y; u16 metatileId; } sRoute104AshenTiles[] =
     { 35, 53, 0x367 },
     { 32, 54, 0x366 },
     { 33, 54, 0x367 },
+    // Playtest 2026-12-06 #3 (Scenes 57): half of the 12 flowers outside the PRETTY PETAL flower shop are dead
+    // (flower 0x004 -> dead flower 0x37A), every other one so both beds look patchy.
+    {  2, 20, 0x37A },
+    {  4, 20, 0x37A },
+    {  9, 20, 0x37A },
+    {  3, 21, 0x37A },
+    {  8, 21, 0x37A },
+    { 10, 21, 0x37A },
 };

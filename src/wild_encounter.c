@@ -438,6 +438,12 @@ static const struct WildPokemonInfo *GetAreaLandInfo(const struct WildEncounterA
     return area->land;
 }
 
+static bool32 IsInWildArea(const struct WildEncounterArea *area, s16 x, s16 y)
+{
+    return area->mapGroup == gSaveBlock1Ptr->location.mapGroup && area->mapNum == gSaveBlock1Ptr->location.mapNum
+        && x >= area->left && x <= area->right && y >= area->top && y <= area->bottom;
+}
+
 // Core #59: the grass table for where the player stands: an encounter area's table if they're inside one,
 // otherwise the map's normal table.
 const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDay timeOfDay)
@@ -448,32 +454,57 @@ const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDa
     for (i = 0; i < ARRAY_COUNT(sWildEncounterAreas); i++)
     {
         const struct WildEncounterArea *area = &sWildEncounterAreas[i];
-        if (area->mapGroup == gSaveBlock1Ptr->location.mapGroup && area->mapNum == gSaveBlock1Ptr->location.mapNum
-         && x >= area->left && x <= area->right && y >= area->top && y <= area->bottom)
+        if (area->land != NULL && IsInWildArea(area, x, y))
             return GetAreaLandInfo(area);
     }
     return gWildMonHeaders[headerId].encounterTypes[timeOfDay].landMonsInfo;
 }
 
-// For the POKeDEX area map: any encounter area of this map has the species (any time of day).
-bool32 WildArea_MapHasLandSpecies(u8 mapGroup, u8 mapNum, enum Species species)
+// Core #59: the fishing table for the water tile being fished (in front of the player): an encounter area's
+// table if that tile is inside one, otherwise the map's normal table.
+static const struct WildPokemonInfo *GetCurrentFishingMonsInfo(u32 headerId, enum TimeOfDay timeOfDay)
 {
-    u32 i, j;
+    u32 i;
+    s16 x, y;
+
+    GetXYCoordsOneStepInFrontOfPlayer(&x, &y);
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
     for (i = 0; i < ARRAY_COUNT(sWildEncounterAreas); i++)
     {
         const struct WildEncounterArea *area = &sWildEncounterAreas[i];
-        const struct WildPokemonInfo *tables[2] = { area->land, area->landNight };
-        u32 t;
+        if (area->fishing != NULL && IsInWildArea(area, x, y))
+            return area->fishing;
+    }
+    if (headerId == HEADER_NONE)
+        return NULL;
+    return gWildMonHeaders[headerId].encounterTypes[timeOfDay].fishingMonsInfo;
+}
+
+static bool32 MonListHasSpeciesN(const struct WildPokemonInfo *info, enum Species species, u32 count)
+{
+    u32 j;
+    if (info == NULL)
+        return FALSE;
+    for (j = 0; j < count; j++)
+        if (info->wildPokemon[j].species == species)
+            return TRUE;
+    return FALSE;
+}
+
+// For the POKeDEX area map: any encounter area of this map has the species (grass at any time of day, or fishing).
+bool32 WildArea_MapHasSpecies(u8 mapGroup, u8 mapNum, enum Species species)
+{
+    u32 i;
+    for (i = 0; i < ARRAY_COUNT(sWildEncounterAreas); i++)
+    {
+        const struct WildEncounterArea *area = &sWildEncounterAreas[i];
         if (area->mapGroup != mapGroup || area->mapNum != mapNum)
             continue;
-        for (t = 0; t < 2; t++)
-        {
-            if (tables[t] == NULL)
-                continue;
-            for (j = 0; j < NUM_LAND_MONS_ENCOUNTER_SLOTS; j++)
-                if (tables[t]->wildPokemon[j].species == species)
-                    return TRUE;
-        }
+        if (MonListHasSpeciesN(area->land, species, NUM_LAND_MONS_ENCOUNTER_SLOTS)
+         || MonListHasSpeciesN(area->landNight, species, NUM_LAND_MONS_ENCOUNTER_SLOTS)
+         || MonListHasSpeciesN(area->fishing, species, NUM_FISHING_MONS_ENCOUNTER_SLOTS))
+            return TRUE;
     }
     return FALSE;
 }
@@ -1088,7 +1119,7 @@ bool8 DoesCurrentMapHaveFishingMons(void)
     u32 headerId = GetCurrentMapWildMonHeaderId();
     enum TimeOfDay timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_FISHING);
 
-    if (headerId != HEADER_NONE && gWildMonHeaders[headerId].encounterTypes[timeOfDay].fishingMonsInfo != NULL)
+    if (GetCurrentFishingMonsInfo(headerId, timeOfDay) != NULL) // Core #59: fishing areas
         return TRUE;
     else
         return FALSE;
@@ -1114,7 +1145,7 @@ void FishingWildEncounter(u8 rod)
     {
         headerId = GetCurrentMapWildMonHeaderId();
         timeOfDay = GetTimeOfDayForEncounters(headerId, WILD_AREA_FISHING);
-        species = GenerateFishingWildMon(gWildMonHeaders[headerId].encounterTypes[timeOfDay].fishingMonsInfo, rod);
+        species = GenerateFishingWildMon(GetCurrentFishingMonsInfo(headerId, timeOfDay), rod); // Core #59
     }
 
     IncrementGameStat(GAME_STAT_FISHING_ENCOUNTERS);

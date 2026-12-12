@@ -1,4 +1,5 @@
 #include "global.h"
+#include "constants/event_objects.h"
 #include "battle_setup.h"
 #include "data.h"
 #include "event_data.h"
@@ -384,6 +385,22 @@ static const struct MatchCallStructNPC sSteveMatchCallHeader =
     }
 };
 
+// BestRomHackEver Story dialogue rows 3772-3773: the PETALBURG WOODS woodcutter (the LOG WORKER), registered at the
+// end of the MEWTWO scene. Placeholder line until his late-game call (Scenes 41). His face pic is his overworld
+// sprite (MatchCall_GetOverworldPicGfxId).
+static const struct MatchCallStructNPC sChainsawGuyMatchCallHeader =
+{
+    .type = MC_TYPE_NPC,
+    .mapSec = MAPSEC_PETALBURG_WOODS,
+    .flag = FLAG_ENABLE_CHAINSAW_GUY_MATCH_CALL,
+    .desc = COMPOUND_STRING("WOODCUTTER"),
+    .name = COMPOUND_STRING("CHAINSAW GUY"),
+    .textData = (const match_call_text_data_t[]) {
+        { MatchCall_Text_ChainsawGuy, ALWAYS_AVAILABLE, NO_FLAG_TO_SET },
+        MATCH_CALL_TEXT_END
+    }
+};
+
 static const struct MatchCallStructTrainer sRoxanneMatchCallHeader =
 {
     .type = MC_TYPE_LEADER,
@@ -597,7 +614,8 @@ static const match_call_t sMatchCallHeaders[] = {
     [MC_HEADER_GLACIA]     = {.leader = &sGlaciaMatchCallHeader},
     [MC_HEADER_DRAKE]      = {.leader = &sDrakeMatchCallHeader},
     [MC_HEADER_WALLACE]    = {.leader = &sWallaceMatchCallHeader},
-    [MC_HEADER_STEVE]      = {.npc    = &sSteveMatchCallHeader}
+    [MC_HEADER_STEVE]      = {.npc    = &sSteveMatchCallHeader},
+    [MC_HEADER_CHAINSAW_GUY] = {.npc  = &sChainsawGuyMatchCallHeader},
 };
 
 static bool32 (*const sMatchCallGetEnabledFuncs[])(match_call_t) = {
@@ -715,8 +733,29 @@ static const struct MatchCallCheckPageOverride sCheckPageOverrides[] = {
             [CHECK_PAGE_INTRO_1]  = COMPOUND_STRING("BIRCH BOI and I explored"),
             [CHECK_PAGE_INTRO_2]  = COMPOUND_STRING("TARANGIRE together!")
         }
+    },
+    {
+        // BestRomHackEver: CHAINSAW GUY's CHECK page. The pic is his overworld sprite (LoadCheckPageTrainerPic);
+        // the HIKER class is only a fallback.
+        .idx = MC_HEADER_CHAINSAW_GUY,
+        .facilityClass = FACILITY_CLASS_HIKER,
+        .flag = 0xFFFF,
+        .flavorTexts = {
+            [CHECK_PAGE_STRATEGY] = COMPOUND_STRING("Clear the way!"),
+            [CHECK_PAGE_POKEMON]  = COMPOUND_STRING("Just me and my saw."),
+            [CHECK_PAGE_INTRO_1]  = COMPOUND_STRING("I keep the WOODS paths"),
+            [CHECK_PAGE_INTRO_2]  = COMPOUND_STRING("clear of fallen trees.")
+        }
     }
 };
+
+// BestRomHackEver: contacts whose CHECK page pic is their overworld sprite. MATCH_CALL_NO_OVERWORLD_PIC for everyone else.
+u16 MatchCall_GetOverworldPicGfxId(u32 headerId)
+{
+    if (headerId == MC_HEADER_CHAINSAW_GUY)
+        return OBJ_EVENT_GFX_MAN_1; // LOCALID_PETALBURG_WOODS_LOG_WORKER's sprite
+    return MATCH_CALL_NO_OVERWORLD_PIC;
+}
 
 // .text
 

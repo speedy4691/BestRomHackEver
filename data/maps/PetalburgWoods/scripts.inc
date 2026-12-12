@@ -253,7 +253,7 @@ PetalburgWoods_EventScript_TreeOfLife::
 @ PETALBURG_WOODS_04 step 2: red-eyed BRELOOM guarding the tree of life. Same pattern as the PETALBURG RATTATA:
 @ the first shot graded Photographed or better sets FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM (src/photography.c),
 @ and it's hidden only after a battle the player WINS once that photo exists. That also clears the left-track log,
-@ then BIRCH's BRELOOM call (instead of his numbered call) and the NOTEBOOK clue TREE OF LIFE.
+@ then the NOTEBOOK clue TREE OF LIFE, then BIRCH's BRELOOM call (playtest 2026-12-12: sprite, note, call).
 PetalburgWoods_EventScript_RedEyedBreloom::
 	lock
 	faceplayer
@@ -273,19 +273,19 @@ PetalburgWoods_EventScript_RedEyedBreloom::
 	setflag FLAG_HIDE_PETALBURG_WOODS_BRELOOM
 	removeobject LOCALID_PETALBURG_WOODS_BRELOOM
 	call PetalburgWoods_EventScript_ClearFallenLog
-	call PetalburgWoods_EventScript_BirchBreloomCall
-	goto_if_set FLAG_CLUE_TREE_OF_LIFE, PetalburgWoods_EventScript_RedEyedBreloomStays
+	goto_if_set FLAG_CLUE_TREE_OF_LIFE, PetalburgWoods_EventScript_RedEyedBreloomClueDone
+	delay 30
 	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_CLUE_TREE_OF_LIFE
+PetalburgWoods_EventScript_RedEyedBreloomClueDone::
+	call PetalburgWoods_EventScript_BirchBreloomCall
 PetalburgWoods_EventScript_RedEyedBreloomStays::
 	release
 	end
 
-@ Plays instead of EventScript_BirchRedEyedPhotoCall for this photo; the photo count still goes up (QUEST_BIRCH_PHOTOS).
+@ Story dialogue 3729: quest photo 2 of 3 (lore 2026-12-11: BIRCH's calls are tied to each quest photo, not a count).
 PetalburgWoods_EventScript_BirchBreloomCall::
-	specialvar VAR_RESULT, GetRedEyedPhotoCount
-	copyvar VAR_BIRCH_RED_EYED_CALLS, VAR_RESULT
 	delay 30
 	pokenavcall PetalburgWoods_Text_BirchBreloomCall
 	waitmessage
@@ -384,6 +384,10 @@ PetalburgWoods_EventScript_MagmaSceneStart::
 	removeobject LOCALID_PETALBURG_WOODS_GRUNT
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
+	@ Story dialogue 3769: NOTEBOOK clue, before the DEVON WORKER talks.
+	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_CLUE_MAGMA_RED_GLOW
 	@ The DEVON WORKER steps toward the player (15,7 -> 15,8) before his first line.
 	applymovement LOCALID_PETALBURG_WOODS_DEVON_EMPLOYEE, Common_Movement_WalkDown
 	waitmovement 0
@@ -495,9 +499,28 @@ PetalburgWoods_EventScript_MewtwoScene::
 	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
 	closemessage
 	setflag FLAG_CLUE_WOODS_WATCHER
+	@ Story dialogue 3772: the woodcutter registers in the POKeNAV as CHAINSAW GUY.
+	msgbox PetalburgWoods_Text_LogWorkerRegister, MSGBOX_DEFAULT
+	closemessage
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox PetalburgWoods_Text_RegisteredChainsawGuy, MSGBOX_DEFAULT
+	waitfanfare
+	closemessage
+	delay 30
+	setflag FLAG_ENABLE_CHAINSAW_GUY_MATCH_CALL
 	fadedefaultbgm
 	releaseall
 	end
+
+PetalburgWoods_Text_LogWorkerRegister:
+	.string "Here, take my number.\p"
+	.string "If anything else happens to this\n"
+	.string "forest, I'll give you a call.$"
+
+PetalburgWoods_Text_RegisteredChainsawGuy:
+	.string "Registered CHAINSAW GUY\n"
+	.string "in the POKéNAV.$"
 
 @ Talking to the pair (only possible before the scene can start, e.g. coming round with CUT before the BRELOOM).
 PetalburgWoods_EventScript_MagmaGrunt::
@@ -854,6 +877,7 @@ PetalburgWoods_Text_BirchBreloomCall:
 	.string "in the background?\p"
 	.string "The red-glowing POKéMON must be\n"
 	.string "targeting it…\p"
+	.string "That's 2. Just one more!\p"
 	.string "… … … … … …\n"
 	.string "… … … … … Click!$"
 

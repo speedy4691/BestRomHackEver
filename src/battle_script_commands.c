@@ -1,6 +1,8 @@
 #include "global.h"
 #include "notebook.h"
 #include "exp_share.h"
+#include "exp_extractor.h"
+#include "tv.h"
 #include "wild_encounter.h"
 #include "config/catch_exp.h"
 #include "photography.h"
@@ -2139,6 +2141,26 @@ static enum BattlerId GetBattlerFromPlayerPartyId(u32 partyId)
     return MAX_BATTLERS_COUNT;
 }
 
+// BestRomHackEver Core #62: the EXP this party slot would get from this KO before any level cap (Cmd_getexp).
+static u32 GetUncappedExpReward(u32 partyId, bool32 twoModeShare, u32 twoModeReward, bool32 wasSentOut, enum HoldEffect holdEffect)
+{
+    s32 reward;
+
+    if (twoModeShare)
+    {
+        reward = twoModeReward;
+    }
+    else
+    {
+        reward = wasSentOut ? gBattleStruct->expValue : 0;
+        if ((holdEffect == HOLD_EFFECT_EXP_SHARE || IsGen6ExpShareEnabled()) && (B_SPLIT_EXP < GEN_6 || reward == 0))
+            reward += gBattleStruct->expShareExpValue;
+    }
+    if (reward > 0)
+        ApplyExperienceMultipliers(&reward, partyId, gBattlerFainted);
+    return reward > 0 ? reward : 0;
+}
+
 static void Cmd_getexp(void)
 {
     CMD_ARGS(u8 battler);
@@ -2171,6 +2193,7 @@ static void Cmd_getexp(void)
         {
             gBattleScripting.getexpState++;
             gBattleStruct->givenExpMons[GetBattlerTrainer(gBattlerFainted) & BIT_FLANK] |= (1u << gBattlerPartyIndexes[gBattlerFainted]);
+            ExpExtractor_ResetPending(); // Core #62: EXP no POKeMON can take from this KO / catch
         }
         break;
     case 1: // calculate experience points to redistribute
@@ -2274,7 +2297,11 @@ static void Cmd_getexp(void)
             }
 
             if (ExpShare_IsActive())
+            {
                 gBattleStruct->expValue = calculatedExp; // split per POKéMON in case 2 (ExpShare_GetReward)
+                // Core #66: the COMPANION's share goes straight to the EXP EXTRACTOR.
+                ExpExtractor_AddPending(ExpShare_GetCompanionShare(calculatedExp));
+            }
 
             gBattleScripting.getexpState++;
             gBattleStruct->expOrderId = 0;
@@ -2297,11 +2324,17 @@ static void Cmd_getexp(void)
              || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_SPECIES_OR_EGG) == SPECIES_EGG
              || GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_IS_TREASURE)) // Core #42: no "gained 0 EXP"
             {
+                // Core #62: the treasure ZIGZAGOON never gains EXP, so its EXP goes to the EXP EXTRACTOR.
+                if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_IS_TREASURE)
+                 && IsValidForBattle(&gParties[B_TRAINER_PLAYER][*expMonId]))
+                    ExpExtractor_AddPending(GetUncappedExpReward(*expMonId, twoModeShare, twoModeReward, wasSentOut, holdEffect));
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
             }
             else if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_LEVEL) == MAX_LEVEL)
             {
+                if (IsValidForBattle(&gParties[B_TRAINER_PLAYER][*expMonId]))
+                    ExpExtractor_AddPending(GetUncappedExpReward(*expMonId, twoModeShare, twoModeReward, wasSentOut, holdEffect));
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
                 if (B_MAX_LEVEL_EV_GAINS >= GEN_5)
@@ -2323,6 +2356,8 @@ static void Cmd_getexp(void)
 
                 if (IsValidForBattle(&gParties[B_TRAINER_PLAYER][*expMonId]))
                 {
+                    u32 uncappedReward = GetUncappedExpReward(*expMonId, twoModeShare, twoModeReward, wasSentOut, holdEffect);
+
                     if (twoModeShare)
                         gBattleStruct->battlerExpReward = GetSoftLevelCapExpValue(gParties[B_TRAINER_PLAYER][*expMonId].level, twoModeReward);
                     else if (wasSentOut)
@@ -2353,6 +2388,12 @@ static void Cmd_getexp(void)
                     // BestRomHackEver Core #42: the treasure ZIGZAGOON never gains EXP.
                     if (GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_IS_TREASURE))
                         gBattleStruct->battlerExpReward = 0;
+                    // Core #62: whatever the level cap cut off goes to the EXP EXTRACTOR.
+                    if (uncappedReward > (u32)gBattleStruct->battlerExpReward)
+                        ExpExtractor_AddPending(uncappedReward - gBattleStruct->battlerExpReward);
+                    DebugPrintf("getexp: party slot %d Lv %d gets %d EXP (before cap %d)", *expMonId,
+                                GetMonData(&gParties[B_TRAINER_PLAYER][*expMonId], MON_DATA_LEVEL),
+                                gBattleStruct->battlerExpReward, uncappedReward);
 
                     if (IsTradedMon(&gParties[B_TRAINER_PLAYER][*expMonId]))
                     {
@@ -2466,6 +2507,15 @@ static void Cmd_getexp(void)
                 {
                     gBattleScripting.getexpState = 2; // loop again
                     break;
+                }
+            }
+            // Core #62: one message per defeated or caught POKeMON with the total sent to the EXP EXTRACTOR.
+            {
+                u32 banked = ExpExtractor_BankPending();
+                if (banked != 0)
+                {
+                    PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, CountDigits(banked), banked);
+                    PrepareStringBattle(STRINGID_EXPEXTRACTORBANKED, 0);
                 }
             }
             gBattleScripting.getexpState = 6; // we're done

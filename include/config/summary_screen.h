@@ -28,6 +28,10 @@ Info taken from https://bulbapedia.bulbagarden.net/wiki/Stats_judge.
 
 // IV/EV flags
 #define P_FLAG_SUMMARY_SCREEN_IV_EV_INFO 0      // If this flag is set, will allow player to cycle through the Stats, IVs, and EVs in the summary screen skills page. Note: if P_SUMMARY_SCREEN_IV_EV_INFO is TRUE, this flag does nothing.
+// BestRomHackEver Core #14 (playtest 2026-12-12): until this flag is set, EVs are hidden: the summary screen toggle
+// only goes STATS <-> IVs, and the POKeDEX stats page doesn't show EV yields. 0 = EVs always shown.
+#define P_FLAG_EV_VIEW                   FLAG_UNLOCKED_EV_VIEW
+#define P_EV_VIEW_UNLOCKED()             (P_FLAG_EV_VIEW == 0 || FlagGet(P_FLAG_EV_VIEW))
 
 // Move Relearner settings
 #define P_ENABLE_MOVE_RELEARNERS         FALSE   // If TRUE, it enables move relearners for egg, TM and tutor. (see below for specific configs /flags)

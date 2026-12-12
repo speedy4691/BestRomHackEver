@@ -60,10 +60,11 @@ struct WildEncounterArea
     u8 left, top, right, bottom; // inclusive map coordinates
     const struct WildPokemonInfo *land;
     const struct WildPokemonInfo *landNight; // NULL = land at every time of day
+    const struct WildPokemonInfo *fishing;   // NULL = the map's normal fishing table
 };
 
 const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDay timeOfDay);
-bool32 WildArea_MapHasLandSpecies(u8 mapGroup, u8 mapNum, enum Species species);
+bool32 WildArea_MapHasSpecies(u8 mapGroup, u8 mapNum, enum Species species);
 extern const struct WildPokemon gWildFeebas;
 extern bool8 gIsFishingEncounter;
 extern bool8 gIsSurfingEncounter;

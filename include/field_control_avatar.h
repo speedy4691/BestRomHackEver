@@ -15,8 +15,8 @@ struct FieldInput
     bool8 input_field_1_1:1;
     bool8 input_field_1_2:1;
     bool8 input_field_1_3:1;
-    bool8 input_field_1_4:1;
-    bool8 input_field_1_5:1;
+    bool8 pressedLButton:1; // BestRomHackEver Core #64
+    bool8 pressedRItemButton:1; // Core #64: R for its registered item
     bool8 input_field_1_6:1;
     bool8 input_field_1_7:1;
     u8 dpadDirection;

@@ -1748,3 +1748,4 @@ EventScript_PalletTown_PlayersHouse_2F_TurnOnPC::
 	.include "data/scripts/gym_gate.inc"
 	.include "data/scripts/birch_photo_calls.inc"
 	.include "data/scripts/headbutt_tree.inc"
+	.include "data/scripts/companion.inc"

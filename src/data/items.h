@@ -14583,6 +14583,24 @@ const struct ItemInfo gItemsInfo[] =
         .iconPalette = gItemIconPalette_FameChecker,
     },
 
+    // BestRomHackEver Core #62: banks EXP that POKéMON can't take (src/exp_extractor.c); BAG use gives it out.
+    [ITEM_EXP_EXTRACTOR] =
+    {
+        .name = ITEM_NAME("Exp. Extractor"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Stores EXP that\n"
+            "your POKéMON can't\n"
+            "take, to give later."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_PARTY_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_ExpExtractor,
+        // Placeholder icon (a DEVON device) until custom art exists.
+        .iconPic = gItemIcon_DevonScope,
+        .iconPalette = gItemIconPalette_DevonScope,
+    },
+
     [ITEM_BASEMENT_KEY] =
     {
         .name = ITEM_NAME("Basement Key"),

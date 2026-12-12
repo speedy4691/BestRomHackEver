@@ -3,6 +3,7 @@
 #include "config/photography.h"
 #include "notebook.h"
 #include "exp_share.h"
+#include "exp_extractor.h"
 #include "config/exp_share.h"
 #include "item_use.h"
 #include "battle.h"
@@ -49,6 +50,7 @@
 #include "string_util.h"
 #include "task.h"
 #include "text.h"
+#include "tv.h"
 #include "vs_seeker.h"
 #include "constants/event_bg.h"
 #include "constants/event_objects.h"
@@ -397,6 +399,76 @@ void ItemUseOutOfBattle_ExpShare(u8 taskId)
 #endif
 }
 #endif // EXP_SHARE_TWO_MODES
+
+// BestRomHackEver Core #62: the EXP EXTRACTOR. Using it shows the stored EXP, then GIVE / CANCEL. GIVE opens the
+// party screen (ItemUseCB_ExpExtractor in src/party_menu.c picks ALL or an AMOUNT and levels like a RARE CANDY).
+static const u8 sText_ExpExtractorGive[] = _("GIVE");
+static const struct WindowTemplate sExpExtractorMenuWindow =
+{
+    .bg = 1,             // the BAG's YES/NO window spot, a little wider for CANCEL
+    .tilemapLeft = 22,
+    .tilemapTop = 9,
+    .width = 6,
+    .height = 4,
+    .paletteNum = 15,
+    .baseBlock = 0x21D,
+};
+
+#define tExtractorMenuWindow data[8]
+
+static void Task_ExpExtractorMenu(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    s8 input = Menu_ProcessInputNoWrap();
+
+    if (input == MENU_NOTHING_CHOSEN)
+        return;
+    PlaySE(SE_SELECT);
+    ClearStdWindowAndFrameToTransparent(tExtractorMenuWindow, TRUE);
+    RemoveWindow(tExtractorMenuWindow);
+    if (input == 0)
+    {
+        gItemUseCB = ItemUseCB_ExpExtractor;
+        SetUpItemUseCallback(taskId);
+    }
+    else
+    {
+        CloseItemMessage(taskId);
+    }
+}
+
+static void ExpExtractor_ShowMenu(u8 taskId)
+{
+    s16 *data = gTasks[taskId].data;
+    u8 windowId = AddWindow(&sExpExtractorMenuWindow);
+
+    tExtractorMenuWindow = windowId;
+    DrawStdFrameWithCustomTileAndPalette(windowId, TRUE, 1, 14);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, sText_ExpExtractorGive, 8, 1, TEXT_SKIP_DRAW, NULL);
+    AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_Cancel2, 8, 17, TEXT_SKIP_DRAW, NULL);
+    InitMenuInUpperLeftCornerNormal(windowId, 2, 0);
+    CopyWindowToVram(windowId, COPYWIN_FULL);
+    ScheduleBgCopyTilemapToVram(1);
+    gTasks[taskId].func = Task_ExpExtractorMenu;
+}
+
+void ItemUseOutOfBattle_ExpExtractor(u8 taskId)
+{
+    static const u8 sText_Empty[] = _("The EXP EXTRACTOR is empty.{PAUSE_UNTIL_PRESS}");
+    static const u8 sText_Stored[] = _("The EXP EXTRACTOR has {STR_VAR_1} EXP.\nstored.\pIt can be given to any POKéMON in\nyour party that isn't at the level cap.");
+    u32 bank = ExpExtractor_GetBank();
+
+    ConvertIntToDecimalStringN(gStringVar1, bank, STR_CONV_MODE_LEFT_ALIGN, CountDigits(bank));
+    StringExpandPlaceholders(gStringVar4, sText_Stored);
+    if (!gTasks[taskId].data[2]) // not registrable, but don't get stuck if it's ever used from the field
+        DisplayItemMessageOnField(taskId, bank == 0 ? sText_Empty : gStringVar4, Task_CloseCantUseKeyItemMessage);
+    else if (bank == 0)
+        DisplayItemMessage(taskId, FONT_NORMAL, sText_Empty, CloseItemMessage);
+    else
+        DisplayItemMessage(taskId, FONT_NORMAL, gStringVar4, ExpExtractor_ShowMenu);
+}
+
+#undef tExtractorMenuWindow
 
 void ItemUseOutOfBattle_Bike(u8 taskId)
 {

@@ -150,7 +150,7 @@
 #define VAR_ROUTE133_STATE                               0x4080 // Unused Var
 #define VAR_ROUTE134_STATE                               0x4081 // Unused Var
 #define VAR_LITTLEROOT_HOUSES_STATE_MAY                  0x4082
-#define VAR_BIRCH_RED_EYED_CALLS                         0x4083 // Red-eyed photo count PROF. BIRCH last called about (data/scripts/birch_photo_calls.inc)
+#define VAR_UNUSED_0x4083                                0x4083 // Was VAR_BIRCH_RED_EYED_CALLS (retired 2026-12-11: BIRCH's calls are tied to each quest photo)
 #define VAR_BIRCH_LAB_STATE                              0x4084
 #define VAR_PETALBURG_GYM_STATE                          0x4085 // 0-1: Wally tutorial, 2-6: 0-4 badges, 7: Defeated Norman, 8: Rematch Norman
 #define VAR_CONTEST_HALL_STATE                           0x4086
@@ -272,10 +272,10 @@
 #define EXP_SHARE_MODE_SINGLE 2
 #define VAR_EXP_SHARE_PICK_LO                            0x40F8 // Core #44: personality (low half) of the SINGLE-mode POKéMON
 #define VAR_EXP_SHARE_PICK_HI                            0x40F9 // Core #44: personality (high half) of the SINGLE-mode POKéMON
-#define VAR_UNUSED_0x40FA                                0x40FA // Unused Var
-#define VAR_UNUSED_0x40FB                                0x40FB // Unused Var
-#define VAR_UNUSED_0x40FC                                0x40FC // Unused Var
-#define VAR_UNUSED_0x40FD                                0x40FD // Unused Var
+#define VAR_EXP_EXTRACTOR_LO                             0x40FA // Core #62: EXP banked in the EXP EXTRACTOR (low 16 bits)
+#define VAR_EXP_EXTRACTOR_HI                             0x40FB // Core #62: EXP banked in the EXP EXTRACTOR (high 16 bits)
+#define VAR_REGISTERED_ITEM_L                            0x40FC // Core #64: item registered to L in the overworld (ITEM_NONE = none)
+#define VAR_REGISTERED_ITEM_R                            0x40FD // Core #64: item registered to R in the overworld (ITEM_NONE = none)
 #define VAR_UNUSED_0x40FE                                0x40FE // Unused Var
 #define VAR_UNUSED_0x40FF                                0x40FF // Unused Var
 

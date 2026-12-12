@@ -1,4 +1,5 @@
 #include "global.h"
+#include "config/button_shortcuts.h"
 #include "option_menu.h"
 #include "bg.h"
 #include "gpu_regs.h"
@@ -241,6 +242,8 @@ void CB2_InitOptionMenu(void)
         gTasks[taskId].tBattleSceneOff = gSaveBlock2Ptr->optionsBattleSceneOff;
         gTasks[taskId].tSound = gSaveBlock2Ptr->optionsSound;
         gTasks[taskId].tButtonMode = gSaveBlock2Ptr->optionsButtonMode;
+        if (!OPTIONS_ALLOW_L_EQUALS_A && gTasks[taskId].tButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A)
+            gTasks[taskId].tButtonMode = OPTIONS_BUTTON_MODE_NORMAL; // Core #64: L=A is off
         gTasks[taskId].tWindowFrameType = gSaveBlock2Ptr->optionsWindowFrameType;
 
         TextSpeed_DrawChoices(gTasks[taskId].tTextSpeed);
@@ -548,6 +551,16 @@ static void FrameType_DrawChoices(u8 selection)
 
 static u8 ButtonMode_ProcessInput(u8 selection)
 {
+    // Core #64: without L=A there are two choices, NORMAL and LR.
+    if (!OPTIONS_ALLOW_L_EQUALS_A)
+    {
+        if (JOY_NEW(DPAD_RIGHT | DPAD_LEFT))
+        {
+            selection = (selection == OPTIONS_BUTTON_MODE_LR) ? OPTIONS_BUTTON_MODE_NORMAL : OPTIONS_BUTTON_MODE_LR;
+            sArrowPressed = TRUE;
+        }
+        return selection;
+    }
     if (JOY_NEW(DPAD_RIGHT))
     {
         if (selection <= 1)
@@ -580,6 +593,11 @@ static void ButtonMode_DrawChoices(u8 selection)
     styles[selection] = 1;
 
     DrawOptionMenuChoice(gText_ButtonTypeNormal, 104, YPOS_BUTTONMODE, styles[0]);
+    if (!OPTIONS_ALLOW_L_EQUALS_A) // Core #64: NORMAL ... LR
+    {
+        DrawOptionMenuChoice(gText_ButtonTypeLR, GetStringRightAlignXOffset(FONT_NORMAL, gText_ButtonTypeLR, 198), YPOS_BUTTONMODE, styles[1]);
+        return;
+    }
 
     widthNormal = GetStringWidth(FONT_NORMAL, gText_ButtonTypeNormal, 0);
     widthLR = GetStringWidth(FONT_NORMAL, gText_ButtonTypeLR, 0);
