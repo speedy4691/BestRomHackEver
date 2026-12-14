@@ -13,7 +13,7 @@ RustboroCity_OnTransition:
 
 RustboroCity_EventScript_PositionScientistForExit::
 	goto_if_eq VAR_TEMP_0, 11, RustboroCity_EventScript_PositionScientistLeftExit
-	setobjectxyperm LOCALID_RUSTBORO_SCIENTIST, 12, 15
+	setobjectxyperm LOCALID_RUSTBORO_SCIENTIST, 24, 21
 	end
 
 RustboroCity_EventScript_PositionScientistLeftExit::
