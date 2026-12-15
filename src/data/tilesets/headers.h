@@ -63,6 +63,17 @@ const struct Tileset gTileset_Rustboro =
     .callback = InitTilesetAnim_Rustboro,
 };
 
+const struct Tileset gTileset_RustboroMetro =
+{
+    .isCompressed = TRUE,
+    .isSecondary = TRUE,
+    .tiles = gTilesetTiles_RustboroMetro,
+    .palettes = gTilesetPalettes_RustboroMetro,
+    .metatiles = gMetatiles_RustboroMetro,
+    .metatileAttributes = gMetatileAttributes_RustboroMetro,
+    .callback = NULL,
+};
+
 const struct Tileset gTileset_PetalburgWoods =
 {
     .isCompressed = TRUE,
