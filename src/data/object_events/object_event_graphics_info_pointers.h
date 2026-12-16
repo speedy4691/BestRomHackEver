@@ -645,6 +645,10 @@ const struct ObjectEventGraphicsInfo *const gObjectEventGraphicsInfoPointers[NUM
     [OBJ_EVENT_GFX_OW_MON] =                   &gObjectEventGraphicsInfo_Follower,
     [OBJ_EVENT_GFX_LIGHT_SPRITE] =             &gObjectEventGraphicsInfo_BallLight,
     [OBJ_EVENT_GFX_APRICORN_TREE] =            &gObjectEventGraphicsInfo_ApricornTree,
+#if !IS_FRLG
+    // BestRomHackEver (RUSTBORO_05-06): BILL appears in Emerald too; upstream only builds his sprite for FRLG.
+    [OBJ_EVENT_GFX_BILL]                     = &gObjectEventGraphicsInfo_Bill,
+#endif // !IS_FRLG
 #if IS_FRLG
     [OBJ_EVENT_GFX_RED_NORMAL] =               &gObjectEventGraphicsInfo_RedNormal,
     [OBJ_EVENT_GFX_RED_BIKE] =                 &gObjectEventGraphicsInfo_RedBike,

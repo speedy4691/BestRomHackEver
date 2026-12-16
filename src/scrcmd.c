@@ -1264,8 +1264,10 @@ struct ObjectEvent *ScriptHideFollower(void)
 {
     struct ObjectEvent *obj = GetFollowerObject();
 
-    // BestRomHackEver Core #66: the COMPANION keeps its own sprite through scripted scenes.
-    if (OW_FOLLOWERS_COMPANION_ONLY || obj == NULL || obj->invisible)
+    // BestRomHackEver V14: the COMPANION goes back in its ball while a script walks an NPC (OW_FOLLOWERS_SCRIPT_MOVEMENT
+    // FALSE) and comes back out on the player's next step. The per-step collision check in script_movement.c stays
+    // off for the companion (it could cut the ball animation short and leave a POKé BALL sprite behind).
+    if (obj == NULL || obj->invisible)
         return NULL;
 
     ClearObjectEventMovement(obj, &gSprites[obj->spriteId]);

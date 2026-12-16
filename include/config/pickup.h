@@ -21,7 +21,7 @@
 // If both roll on the same check, it finds the type-boosting item.
 #define TREASURE_PICKUP_STEP_INTERVAL     10 // Steps between rolls.
 #define TREASURE_PICKUP_CHANCE_PERMILLE   2  // Type-boosting chance per roll, in tenths of a percent (2 = 0.2%).
-#define TREASURE_PICKUP_GENERAL_PERMILLE  10 // General-item chance per roll, in tenths of a percent (10 = 1%).
+#define TREASURE_PICKUP_GENERAL_PERMILLE  5  // General-item chance per roll, in tenths of a percent (5 = 0.5%; V14, was 1%).
 
 // Weather overrides the map (the current overworld weather).
 #define TREASURE_PICKUP_WEATHER_ITEMS                        \

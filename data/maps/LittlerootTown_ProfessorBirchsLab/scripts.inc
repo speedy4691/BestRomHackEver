@@ -134,6 +134,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_StartErrand::
 	setflag FLAG_RECEIVED_POKEDEX_FROM_BIRCH
 	setvar VAR_CABLE_CLUB_TUTORIAL_STATE, 1
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_ErrandPokedexExplain, MSGBOX_DEFAULT
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_BadgeRule, MSGBOX_DEFAULT
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_TryCatchingSome, MSGBOX_DEFAULT
 	setflag FLAG_OPENING_ERRAND_STARTED
 	clearflag FLAG_HIDE_ROUTE_101_BOY
@@ -485,12 +486,37 @@ LittlerootTown_ProfessorBirchsLab_EventScript_Birch::
 	goto_if_set FLAG_RECEIVED_CAMERA, LittlerootTown_ProfessorBirchsLab_EventScript_BirchAfterOpening
 	goto_if_set FLAG_RECEIVED_PACKAGE_FROM_STEVE, LittlerootTown_ProfessorBirchsLab_EventScript_LabReturn
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchAfterOpening::
+	call LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarter
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 5, LittlerootTown_ProfessorBirchsLab_EventScript_CanHaveAnyOneOfRarePokemon
 	goto_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_ProfessorBirchsLab_EventScript_GrassyPatchWaiting
 	goto_if_unset FLAG_HAS_MATCH_CALL, LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	goto_if_unset FLAG_ENABLE_PROF_BIRCH_MATCH_CALL, EventScript_RegisterProfBirch
 	goto LittlerootTown_ProfessorBirchsLab_EventScript_TryRatePokedexOrRegister
 	end
+
+@ QUEST_BIRCH_PHOTOS reward (Story dialogue 3794-3795): after all 3 quest photos, BIRCH gives a 2nd starter
+@ (lvl 15, not from the 1st starter's region), then explains EVs and turns on the EV view (Core #14).
+@ Runs on any talk once the count is 3; ends the talk when it runs.
+LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarter::
+	goto_if_set FLAG_RECEIVED_SECOND_STARTER, LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarterReturn
+	specialvar VAR_RESULT, UpdateBirchPhotoQuestCount
+	goto_if_lt VAR_RESULT, 3, LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarterReturn
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_SecondStarter, MSGBOX_DEFAULT
+	closemessage
+	fadescreen FADE_TO_BLACK
+	special ChooseSecondStarter
+	waitstate
+	setflag FLAG_RECEIVED_SECOND_STARTER
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_TakeGoodCareOfIt, MSGBOX_DEFAULT
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_EVTalk, MSGBOX_DEFAULT
+	setflag FLAG_UNLOCKED_EV_VIEW
+	special BufferNextGymGateSpecies
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_SecondStarterClosing, MSGBOX_DEFAULT
+	release
+	end
+
+LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarterReturn::
+	return
 
 @ Opening 07: the player hands over STEVE's PACKAGE; Birch gives the CAMERA, the POKéNAV
 @ (Birch registered in Match Call) and the POKéDEX (skipped if the player already has one).
@@ -596,6 +622,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_GivePokedex::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_MayGivePokeBalls::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese, MSGBOX_DEFAULT
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_RivalBadgeRule, MSGBOX_DEFAULT
 	giveitem ITEM_POKE_BALL, 25
 	call_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_MayNoRoomForPokeBalls
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_CatchCutePokemonWithPokeBalls, MSGBOX_DEFAULT
@@ -604,6 +631,7 @@ LittlerootTown_ProfessorBirchsLab_EventScript_MayGivePokeBalls::
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BrendanGivePokeBalls::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BrendanGotPokedexTooTakeThese, MSGBOX_DEFAULT
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_RivalBadgeRule, MSGBOX_DEFAULT
 	giveitem ITEM_POKE_BALL, 25
 	call_if_eq VAR_RESULT, FALSE, LittlerootTown_ProfessorBirchsLab_EventScript_BrendanNoRoomForPokeBalls
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_CatchCoolPokemonWithPokeBalls, MSGBOX_DEFAULT
@@ -855,6 +883,62 @@ LittlerootTown_ProfessorBirchsLab_Text_CountlessPokemonAwait:
 	.string "await you!\p"
 	.string "Argh, I'm getting the itch to get out\n"
 	.string "and do fieldwork again!$"
+
+@ Story dialogue 3775 (same text for MAY and BRENDAN).
+LittlerootTown_ProfessorBirchsLab_Text_RivalBadgeRule:
+	.string "{RIVAL}: My dad gave me the same rule\n"
+	.string "as you.\p"
+	.string "I need 15 different kinds of POKéMON\n"
+	.string "before I can accept my first badge.\p"
+	.string "So we're both going to need a lot of\n"
+	.string "these. Here!$"
+
+@ Story dialogue 3794.
+LittlerootTown_ProfessorBirchsLab_Text_SecondStarter:
+	.string "PROF. BIRCH: You made it! Your\n"
+	.string "pictures have been a huge help.\p"
+	.string "But I'm still not sure where these\n"
+	.string "red-glowing POKéMON are coming from.\p"
+	.string "Anyway, as thanks, I'd like you to\n"
+	.string "choose another POKéMON.$"
+
+LittlerootTown_ProfessorBirchsLab_Text_TakeGoodCareOfIt:
+	.string "PROF. BIRCH: Take good care of it,\n"
+	.string "{PLAYER}{KUN}!$"
+
+@ Story dialogue 3795. The button steps match the build (Core #14: SUMMARY, stats page, A).
+LittlerootTown_ProfessorBirchsLab_Text_EVTalk:
+	.string "PROF. BIRCH: Hm? What's that you've\n"
+	.string "got there?\p"
+	.string "An EXP BANK? I've never heard of it.\p"
+	.string "Let me see… It saves the EXP your\n"
+	.string "POKéMON can't take at the level cap?\p"
+	.string "So it's holding on to EXP and handing\n"
+	.string "it out later…\p"
+	.string "BILL gave you this, didn't he?\p"
+	.string "Of course. BILL and OAK think it's all\n"
+	.string "about EXP.\p"
+	.string "I'm not sure they even know about\n"
+	.string "effort values (EVs).\p"
+	.string "That's what happens when you only\n"
+	.string "train POKéMON and don't care to\l"
+	.string "study them.\p"
+	.string "A POKéMON that only gets EXP will\n"
+	.string "always be weaker than one that's\l"
+	.string "trained properly.\p"
+	.string "Here, let me show you how to see them.\p"
+	.string "On the SUMMARY screen, go to the\n"
+	.string "stats page and press A to see a\l"
+	.string "POKéMON's EVs.\p"
+	.string "Every POKéMON you beat leaves\n"
+	.string "something behind. Beat a fast one,\l"
+	.string "and yours gets a little faster.\p"
+	.string "Each stat can only take so much, and\n"
+	.string "a POKéMON can only learn so much in\l"
+	.string "total.\p"
+	.string "So pick your battles, and don't let\n"
+	.string "anyone tell you EXP is all that\l"
+	.string "matters.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese:
 	.string "MAY: Oh, wow, {PLAYER}{KUN}!\n"
@@ -1150,6 +1234,17 @@ LittlerootTown_ProfessorBirchsLab_Text_LabReturnCountingOnYou:
 LittlerootTown_ProfessorBirchsLab_Text_TryCatchingSome:
 	.string "Try catching some POKéMON on the way!$"
 
+@ Story dialogue 3777 (Necessary Interactions N3): the 15-species rule. ROXANNE checks it at the school.
+LittlerootTown_ProfessorBirchsLab_Text_BadgeRule:
+	.string "PROF. BIRCH: With great power comes\n"
+	.string "great responsibility, {PLAYER}{KUN}.\p"
+	.string "I'll be holding you accountable for\n"
+	.string "studying POKéMON, not just training\l"
+	.string "them.\p"
+	.string "For your first GYM badge, you'll need\n"
+	.string "to catch 15 different kinds of\l"
+	.string "POKéMON before I let you accept it.$"
+
 LittlerootTown_ProfessorBirchsLab_Text_ErrandPokedexExplain:
 	.string "The POKéDEX is a high-tech tool that\n"
 	.string "automatically makes a record of any\l"
@@ -1160,3 +1255,14 @@ LittlerootTown_ProfessorBirchsLab_Text_AideOldWay:
 	.string "study POKéMON out in the field.\p"
 	.string "PROF. BIRCH still likes doing it\n"
 	.string "the old way.$"
+
+@ Story dialogue 3800: the number is the next badge's POKéDEX gate (sGymGates, src/gym_gate.c).
+LittlerootTown_ProfessorBirchsLab_Text_SecondStarterClosing:
+	.string "PROF. BIRCH: Keep an eye out for more\n"
+	.string "red-glowing POKéMON.\p"
+	.string "And don't forget: before you can accept\n"
+	.string "your next badge, you'll need to have\l"
+	.string "caught {STR_VAR_2} different kinds of\l"
+	.string "POKéMON.\p"
+	.string "Oh, and your dad stopped by earlier.\n"
+	.string "He's looking for you.$"

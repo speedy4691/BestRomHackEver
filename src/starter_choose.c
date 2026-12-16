@@ -57,6 +57,10 @@ static void SpriteCB_Pokeball(struct Sprite *sprite);
 static void SpriteCB_StarterPokemon(struct Sprite *sprite);
 
 static u16 sStarterLabelWindowId;
+// QUEST_BIRCH_PHOTOS 2nd starter: this region isn't offered, and the choice doesn't overwrite VAR_STARTER_REGION.
+// Set by ChooseSecondStarter (src/battle_setup.c); cleared once a POKeMON is chosen.
+static EWRAM_DATA u8 sExcludedRegion = 0;
+static EWRAM_DATA bool8 sSecondStarterMode = FALSE;
 
 const u16 gBirchBagGrass_Pal[] = INCGFX_U16("graphics/starter_choose/tiles.png", ".gbapal");
 static const u16 sPokeballSelection_Pal[] = INCGFX_U16("graphics/starter_choose/pokeball_selection.png", ".gbapal");
@@ -499,6 +503,35 @@ void SetMonToRivalStarter(struct Pokemon *mon)
     KeepOnlyNormalMoves(mon);
 }
 
+// RUSTBORO_02-04: the school rival's starter keeps every level-up move it would know (no Normal-only rule).
+void SetMonToRivalStarterFullMoves(struct Pokemon *mon)
+{
+    u16 species = GetRivalStarterPokemon();
+    SetMonData(mon, MON_DATA_SPECIES, &species);
+    SetMonData(mon, MON_DATA_NICKNAME, GetSpeciesName(species));
+    CalculateMonStats(mon);
+    GiveMonInitialMoveset(mon);
+}
+
+void StarterChoose_SetSecondStarterMode(u32 excludedRegion)
+{
+    sSecondStarterMode = TRUE;
+    sExcludedRegion = excludedRegion;
+}
+
+// Regions shown on the region menu, in order; returns how many.
+static u32 GetOfferedRegions(u8 *regions)
+{
+    u32 i, count = 0;
+
+    for (i = 0; i < STARTER_REGION_COUNT; i++)
+    {
+        if (!sSecondStarterMode || i != sExcludedRegion)
+            regions[count++] = i;
+    }
+    return count;
+}
+
 // Debug: re-run the starter screen without the Route 101 scene or battle, then report the result
 // (region, player's starter, rival's starter) in gStringVar1-3. The Pokémon is not given.
 static void CB2_DebugStarterChosen(void)
@@ -609,7 +642,7 @@ void CB2_ChooseStarter(void)
     // Starts on the region menu; the balls appear once a region is chosen.
     taskId = CreateTask(Task_ShowRegionMenu, 0);
     gTasks[taskId].tStarterSelection = 1;
-    gTasks[taskId].tRegion = STARTER_REGION_HOENN;
+    gTasks[taskId].tRegion = (sSecondStarterMode && sExcludedRegion == STARTER_REGION_HOENN) ? STARTER_REGION_KANTO : STARTER_REGION_HOENN;
     gTasks[taskId].tRegionWindowId = WINDOW_NONE;
 
     // Create hand sprite
@@ -649,19 +682,29 @@ static void SetBallSpritesVisible(u8 taskId, bool32 visible)
 static void Task_ShowRegionMenu(u8 taskId)
 {
     u8 windowId;
+    u8 regions[STARTER_REGION_COUNT];
+    u32 count = GetOfferedRegions(regions);
+    u32 cursor = 0;
 
     SetBallSpritesVisible(taskId, FALSE);
 
     DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
-    AddTextPrinterParameterized(0, FONT_NORMAL, COMPOUND_STRING("PROF. BIRCH is in trouble!\nPick a region's POKéMON!"), 0, 1, 0, NULL);
+    if (sSecondStarterMode)
+        AddTextPrinterParameterized(0, FONT_NORMAL, COMPOUND_STRING("Choose another POKéMON!\nPick a region's POKéMON!"), 0, 1, 0, NULL);
+    else
+        AddTextPrinterParameterized(0, FONT_NORMAL, COMPOUND_STRING("PROF. BIRCH is in trouble!\nPick a region's POKéMON!"), 0, 1, 0, NULL);
     PutWindowTilemap(0);
 
     windowId = AddWindow(&sWindowTemplate_Region);
     gTasks[taskId].tRegionWindowId = windowId;
     DrawStdFrameWithCustomTileAndPalette(windowId, FALSE, 0x2A8, 0xD);
-    for (u32 i = 0; i < STARTER_REGION_COUNT; i++)
-        AddTextPrinterParameterized(windowId, FONT_NORMAL, sStarterRegions[i].name, 8, i * 16 + 1, TEXT_SKIP_DRAW, NULL);
-    InitMenuInUpperLeftCornerNormal(windowId, STARTER_REGION_COUNT, gTasks[taskId].tRegion);
+    for (u32 i = 0; i < count; i++)
+    {
+        AddTextPrinterParameterized(windowId, FONT_NORMAL, sStarterRegions[regions[i]].name, 8, i * 16 + 1, TEXT_SKIP_DRAW, NULL);
+        if (regions[i] == gTasks[taskId].tRegion)
+            cursor = i;
+    }
+    InitMenuInUpperLeftCornerNormal(windowId, count, cursor);
     CopyWindowToVram(windowId, COPYWIN_FULL);
     ScheduleBgCopyTilemapToVram(0);
     gTasks[taskId].func = Task_HandleRegionMenuInput;
@@ -679,7 +722,11 @@ static void Task_HandleRegionMenuInput(u8 taskId)
         return;
 
     PlaySE(SE_SELECT);
-    gTasks[taskId].tRegion = input;
+    {
+        u8 regions[STARTER_REGION_COUNT];
+        GetOfferedRegions(regions);
+        gTasks[taskId].tRegion = regions[input];
+    }
     ClearStdWindowAndFrameToTransparent(gTasks[taskId].tRegionWindowId, TRUE);
     RemoveWindow(gTasks[taskId].tRegionWindowId);
     gTasks[taskId].tRegionWindowId = WINDOW_NONE;
@@ -692,7 +739,10 @@ static void Task_StarterChoose(u8 taskId)
     CreateStarterPokemonLabel(gTasks[taskId].tRegion, gTasks[taskId].tStarterSelection);
     FillWindowPixelBuffer(0, PIXEL_FILL(1));
     DrawStdFrameWithCustomTileAndPalette(0, FALSE, 0x2A8, 0xD);
-    AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);
+    if (sSecondStarterMode)
+        AddTextPrinterParameterized(0, FONT_NORMAL, COMPOUND_STRING("Which POKéMON will you take\nwith you?"), 0, 1, 0, NULL);
+    else
+        AddTextPrinterParameterized(0, FONT_NORMAL, gText_BirchInTrouble, 0, 1, 0, NULL);
     PutWindowTilemap(0);
     ScheduleBgCopyTilemapToVram(0);
     gTasks[taskId].func = Task_HandleStarterChooseInput;
@@ -767,7 +817,11 @@ static void Task_HandleConfirmStarterInput(u8 taskId)
     case 0:  // YES
         // Return the starter choice and exit.
         gSpecialVar_Result = gTasks[taskId].tStarterSelection;
-        VarSet(VAR_STARTER_REGION, gTasks[taskId].tRegion);
+        if (sSecondStarterMode)
+            gSpecialVar_0x8004 = gTasks[taskId].tRegion; // the first starter's region stays saved
+        else
+            VarSet(VAR_STARTER_REGION, gTasks[taskId].tRegion);
+        sSecondStarterMode = FALSE;
         ResetAllPicSprites();
         SetMainCallback2(gMain.savedCallback);
         break;

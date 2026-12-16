@@ -425,6 +425,9 @@ extern const u8 Debug_EventScript_PetalburgScott[];
 extern const u8 Debug_EventScript_PetalburgWoods[];
 extern const u8 Debug_EventScript_PetalburgWoodsGrunt[];
 extern const u8 Debug_EventScript_Route104Cleared[];
+extern const u8 Debug_EventScript_RustboroBadgeChallenge[];
+extern const u8 Debug_EventScript_RustboroAfterTour[];
+extern const u8 Debug_EventScript_AfterSecondStarter[];
 extern const u8 Debug_EventScript_GiveExpExtractor[];
 extern const u8 Debug_EventScript_UnlockEvView[];
 extern const u8 Debug_EventScript_RedEyedMewtwo[];
@@ -648,6 +651,9 @@ static const struct DebugMenuOption sDebugMenu_Actions_OpeningStart[] =
     { COMPOUND_STRING("WOODS +SLAKOTH"),    DebugAction_ExecuteScript, Debug_EventScript_PetalburgWoods },
     { COMPOUND_STRING("WOODS MAGMA scene"),  DebugAction_ExecuteScript, Debug_EventScript_PetalburgWoodsGrunt },
     { COMPOUND_STRING("R104 cleared"),       DebugAction_ExecuteScript, Debug_EventScript_Route104Cleared },
+    { COMPOUND_STRING("RB badge challenge"), DebugAction_ExecuteScript, Debug_EventScript_RustboroBadgeChallenge },
+    { COMPOUND_STRING("RB after DEVON tour"), DebugAction_ExecuteScript, Debug_EventScript_RustboroAfterTour },
+    { COMPOUND_STRING("After 2nd starter"), DebugAction_ExecuteScript, Debug_EventScript_AfterSecondStarter },
     { NULL }
 };
 
@@ -684,7 +690,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Choose starter again"),      DebugAction_ExecuteScript, Debug_EventScript_ChooseStarterAgain },
     { COMPOUND_STRING("Start at opening…"),         DebugAction_OpenSubMenu, sDebugMenu_Actions_OpeningStart },
     { COMPOUND_STRING("Red-eyed Mewtwo battle"),    DebugAction_ExecuteScript, Debug_EventScript_RedEyedMewtwo },
-    { COMPOUND_STRING("Give EXP EXTRACTOR"),        DebugAction_ExecuteScript, Debug_EventScript_GiveExpExtractor },
+    { COMPOUND_STRING("Give EXP BANK"),        DebugAction_ExecuteScript, Debug_EventScript_GiveExpExtractor },
     { COMPOUND_STRING("Unlock EV view"),            DebugAction_ExecuteScript, Debug_EventScript_UnlockEvView },
     { COMPOUND_STRING("Photography…"),              DebugAction_OpenSubMenu, sDebugMenu_Actions_Photography },
     { COMPOUND_STRING("Berry Functions…"),          DebugAction_OpenSubMenu, sDebugMenu_Actions_BerryFunctions },

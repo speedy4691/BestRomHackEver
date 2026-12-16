@@ -922,8 +922,9 @@ PetalburgWoods_Text_GruntRunsOff:
 	.string "did.\p"
 	.string "This messes up everything!$"
 
+@ Scenes row 72 (DEVON sprite rule): this DEVON WORKER is a DEVON EXECUTIVE (red-suit DEVON sprite); lines unchanged.
 PetalburgWoods_Text_DevonWorkerThanks:
-	.string "Thank you!\p"
+	.string "DEVON EXECUTIVE: Thank you!\p"
 	.string "I was surveying the trees when\n"
 	.string "I felt the whole forest shudder.\p"
 	.string "Then I saw that TEAM MAGMA creep\n"
@@ -931,7 +932,7 @@ PetalburgWoods_Text_DevonWorkerThanks:
 	.string "after him, and he turned on me!$"
 
 PetalburgWoods_Text_DevonWorkerLeaves:
-	.string "That's my way out.\n"
+	.string "DEVON EXECUTIVE: That's my way out.\n"
 	.string "I have to get back to RUSTBORO!$"
 
 PetalburgWoods_Text_LogWorkerSpotsMewtwo:

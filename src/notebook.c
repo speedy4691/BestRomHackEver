@@ -1,14 +1,20 @@
 // BestRomHackEver Feature Plan Core #50: the NOTEBOOK key item.
-// A small field menu (CLUES / NATURES / CLOSE). Each page is a scrolling list with a text box at the bottom
-// that describes the highlighted entry.
+// A small field menu (CLUES / NATURES / ABILITIES / LIBRARY / CLOSE). Each page is a scrolling list with a text
+// box at the bottom that describes the highlighted entry.
 //  - CLUES: one entry per clue in src/data/notebook_clues.h whose story flag is set.
-//  - NATURES: the 25 natures; '???' until a POKéMON with that nature has been caught (recorded on every
-//    catch, with or without the NOTEBOOK, in gSaveBlock3Ptr->naturesCaught).
+//  - NATURES: only the natures found so far (V14: the page starts empty, no '???' rows): a POKéMON with that
+//    nature has been caught (recorded on every catch, with or without the NOTEBOOK, in naturesCaught).
+//  - ABILITIES (PLAYTEST_V13 #8): only the abilities revealed in battle so far (V14: starts empty): its pop-up
+//    showed, the SELECT panel showed it, or one of the player's own POKéMON in battle has it (abilitiesSeen).
+//  - LIBRARY (RUSTBORO_13): the RUSTBORO LIBRARY books already read; A reads one again.
 #include "global.h"
 #include "notebook.h"
 #include "event_data.h"
 #include "event_object_lock.h"
+#include "field_message_box.h"
+#include "library.h"
 #include "list_menu.h"
+#include "main.h"
 #include "malloc.h"
 #include "menu.h"
 #include "pokemon.h"
@@ -34,26 +40,31 @@ enum
 {
     NOTEBOOK_MENU_CLUES,
     NOTEBOOK_MENU_NATURES,
+    NOTEBOOK_MENU_ABILITIES,
+    NOTEBOOK_MENU_LIBRARY,
     NOTEBOOK_MENU_CLOSE,
+    NOTEBOOK_MENU_COUNT,
 };
 
 #define NOTEBOOK_EMPTY_ID     1000
+#define NOTEBOOK_MAX_ITEMS    ABILITIES_COUNT
 #define NOTEBOOK_LIST_ROWS    5 // 5 rows so the text box below fits 3 lines
 #define NOTEBOOK_ARROW_TAG    0x1300
 
 struct Notebook
 {
-    struct ListMenuItem items[NUM_NATURES];
+    struct ListMenuItem items[NOTEBOOK_MAX_ITEMS];
+    struct ListMenuItem menuItems[NOTEBOOK_MENU_COUNT];
     u16 scroll;
     u16 row;
     u16 arrowScroll;
+    u16 itemCount;
     u8 menuWindowId;
     u8 listWindowId;
     u8 descWindowId;
     u8 listTaskId;
     u8 arrowTaskId;
     u8 page;
-    u8 itemCount;
 };
 
 static EWRAM_DATA struct Notebook *sNotebook = NULL;
@@ -65,14 +76,18 @@ static void ShowPage(u8 page);
 static void ClosePage(void);
 static void PrintDescription(const u8 *text);
 static void MoveCursor_Page(s32 id, bool8 onInit, struct ListMenu *list);
+static void Task_NotebookReadBook(u8 taskId);
 
 static const u8 sText_Clues[] = _("CLUES");
 static const u8 sText_Natures[] = _("NATURES");
+static const u8 sText_Abilities[] = _("ABILITIES");
+static const u8 sText_Library[] = _("LIBRARY");
+static const u8 sText_ReadAgain[] = _("\nA: read it again.");
 static const u8 sText_Close[] = _("CLOSE");
-static const u8 sText_Unknown[] = _("???");
 static const u8 sText_NoClues[] = _("(empty)");
 static const u8 sText_NoCluesDesc[] = _("Nothing written here yet.");
-static const u8 sText_UnknownNature[] = _("Catch or photograph a POKéMON with\nthis nature to fill in this page.");
+static const u8 sText_NoNatures[] = _("Catch a POKéMON to note down\nits nature here.");
+static const u8 sText_NoAbilities[] = _("Abilities seen in battle are\nnoted down here.");
 static const u8 sText_NoStatChange[] = _("No stat goes up or down.");
 static const u8 sText_Raises[] = _("Raises ");
 static const u8 sText_Lowers[] = _(".\nLowers ");
@@ -92,6 +107,8 @@ static const struct ListMenuItem sMainMenuItems[] =
 {
     {sText_Clues,   NOTEBOOK_MENU_CLUES},
     {sText_Natures, NOTEBOOK_MENU_NATURES},
+    {sText_Abilities, NOTEBOOK_MENU_ABILITIES},
+    {sText_Library, NOTEBOOK_MENU_LIBRARY},
     {sText_Close,   NOTEBOOK_MENU_CLOSE},
 };
 
@@ -101,7 +118,7 @@ static const struct WindowTemplate sMenuWindowTemplate =
     .tilemapLeft = 1,
     .tilemapTop = 1,
     .width = 9,
-    .height = 6,
+    .height = 10,
     .paletteNum = 15,
     .baseBlock = 0x8,
 };
@@ -111,7 +128,7 @@ static const struct WindowTemplate sListWindowTemplate =
     .bg = 0,
     .tilemapLeft = 1,
     .tilemapTop = 1,
-    .width = 12,
+    .width = 14, // fits the longest ability names
     .height = NOTEBOOK_LIST_ROWS * 2,
     .paletteNum = 15,
     .baseBlock = 0x40,
@@ -188,6 +205,17 @@ bool32 Notebook_IsNatureCaught(u32 nature)
     return nature < NUM_NATURES && (gSaveBlock3Ptr->naturesCaught & (1u << nature));
 }
 
+void Notebook_RecordAbility(u32 ability)
+{
+    if (ability != ABILITY_NONE && ability < ABILITIES_COUNT)
+        gSaveBlock3Ptr->abilitiesSeen[ability / 8] |= 1 << (ability % 8);
+}
+
+bool32 Notebook_IsAbilitySeen(u32 ability)
+{
+    return ability < ABILITIES_COUNT && (gSaveBlock3Ptr->abilitiesSeen[ability / 8] & (1 << (ability % 8)));
+}
+
 void Notebook_Open(void)
 {
     LockPlayerFieldControls();
@@ -199,12 +227,21 @@ void Notebook_Open(void)
 static void ShowMainMenu(u8 selected)
 {
     struct ListMenuTemplate template = sListTemplate;
+    u32 i, count = 0;
+
+    // V15: no LIBRARY page until the player has been inside the RUSTBORO LIBRARY.
+    for (i = 0; i < ARRAY_COUNT(sMainMenuItems); i++)
+    {
+        if (sMainMenuItems[i].id == NOTEBOOK_MENU_LIBRARY && !FlagGet(FLAG_VISITED_RUSTBORO_LIBRARY))
+            continue;
+        sNotebook->menuItems[count++] = sMainMenuItems[i];
+    }
 
     sNotebook->menuWindowId = AddWindow(&sMenuWindowTemplate);
     DrawStdWindowFrame(sNotebook->menuWindowId, FALSE);
-    template.items = sMainMenuItems;
-    template.totalItems = ARRAY_COUNT(sMainMenuItems);
-    template.maxShowed = ARRAY_COUNT(sMainMenuItems);
+    template.items = sNotebook->menuItems;
+    template.totalItems = count;
+    template.maxShowed = count;
     template.windowId = sNotebook->menuWindowId;
     sNotebook->listTaskId = ListMenuInit(&template, 0, selected);
     CopyWindowToVram(sNotebook->menuWindowId, COPYWIN_FULL);
@@ -261,19 +298,75 @@ static void BuildCluesList(void)
     }
 }
 
+// A page with nothing found yet shows one '(empty)' row (its description depends on the page).
+static void SetEmptyEntryIfNone(void)
+{
+    if (sNotebook->itemCount == 0)
+    {
+        sNotebook->items[0].name = sText_NoClues;
+        sNotebook->items[0].id = NOTEBOOK_EMPTY_ID;
+        sNotebook->itemCount = 1;
+    }
+}
+
+static void BuildAbilitiesList(void)
+{
+    u32 i;
+
+    sNotebook->itemCount = 0;
+    for (i = 1; i < ABILITIES_COUNT; i++)
+    {
+        if (Notebook_IsAbilitySeen(i))
+        {
+            sNotebook->items[sNotebook->itemCount].name = gAbilitiesInfo[i].name;
+            sNotebook->items[sNotebook->itemCount].id = i;
+            sNotebook->itemCount++;
+        }
+    }
+    SetEmptyEntryIfNone();
+}
+
+static void BuildLibraryList(void)
+{
+    u32 i;
+
+    sNotebook->itemCount = 0;
+    for (i = 0; i < LIBRARY_BOOK_COUNT; i++)
+    {
+        if (Library_IsBookRead(i))
+        {
+            sNotebook->items[sNotebook->itemCount].name = Library_GetBookListName(i);
+            sNotebook->items[sNotebook->itemCount].id = i;
+            sNotebook->itemCount++;
+        }
+    }
+    if (sNotebook->itemCount == 0)
+    {
+        sNotebook->items[0].name = sText_NoClues;
+        sNotebook->items[0].id = NOTEBOOK_EMPTY_ID;
+        sNotebook->itemCount = 1;
+    }
+}
+
 static void BuildNaturesList(void)
 {
     u32 i;
 
+    sNotebook->itemCount = 0;
     for (i = 0; i < NUM_NATURES; i++)
     {
-        sNotebook->items[i].name = Notebook_IsNatureCaught(i) ? gNaturesInfo[i].name : sText_Unknown;
-        sNotebook->items[i].id = i;
+        if (Notebook_IsNatureCaught(i))
+        {
+            sNotebook->items[sNotebook->itemCount].name = gNaturesInfo[i].name;
+            sNotebook->items[sNotebook->itemCount].id = i;
+            sNotebook->itemCount++;
+        }
     }
-    sNotebook->itemCount = NUM_NATURES;
+    SetEmptyEntryIfNone();
 }
 
-static void ShowPage(u8 page)
+// keepPosition: coming back from reading a book, so the list stays where it was
+static void ShowPageAt(u8 page, bool32 keepPosition)
 {
     struct ListMenuTemplate template = sListTemplate;
     u32 shown;
@@ -281,6 +374,10 @@ static void ShowPage(u8 page)
     sNotebook->page = page;
     if (page == NOTEBOOK_MENU_CLUES)
         BuildCluesList();
+    else if (page == NOTEBOOK_MENU_ABILITIES)
+        BuildAbilitiesList();
+    else if (page == NOTEBOOK_MENU_LIBRARY)
+        BuildLibraryList();
     else
         BuildNaturesList();
     shown = min(sNotebook->itemCount, NOTEBOOK_LIST_ROWS);
@@ -295,10 +392,13 @@ static void ShowPage(u8 page)
     template.totalItems = sNotebook->itemCount;
     template.maxShowed = shown;
     template.windowId = sNotebook->listWindowId;
-    sNotebook->scroll = 0;
-    sNotebook->row = 0;
-    sNotebook->arrowScroll = 0;
-    sNotebook->listTaskId = ListMenuInit(&template, 0, 0);
+    if (!keepPosition)
+    {
+        sNotebook->scroll = 0;
+        sNotebook->row = 0;
+    }
+    sNotebook->arrowScroll = sNotebook->scroll;
+    sNotebook->listTaskId = ListMenuInit(&template, sNotebook->scroll, sNotebook->row);
 
     sNotebook->arrowTaskId = TASK_NONE;
     if (sNotebook->itemCount > NOTEBOOK_LIST_ROWS)
@@ -311,6 +411,11 @@ static void ShowPage(u8 page)
             NOTEBOOK_ARROW_TAG, NOTEBOOK_ARROW_TAG, &sNotebook->arrowScroll);
     }
     CopyWindowToVram(sNotebook->listWindowId, COPYWIN_FULL);
+}
+
+static void ShowPage(u8 page)
+{
+    ShowPageAt(page, FALSE);
 }
 
 static void ClosePage(void)
@@ -329,6 +434,16 @@ static void Task_NotebookPage(u8 taskId)
     s32 input = ListMenu_ProcessInput(sNotebook->listTaskId);
 
     ListMenuGetScrollAndRow(sNotebook->listTaskId, &sNotebook->arrowScroll, &sNotebook->row);
+    if (sNotebook->page == NOTEBOOK_MENU_LIBRARY && input >= 0 && input < LIBRARY_BOOK_COUNT)
+    {
+        // A on a book: read it again in a normal text box, then come back to the list
+        PlaySE(SE_SELECT);
+        sNotebook->scroll = sNotebook->arrowScroll;
+        ClosePage();
+        ShowFieldMessage(Library_PrepareBookText(input));
+        gTasks[taskId].func = Task_NotebookReadBook;
+        return;
+    }
     if (input != LIST_CANCEL)
         return; // A does nothing: the box at the bottom already describes the highlighted entry.
 
@@ -336,6 +451,16 @@ static void Task_NotebookPage(u8 taskId)
     ClosePage();
     ShowMainMenu(sNotebook->page);
     gTasks[taskId].func = Task_NotebookMenu;
+}
+
+static void Task_NotebookReadBook(u8 taskId)
+{
+    // the box reports "hidden" once the text has finished printing; it stays on screen until A or B
+    if (!IsFieldMessageBoxHidden() || !JOY_NEW(A_BUTTON | B_BUTTON))
+        return;
+    HideFieldMessageBox();
+    ShowPageAt(NOTEBOOK_MENU_LIBRARY, TRUE);
+    gTasks[taskId].func = Task_NotebookPage;
 }
 
 static void PrintDescription(const u8 *text)
@@ -352,15 +477,27 @@ static void MoveCursor_Page(s32 id, bool8 onInit, struct ListMenu *list)
 
     if (id == NOTEBOOK_EMPTY_ID)
     {
-        PrintDescription(sText_NoCluesDesc);
+        if (sNotebook->page == NOTEBOOK_MENU_NATURES)
+            PrintDescription(sText_NoNatures);
+        else if (sNotebook->page == NOTEBOOK_MENU_ABILITIES)
+            PrintDescription(sText_NoAbilities);
+        else
+            PrintDescription(sText_NoCluesDesc);
     }
     else if (sNotebook->page == NOTEBOOK_MENU_CLUES)
     {
         PrintDescription(sNotebookClues[id].text);
     }
-    else if (!Notebook_IsNatureCaught(id))
+    else if (sNotebook->page == NOTEBOOK_MENU_ABILITIES)
     {
-        PrintDescription(sText_UnknownNature);
+        StringCopy(StringAppend(StringCopy(gStringVar4, gAbilitiesInfo[id].name), COMPOUND_STRING(":\n")),
+                   gAbilitiesInfo[id].description);
+        PrintDescription(gStringVar4);
+    }
+    else if (sNotebook->page == NOTEBOOK_MENU_LIBRARY)
+    {
+        StringAppend(StringCopy(gStringVar4, Library_GetBookTitle(id)), sText_ReadAgain);
+        PrintDescription(gStringVar4);
     }
     else if (gNaturesInfo[id].statUp == gNaturesInfo[id].statDown)
     {

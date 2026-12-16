@@ -496,6 +496,9 @@ static void DoTrainerBattle(void)
     CreateNPCTrainerParty(&gParties[B_TRAINER_OPPONENT_A][0], TRAINER_BATTLE_PARAM.opponentA);
     if (TRAINER_BATTLE_PARAM.opponentA == TRAINER_RIVAL_LITTLEROOT || TRAINER_BATTLE_PARAM.opponentA == TRAINER_RIVAL_LITTLEROOT_BRENDAN)
         SetMonToRivalStarter(&gParties[B_TRAINER_OPPONENT_A][0]);
+    // RUSTBORO_02-04: the school rival leads with the starter that beats the player's (same region), all its moves.
+    else if (TRAINER_BATTLE_PARAM.opponentA == TRAINER_RIVAL_SCHOOL || TRAINER_BATTLE_PARAM.opponentA == TRAINER_RIVAL_SCHOOL_BRENDAN)
+        SetMonToRivalStarterFullMoves(&gParties[B_TRAINER_OPPONENT_A][0]);
     RedEyed_TryMarkTrainerParty(gParties[B_TRAINER_OPPONENT_A], TRAINER_BATTLE_PARAM.opponentA);
     if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS && !BATTLE_TWO_VS_ONE_OPPONENT)
     {
@@ -1014,6 +1017,21 @@ void ChooseStarter(void)
     gMain.savedCallback = CB2_GiveStarter;
 }
 
+// QUEST_BIRCH_PHOTOS reward (Story dialogue 3794): the same region menu + 3-ball screen, without the first
+// starter's region; the POKeMON (lvl 15) goes to the party, or the PC if it's full. Use with waitstate.
+static void CB2_GiveSecondStarter(void)
+{
+    ScriptGiveMon(GetRegionStarterPokemon(gSpecialVar_0x8004, gSpecialVar_Result), 15, ITEM_NONE);
+    SetMainCallback2(CB2_ReturnToFieldContinueScriptPlayMapMusic);
+}
+
+void ChooseSecondStarter(void)
+{
+    StarterChoose_SetSecondStarterMode(GetStarterRegion());
+    SetMainCallback2(CB2_ChooseStarter);
+    gMain.savedCallback = CB2_GiveSecondStarter;
+}
+
 static void CB2_GiveStarter(void)
 {
     u16 starterMon;
@@ -1239,6 +1257,7 @@ static bool32 CanRebattleTrainer(const TrainerBattleParameter *battleParams)
         MAP_EVER_GRANDE_CITY_DRAKES_ROOM,
         MAP_EVER_GRANDE_CITY_CHAMPIONS_ROOM,
         MAP_RUSTBORO_CITY_GYM,
+        MAP_RUSTBORO_CITY_POKEMON_SCHOOL, // RUSTBORO_02-04: the badge 1 challenge
         MAP_DEWFORD_TOWN_GYM,
         MAP_MAUVILLE_CITY_GYM,
         MAP_LAVARIDGE_TOWN_GYM_1F,

@@ -22,10 +22,8 @@ Common_EventScript_SetGymTrainers_Frlg::
 	case 8, EventScript_SetViridianGymTrainers
 	end
 
+@ RUSTBORO_08: the RUSTBORO GYM is the locked 8th GYM; its vanilla trainers are gone (their IDs are the school's now).
 RustboroCity_Gym_SetGymTrainers::
-	settrainerflag TRAINER_JOSH
-	settrainerflag TRAINER_TOMMY
-	settrainerflag TRAINER_MARC
 	return
 
 DewfordTown_Gym_SetGymTrainers::

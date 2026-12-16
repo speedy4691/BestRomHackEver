@@ -17,6 +17,7 @@ Debug_CheatStart::
 	setvar VAR_OLDALE_TOWN_STATE, 2
 	setflag FLAG_RESCUED_BIRCH
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON @ V14: the red-eyed POOCHYENA (in play, its removeobject sets this)
 	setflag FLAG_ADVENTURE_STARTED
 	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
@@ -888,6 +889,7 @@ Debug_Opening_AfterLabTalk:
 	setflag FLAG_SYS_POKEMON_GET
 	setflag FLAG_RESCUED_BIRCH
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE
+	setflag FLAG_HIDE_ROUTE_101_ZIGZAGOON @ V14: the red-eyed POOCHYENA (in play, its removeobject sets this)
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
 	clearflag FLAG_HIDE_LITTLEROOT_TOWN_BIRCHS_LAB_BIRCH
 	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_RIVAL_BEDROOM
@@ -998,6 +1000,7 @@ Debug_Opening_AfterSteveTalk:
 @ normal route until the RUSTBORO PR (debug menu: Utilities > Give EXP EXTRACTOR).
 Debug_Petalburg_AfterWally:
 	call Debug_Opening_AfterSteveTalk
+	call Debug_Route102Trainers
 	setflag FLAG_VISITED_PETALBURG_CITY
 	setflag FLAG_HEARD_ROXANNE_IN_RUSTBORO
 	settrainerflag TRAINER_WALLY_PETALBURG
@@ -1033,6 +1036,30 @@ Debug_Petalburg_AfterScott:
 	setvar VAR_SCOTT_PETALBURG_ENCOUNTER, 1
 	additem ITEM_DOWSING_MACHINE
 	setflag FLAG_RECEIVED_METAL_DETECTOR
+	call Debug_Petalburg_RattataDone
+	@ ROUTE 104 South, walked through on the way to the WOODS.
+	settrainerflag TRAINER_CINDY_1
+	settrainerflag TRAINER_BILLY
+	settrainerflag TRAINER_DARIAN
+	return
+
+@ V13: every start from the WOODS on counts as past PETALBURG_03, so QUEST_BIRCH_PHOTOS has the RATTATA (1/3):
+@ photographed, beaten (sprite gone), NOTEBOOK clue; BIRCH's call is skipped.
+Debug_Petalburg_RattataDone:
+	setvar VAR_0x8004, SPECIES_RATTATA
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	callnative Debug_SetPhotoGradeNative
+	setflag FLAG_PHOTOGRAPHED_PETALBURG_RATTATA
+	setflag FLAG_HIDE_PETALBURG_RED_EYED_RATTATA
+	setflag FLAG_CLUE_PETALBURG_RATTATA
+	return
+
+@ V13: ROUTE 102 lies between OLDALE and PETALBURG, so every start from PETALBURG on has its trainers beaten.
+Debug_Route102Trainers:
+	settrainerflag TRAINER_CALVIN_1
+	settrainerflag TRAINER_RICK
+	settrainerflag TRAINER_TIANA
+	settrainerflag TRAINER_ALLEN
 	return
 
 @ OPENING_04: Littleroot, just below the exit. Walk north into Route 101.
@@ -1095,6 +1122,7 @@ Debug_EventScript_Opening12::
 Debug_EventScript_PetalburgArrive::
 	call Debug_Opening_GivePartyLate
 	call Debug_Opening_AfterSteveTalk
+	call Debug_Route102Trainers
 	setrespawn HEAL_LOCATION_PETALBURG_CITY
 	warp MAP_PETALBURG_CITY, 28, 17
 	waitstate
@@ -1105,6 +1133,7 @@ Debug_EventScript_PetalburgArrive::
 Debug_EventScript_PetalburgGym::
 	call Debug_Opening_GivePartyLate
 	call Debug_Opening_AfterSteveTalk
+	call Debug_Route102Trainers
 	setflag FLAG_VISITED_PETALBURG_CITY
 	setrespawn HEAL_LOCATION_PETALBURG_CITY
 	warp MAP_PETALBURG_CITY, 7, 6
@@ -1151,6 +1180,7 @@ Debug_EventScript_PetalburgWoodsGrunt::
 	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
 	callnative Debug_SetPhotoGradeNative
 	setflag FLAG_SEEN_WOODS_FROZEN_TIME_TEXT
+	settrainerflag TRAINER_JAMES_1
 	warp MAP_PETALBURG_WOODS, 15, 12
 	waitstate
 	end
@@ -1160,6 +1190,12 @@ Debug_EventScript_PetalburgWoodsGrunt::
 @ WOODS arc done (SLAKOTH offered, BRELOOM photographed and beaten, MAGMA GRUNT beaten, MEWTWO seen, all 4 clues),
 @ ROUTE 104 and WOODS trainers beaten. The CELEBI statue is NOT solved.
 Debug_EventScript_Route104Cleared::
+	call Debug_Route104ClearedState
+	warp MAP_ROUTE104, 20, 3
+	waitstate
+	end
+
+Debug_Route104ClearedState::
 	givemon SPECIES_MUDKIP, 14
 	givemon SPECIES_HOOTHOOT, 13
 	givemon SPECIES_SLAKOTH, 13
@@ -1192,12 +1228,83 @@ Debug_EventScript_Route104Cleared::
 	settrainerflag TRAINER_WINSTON_1
 	additem ITEM_WAILMER_PAIL
 	setflag FLAG_RECEIVED_WAILMER_PAIL
+	additem ITEM_DOWSING_MACHINE @ V14 audit: the ROUTE 104 METAL DETECTOR gift (Core #60)
+	setflag FLAG_RECEIVED_METAL_DETECTOR
 	setvar VAR_ROUTE_LOCK_CLEARED_1, 1 @ L1 route lock: ROUTE 104 North (route 0) cleared
-	warp MAP_ROUTE104, 20, 3
+	return
+
+@ RUSTBORO_02: everything up to entering the trainer school is done; 15+ species caught, party around Lv. 15.
+@ Stands the player in front of the school door.
+Debug_EventScript_RustboroBadgeChallenge::
+	call Debug_RustboroBadgeChallengeState
+	warp MAP_RUSTBORO_CITY, 14, 38
 	waitstate
 	end
 
-@ Core #62: the EXP EXTRACTOR for testing (no debug start gives it; BILL gives it in the RUSTBORO PR).
+Debug_RustboroBadgeChallengeState::
+	call Debug_Route104ClearedState
+	givemon SPECIES_TAILLOW, 14
+	givemon SPECIES_LOTAD, 14
+	givemon SPECIES_SHROOMISH, 14
+	setcaughtmon SPECIES_POOCHYENA
+	setcaughtmon SPECIES_ZIGZAGOON
+	setcaughtmon SPECIES_WURMPLE
+	setcaughtmon SPECIES_SILCOON
+	setcaughtmon SPECIES_CASCOON
+	setcaughtmon SPECIES_WINGULL
+	setcaughtmon SPECIES_MARILL
+	setcaughtmon SPECIES_SEEDOT
+	setcaughtmon SPECIES_RALTS
+	setflag FLAG_VISITED_RUSTBORO_CITY
+	return
+
+@ RUSTBORO_06 done: school beaten, STONE BADGE, DEVON CORP tour over (EXP BANK given, NINCADA out).
+@ Stands the player outside DEVON CORP HQ.
+Debug_EventScript_RustboroAfterTour::
+	call Debug_RustboroAfterTourState
+	warp MAP_RUSTBORO_CITY, 24, 22
+	waitstate
+	end
+
+Debug_RustboroAfterTourState::
+	call Debug_RustboroBadgeChallengeState
+	settrainerflag TRAINER_SCHOOL_TWINS
+	settrainerflag TRAINER_SCHOOL_FOSSIL
+	settrainerflag TRAINER_SCHOOL_STATUS
+	settrainerflag TRAINER_SCHOOL_INTIMIDATE
+	settrainerflag TRAINER_SCHOOL_RANCHER
+	settrainerflag TRAINER_RIVAL_SCHOOL
+	settrainerflag TRAINER_RIVAL_SCHOOL_BRENDAN
+	settrainerflag TRAINER_WALLY_SCHOOL
+	call RustboroCity_EventScript_SetBadgeState
+	setvar VAR_RUSTBORO_SCHOOL_STATE, 3
+	setvar VAR_DEVON_TOUR_STATE, 5
+	additem ITEM_EXP_EXTRACTOR
+	setflag FLAG_RECEIVED_EXP_EXTRACTOR
+	setflag FLAG_DEVON_TOUR_DONE
+	clearflag FLAG_HIDE_RUSTBORO_NINCADA
+	return
+
+@ V14: NINCADA photographed and beaten (BIRCH's 3rd photo), 2nd starter and EV talk done (FLAG_RECEIVED_SECOND_STARTER).
+@ Stands the player in BIRCH's lab, by the door: walk out to see DAD's talk (Story dialogue 3801).
+Debug_EventScript_AfterSecondStarter::
+	call Debug_RustboroAfterTourState
+	setvar VAR_0x8004, SPECIES_NINCADA
+	setvar VAR_0x8005, 1 @ PHOTO_GRADE_PHOTOGRAPHED
+	callnative Debug_SetPhotoGradeNative
+	setflag FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA
+	setflag FLAG_HIDE_RUSTBORO_NINCADA
+	setflag FLAG_CLUE_RUSTBORO_NINCADA
+	special UpdateBirchPhotoQuestCount
+	givemon SPECIES_TREECKO, 15
+	setflag FLAG_RECEIVED_SECOND_STARTER
+	setflag FLAG_UNLOCKED_EV_VIEW
+	clearflag FLAG_DAD_MOM_TALK_DONE
+	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 10
+	waitstate
+	end
+
+@ Core #62: the EXP BANK (ITEM_EXP_EXTRACTOR) for testing; in the game BILL gives it on the DEVON CORP tour.
 Debug_EventScript_GiveExpExtractor::
 	additem ITEM_EXP_EXTRACTOR
 	setflag FLAG_RECEIVED_EXP_EXTRACTOR
@@ -1206,7 +1313,7 @@ Debug_EventScript_GiveExpExtractor::
 	end
 
 Debug_Text_GotExpExtractor:
-	.string "Got the EXP EXTRACTOR.$"
+	.string "Got the EXP BANK.$"
 
 @ Core #14: FLAG_UNLOCKED_EV_VIEW (normally a later PROF. BIRCH reveal).
 Debug_EventScript_UnlockEvView::

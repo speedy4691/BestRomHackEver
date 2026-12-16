@@ -91,7 +91,31 @@ const u16 gTilesetPalettes_Rustboro[][16] =
 // BestRomHackEver RUSTBORO metropolis (Scenes RUSTBORO_00): "Rustboro Metro" secondary tileset, recoloured copies of
 // LILYCOVE, MAUVILLE, SLATEPORT, MOSSDEEP, RUSTBORO and CYCLING ROAD pieces. Metatile 520 matches RUSTBORO's 520 because
 // ROUTE 104 is drawn with this tileset when seen from the city. Built by a one-off script; see the PR.
-const u32 gTilesetTiles_RustboroMetro[] = INCGFX_U32("data/tilesets/secondary/rustboro_metro/tiles.png", ".4bpp.fastSmol", "-num_tiles 438 -Wnum_tiles");
+// BestRomHackEver RUSTBORO_13: the RUSTBORO LIBRARY's copy of GENERIC BUILDING (that one is full), with
+// iron bars, a locked gate and a bulletin board drawn over pieces the library doesn't use.
+const u32 gTilesetTiles_RustboroLibrary[] = INCGFX_U32("data/tilesets/secondary/rustboro_library/tiles.png", ".4bpp.fastSmol", "-num_tiles 509 -Wnum_tiles");
+
+const u16 gTilesetPalettes_RustboroLibrary[][16] =
+{
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/00.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/01.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/02.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/03.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/04.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/05.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/06.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/07.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/08.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/09.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/10.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/11.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/12.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/13.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/14.pal", ".gbapal"),
+    INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/15.pal", ".gbapal"),
+};
+
+const u32 gTilesetTiles_RustboroMetro[] = INCGFX_U32("data/tilesets/secondary/rustboro_metro/tiles.png", ".4bpp.fastSmol", "-num_tiles 464 -Wnum_tiles");
 
 const u16 gTilesetPalettes_RustboroMetro[][16] =
 {

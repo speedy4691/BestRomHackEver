@@ -6001,36 +6001,79 @@ Nidoran-M
 Level: 8
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-=== TRAINER_JOSH ===
-Name: JOSH
-Class: Youngster
-Pic: Youngster
-Gender: Male
-Music: Male
+=== TRAINER_RIVAL_SCHOOL ===
+Name: MAY
+Class: Rival
+Pic: May
+Gender: Female
+Music: Female
 Double Battle: No
-AI: Check Bad Move
+AI: Smart Trainer
 
-Geodude
-Level: 10
-IVs: 12 HP / 12 Atk / 12 Def / 12 SpA / 12 SpD / 12 Spe
+Treecko
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+
+Mareep
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Static
+- Thunder Wave
+- Thunder Shock
 - Tackle
 
-=== TRAINER_TOMMY ===
-Name: TOMMY
-Class: Youngster
-Pic: Youngster
+Makuhita
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Thick Fat
+- Fake Out
+- Bulk Up
+- Arm Thrust
+
+Natu
+Level: 14
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Synchronize
+- Reflect
+- Stored Power
+- Peck
+
+=== TRAINER_RIVAL_SCHOOL_BRENDAN ===
+Name: BRENDAN
+Class: Rival
+Pic: Brendan
 Gender: Male
 Music: Male
 Double Battle: No
-AI: Check Bad Move
+AI: Smart Trainer
 
-Geodude
-Level: 8
-IVs: 13 HP / 13 Atk / 13 Def / 13 SpA / 13 SpD / 13 Spe
+Treecko
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 
-Geodude
-Level: 8
-IVs: 14 HP / 14 Atk / 14 Def / 14 SpA / 14 SpD / 14 Spe
+Mareep
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Static
+- Thunder Wave
+- Thunder Shock
+- Tackle
+
+Makuhita
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Thick Fat
+- Fake Out
+- Bulk Up
+- Arm Thrust
+
+Natu
+Level: 14
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Synchronize
+- Reflect
+- Stored Power
+- Peck
 
 === TRAINER_JOEY ===
 Name: JOEY
@@ -10587,22 +10630,48 @@ Numel
 Level: 22
 IVs: 6 HP / 6 Atk / 6 Def / 6 SpA / 6 SpD / 6 Spe
 
-=== TRAINER_MARC ===
-Name: MARC
-Class: Hiker
-Pic: Hiker
+=== TRAINER_WALLY_SCHOOL ===
+Name: WALLY
+Class: Rival
+Pic: Wally
 Gender: Male
-Music: Hiker
+Music: Male
 Double Battle: No
-AI: Check Bad Move
+AI: Smart Trainer
 
-Geodude
-Level: 8
-IVs: 14 HP / 14 Atk / 14 Def / 14 SpA / 14 SpD / 14 Spe
+Ralts
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Synchronize
+- Confusion
+- Double Team
+- Disarming Voice
 
-Geodude
-Level: 8
-IVs: 15 HP / 15 Atk / 15 Def / 15 SpA / 15 SpD / 15 Spe
+Eevee
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Adaptability
+- Quick Attack
+- Tackle
+- Baby-Doll Eyes
+- Covet
+
+Swablu
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Natural Cure
+- Peck
+- Fury Attack
+- Disarming Voice
+- Mist
+
+Scyther
+Level: 15
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Technician
+- Quick Attack
+- Fury Cutter
+- Wing Attack
 
 === TRAINER_BRENDEN ===
 Name: BRENDEN
@@ -16992,6 +17061,174 @@ Level: 6
 IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
 - Sketch
 - Sketch
+
+=== TRAINER_SCHOOL_TWINS ===
+Name: KIM & IRIS
+Class: Twins
+Pic: Twins
+Gender: Female
+Music: Twins
+Double Battle: Yes
+AI: Basic Trainer
+
+Geodude
+Level: 13
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Sturdy
+- Bulldoze
+- Rock Tomb
+- Defense Curl
+
+Gastly
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Levitate
+- Hypnosis
+- Lick
+- Confuse Ray
+
+Hoothoot
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Insomnia
+- Growl
+- Peck
+- Confusion
+
+=== TRAINER_SCHOOL_FOSSIL ===
+Name: FLINT
+Class: Rich Boy
+Pic: Rich Boy
+Gender: Male
+Music: Rich
+Double Battle: No
+AI: Basic Trainer
+
+Omanyte
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Swift Swim
+- Rain Dance
+- Water Pulse
+- Bind
+
+Kabuto
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Swift Swim
+- Absorb
+- Rock Tomb
+- Water Pulse
+
+Lileep
+Level: 13
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Storm Drain
+- Giga Drain
+- Acid
+- Confuse Ray
+- Ingrain
+
+=== TRAINER_SCHOOL_STATUS ===
+Name: HAZEL
+Class: Picnicker
+Pic: Picnicker
+Gender: Female
+Music: Girl
+Double Battle: No
+AI: Basic Trainer
+
+Hoppip
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Chlorophyll
+- Absorb
+- Poison Powder
+- Tackle
+
+Paras
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Effect Spore
+- Stun Spore
+- Absorb
+- Scratch
+
+Shuckle
+Level: 13
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Sturdy
+- Wrap
+- Toxic
+- Protect
+- Rock Throw
+
+=== TRAINER_SCHOOL_INTIMIDATE ===
+Name: DARIUS
+Class: Rich Boy
+Pic: Rich Boy
+Gender: Male
+Music: Rich
+Double Battle: No
+AI: Basic Trainer
+
+Growlithe
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Intimidate
+- Ember
+- Bite
+- Leer
+
+Snubbull
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Intimidate
+- Bite
+- Charm
+- Scary Face
+
+Onix
+Level: 13
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Sturdy
+- Rock Tomb
+- Bind
+- Rock Throw
+
+=== TRAINER_SCHOOL_RANCHER ===
+Name: DUSTIN
+Class: Rich Boy
+Pic: Rich Boy
+Gender: Male
+Music: Rich
+Double Battle: No
+AI: Basic Trainer
+
+Tauros
+Level: 13
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Intimidate
+- Tackle
+- Payback
+- Tail Whip
+
+Doduo
+Level: 12
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Early Bird
+- Peck
+- Quick Attack
+- Fury Attack
+
+Miltank
+Level: 13
+IVs: 0 HP / 0 Atk / 0 Def / 0 SpA / 0 SpD / 0 Spe
+Ability: Thick Fat
+- Rollout
+- Defense Curl
+- Rest
+- Stomp
 
 === TRAINER_WALLY_PETALBURG ===
 Name: WALLY

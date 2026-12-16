@@ -95,7 +95,25 @@ static const u16 sRedEyedPhotoFlags[] =
     FLAG_PHOTOGRAPHED_ROUTE103_WURMPLE,
     FLAG_PHOTOGRAPHED_PETALBURG_RATTATA,
     FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM,
+    FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA,
 };
+
+// specialvar-free: QUEST_BIRCH_PHOTOS counter (Scenes row 24). A quest POKeMON counts once it has been photographed
+// AND beaten (its sprite is hidden then): RATTATA, BRELOOM, NINCADA. Sets VAR_BIRCH_PHOTO_QUEST_COUNT (0-3) and
+// VAR_RESULT. Computed from the flags, so the PETALBURG and WOODS scripts don't need to touch the var.
+u16 UpdateBirchPhotoQuestCount(void)
+{
+    u32 count = 0;
+
+    if (FlagGet(FLAG_HIDE_PETALBURG_RED_EYED_RATTATA))
+        count++;
+    if (FlagGet(FLAG_HIDE_PETALBURG_WOODS_BRELOOM))
+        count++;
+    if (FlagGet(FLAG_DEVON_TOUR_DONE) && FlagGet(FLAG_HIDE_RUSTBORO_NINCADA) && FlagGet(FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA))
+        count++;
+    VarSet(VAR_BIRCH_PHOTO_QUEST_COUNT, count);
+    return count;
+}
 
 // specialvar: how many red-eyed POKéMON have been photographed (BIRCH's calls).
 u16 GetRedEyedPhotoCount(void)
@@ -382,6 +400,7 @@ static void DrawPhotoInfo(enum BattlerId battler)
         AppendNatureEffect(str, GetNature(mon));
         PrintPhotoInfoLine(1, line);
         StringCopy(StringCopy(line, COMPOUND_STRING("Ability: ")), gAbilitiesInfo[GetMonAbility(mon)].name);
+        Notebook_RecordAbility(GetMonAbility(mon)); // PLAYTEST_V13 #8: shown on the SELECT panel
         PrintPhotoInfoLine(2, line);
 
         // Lines 4-5: IVs.
@@ -446,6 +465,16 @@ bool32 PhotoStory_IsPetalburgWoodsBreloomBattle(void)
         && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_PETALBURG_WOODS)
         && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_PETALBURG_WOODS)
         && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES) == SPECIES_BRELOOM
+        && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_RED_EYED);
+}
+
+// RUSTBORO_12: the red-eyed NINCADA by the DEVON CORP fence (scripted from the overworld object).
+static bool32 PhotoStory_IsRustboroNincadaBattle(void)
+{
+    return !(gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_LINK | BATTLE_TYPE_RECORDED_LINK | BATTLE_TYPE_SAFARI))
+        && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_RUSTBORO_CITY)
+        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_RUSTBORO_CITY)
+        && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_SPECIES) == SPECIES_NINCADA
         && GetMonData(&gParties[B_TRAINER_OPPONENT_A][0], MON_DATA_IS_RED_EYED);
 }
 
@@ -1114,6 +1143,8 @@ static void TakePhoto(void)
         FlagSet(FLAG_PHOTOGRAPHED_PETALBURG_RATTATA);
     if (sVf->inBattle && score.grade >= PHOTO_GRADE_PHOTOGRAPHED && PhotoStory_IsPetalburgWoodsBreloomBattle())
         FlagSet(FLAG_PHOTOGRAPHED_PETALBURG_WOODS_BRELOOM);
+    if (sVf->inBattle && score.grade >= PHOTO_GRADE_PHOTOGRAPHED && PhotoStory_IsRustboroNincadaBattle())
+        FlagSet(FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA);
     if (sVf->shotsLeft != UNLIMITED_SHOTS)
     {
         sVf->shotsLeft--;

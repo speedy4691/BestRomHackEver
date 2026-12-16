@@ -1,142 +1,403 @@
+@ RUSTBORO (PR: Rustboro content). The DEVON GOODS / AQUA thief / MR. STONE chain is gone (RUSTBORO_09).
+@ Trainer school court (RUSTBORO_02-05): the fenced court is only reachable through the school's back door
+@ (the red door in its north wall, warp 13). MAY/BRENDAN (on deck) walks up and battles the player on entry, then WALLY, then ROXANNE gives the STONE BADGE if 15+
+@ species are caught. BILL then walks the player to DEVON CORP HQ (VAR_RUSTBORO_SCHOOL_STATE 2) for the tour
+@ (RustboroCity_DevonCorp_* maps). North gate (RUSTBORO_12): a DEVON GUARD blocks ROUTE 115 until the tour is
+@ done; then the red-eyed NINCADA (QUEST_BIRCH_PHOTOS 3/3) jumps in place at DEVON CORP HQ's north-west corner (19,8).
 RustboroCity_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, RustboroCity_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, RustboroCity_OnFrame
 	.byte 0
 
+@ RUSTBORO_08: the GYM (now the 8th GYM) is locked. Its warp stays, so other maps' warp ids don't shift. V15: the
+@ door is metatile 0x3A7, a copy of the door without the door behaviour: an animated door warps on a bump even
+@ when it's solid, so the old "make it solid" fix still let the player in.
+
 RustboroCity_OnTransition:
 	setflag FLAG_VISITED_RUSTBORO_CITY
 	call Common_EventScript_SetupRivalGfxId
-	call_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_HideMapNamePopup
-	getplayerxy VAR_TEMP_0, VAR_TEMP_1
-	goto_if_eq VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_PositionScientistForExit
+	call_if_ne VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_HideBill
+	call_if_eq VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_SetBillWalkPos
+	call_if_eq VAR_RUSTBORO_SCHOOL_STATE, 0, RustboroCity_EventScript_CheckCourtEntry
+	call_if_ge VAR_RUSTBORO_SCHOOL_STATE, 1, RustboroCity_EventScript_SetRivalAside
+	call_if_defeated TRAINER_WALLY_SCHOOL, RustboroCity_EventScript_SetWallyAside
 	end
 
-RustboroCity_EventScript_PositionScientistForExit::
-	goto_if_eq VAR_TEMP_0, 11, RustboroCity_EventScript_PositionScientistLeftExit
-	setobjectxyperm LOCALID_RUSTBORO_SCIENTIST, 24, 21
-	end
+RustboroCity_EventScript_SetWallyAside::
+	setobjectxyperm LOCALID_RUSTBORO_WALLY, 13, 29
+	return
 
-RustboroCity_EventScript_PositionScientistLeftExit::
-	setobjectxyperm LOCALID_RUSTBORO_SCIENTIST, 11, 15
-	end
+@ V14: after her battle the rival stands one step left of where she battled (RivalBackToSpot).
+RustboroCity_EventScript_SetRivalAside::
+	setobjectxyperm LOCALID_RUSTBORO_SCHOOL_RIVAL, 13, 31
+	return
 
-RustboroCity_EventScript_HideMapNamePopup::
-	setflag FLAG_HIDE_MAP_NAME_POPUP
+@ V14: the school's north door lands the player on the court tile (14,32) just outside it (a floor tile that
+@ warps back on Down, like an interior's exit mat). The V13 red door tile made the player walk out SOUTH onto
+@ the roof: arriving on any door tile always faces the player south (GetAdjustedInitialDirection, overworld.c).
+@ With the rival not yet beaten, VAR_TEMP_2 makes the rival walk up (OnFrame runs once the player has control).
+RustboroCity_EventScript_CheckCourtEntry::
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_ne VAR_0x8004, 14, Common_EventScript_NopReturn
+	goto_if_ne VAR_0x8005, 32, Common_EventScript_NopReturn
+	setvar VAR_TEMP_2, 1
+	return
+
+RustboroCity_EventScript_HideBill::
+	setflag FLAG_TEMP_11
+	return
+
+RustboroCity_EventScript_SetBillWalkPos::
+	setobjectxyperm LOCALID_RUSTBORO_BILL, 15, 38
+	setobjectmovementtype LOCALID_RUSTBORO_BILL, MOVEMENT_TYPE_FACE_LEFT
 	return
 
 RustboroCity_OnFrame:
-	map_script_2 VAR_RUSTBORO_CITY_STATE, 6, RustboroCity_EventScript_ScientistAddMatchCall
+	map_script_2 VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_BillLeadsToDevon
+	map_script_2 VAR_TEMP_2, 1, RustboroCity_EventScript_SchoolRivalTrigger
 	.2byte 0
 
-RustboroCity_EventScript_ScientistAddMatchCall::
+@ ---------------------------------------------------------------- school court
+@ V14 court: ROXANNE on her stage (14,27), WALLY in front of her (14,29), the rival behind WALLY (14,30), all
+@ facing her. The rival turns round and walks up to the player at the door (no hailing from afar), then goes
+@ back in line after the battle.
+RustboroCity_EventScript_SchoolRivalTrigger::
 	lockall
-	setvar VAR_ROUTE104_STATE, 1
-	applymovement LOCALID_PLAYER, RustboroCity_Movement_PlayerWalkDown
+	setvar VAR_TEMP_2, 0
+	call RustboroCity_EventScript_PlayRivalMusic
+	applymovement LOCALID_RUSTBORO_SCHOOL_RIVAL, Common_Movement_FaceDown
 	waitmovement 0
-	playse SE_EXIT
-	delay 10
-	addobject LOCALID_RUSTBORO_SCIENTIST
-	applymovement LOCALID_RUSTBORO_SCIENTIST, RustboroCity_Movement_ScientistApproachPlayer
+	applymovement LOCALID_RUSTBORO_SCHOOL_RIVAL, Common_Movement_ExclamationMark
 	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_SCIENTIST, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_SCIENTIST, Common_Movement_Delay48
+	applymovement LOCALID_RUSTBORO_SCHOOL_RIVAL, RustboroCity_Movement_RivalWalkUpToPlayer
 	waitmovement 0
 	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
 	waitmovement 0
-	applymovement LOCALID_RUSTBORO_SCIENTIST, RustboroCity_Movement_ScientistWalkInPlaceDown
+	msgbox RustboroCity_Text_SchoolRivalIntro, MSGBOX_DEFAULT
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, RustboroCity_EventScript_BattleSchoolMay
+	call_if_eq VAR_RESULT, FEMALE, RustboroCity_EventScript_BattleSchoolBrendan
+	setvar VAR_RUSTBORO_SCHOOL_STATE, 1
+	applymovement LOCALID_RUSTBORO_SCHOOL_RIVAL, RustboroCity_Movement_RivalBackToSpot
 	waitmovement 0
-	msgbox RustboroCity_Text_DevelopedNewPokenavFeature, MSGBOX_DEFAULT
-	closemessage
-	setflag FLAG_HAS_MATCH_CALL
-	applymovement LOCALID_RUSTBORO_SCIENTIST, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
-	playse SE_CLICK
-	delay 10
-	playse SE_CLICK
-	delay 10
-	playse SE_CLICK
-	delay 10
-	playse SE_CLICK
-	delay 20
-	applymovement LOCALID_RUSTBORO_SCIENTIST, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	msgbox RustboroCity_Text_AddedMatchCallPleaseCallMrStone, MSGBOX_DEFAULT
-	closemessage
-	delay 20
-	goto RustboroCity_EventScript_MatchCallTutorial
-
-RustboroCity_EventScript_PleaseSelectPokenav::
-	msgbox RustboroCity_Text_PleaseSelectPokenav, MSGBOX_DEFAULT
-	closemessage
-	delay 10
-	goto RustboroCity_EventScript_MatchCallTutorial
-
-RustboroCity_EventScript_MatchCallTutorial::
-	setflag FLAG_ADDED_MATCH_CALL_TO_POKENAV
-	special ScriptMenu_CreateStartMenuForPokenavTutorial
-	switch VAR_RESULT
-	case 0, RustboroCity_EventScript_PleaseSelectPokenav
-	case 1, RustboroCity_EventScript_PleaseSelectPokenav
-	case 2, RustboroCity_EventScript_PleaseSelectPokenav
-	case 4, RustboroCity_EventScript_PleaseSelectPokenav
-	case 5, RustboroCity_EventScript_PleaseSelectPokenav
-	case 6, RustboroCity_EventScript_PleaseSelectPokenav
-	case 7, RustboroCity_EventScript_PleaseSelectPokenav
-	case MULTI_B_PRESSED, RustboroCity_EventScript_PleaseSelectPokenav
-	special OpenPokenavForTutorial
-	delay 20
-	msgbox RustboroCity_Text_IdBetterGetBackToWork, MSGBOX_DEFAULT
-	closemessage
-	applymovement LOCALID_RUSTBORO_SCIENTIST, RustboroCity_Movement_ScientistLeave
-	waitmovement 0
-	playse SE_EXIT
-	removeobject LOCALID_RUSTBORO_SCIENTIST
-	setflag FLAG_HIDE_RUSTBORO_CITY_SCIENTIST
-	setvar VAR_RUSTBORO_CITY_STATE, 7
-	clearflag FLAG_HIDE_MAP_NAME_POPUP
+	savebgm MUS_DUMMY
+	fadedefaultbgm
 	releaseall
 	end
 
-RustboroCity_Movement_ScientistWalkInPlaceDown:
-	walk_in_place_down
-	step_end
-
-RustboroCity_Movement_PlayerWalkDown:
+RustboroCity_Movement_RivalWalkUpToPlayer:
 	walk_down
 	step_end
 
-RustboroCity_Movement_ScientistApproachPlayer:
-	walk_down
-	delay_16
-	step_end
-
-@ Unused
-RustboroCity_Movement_ScientistWalkAroundPlayer:
-	delay_16
+@ V14: one step LEFT, out of the player's way (not back in line behind WALLY).
+RustboroCity_Movement_RivalBackToSpot:
 	walk_left
-	walk_down
-	walk_down
+	walk_in_place_faster_up
+	step_end
+
+RustboroCity_EventScript_BattleSchoolMay::
+	trainerbattle_no_intro TRAINER_RIVAL_SCHOOL, RustboroCity_Text_SchoolRivalDefeat
+	return
+
+RustboroCity_EventScript_BattleSchoolBrendan::
+	trainerbattle_no_intro TRAINER_RIVAL_SCHOOL_BRENDAN, RustboroCity_Text_SchoolRivalDefeat
+	return
+
+RustboroCity_EventScript_SchoolRival::
+	msgbox RustboroCity_Text_SchoolRivalPostBattle, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_Wally::
+	trainerbattle_single TRAINER_WALLY_SCHOOL, RustboroCity_Text_WallyIntro, RustboroCity_Text_WallyDefeat, RustboroCity_EventScript_WallyStepAside
+	msgbox RustboroCity_Text_WallyPostBattle, MSGBOX_AUTOCLOSE
+	end
+
+@ RUSTBORO_05: ROXANNE gives the badge only after WALLY, and only with 15+ species caught (src/gym_gate.c).
+RustboroCity_EventScript_Roxanne::
+	lock
+	faceplayer
+	goto_if_set FLAG_BADGE01_GET, RustboroCity_EventScript_RoxanneAfterBadge
+	goto_if_defeated TRAINER_WALLY_SCHOOL, RustboroCity_EventScript_RoxanneAfterWally
+	msgbox RustboroCity_Text_RoxanneWelcome, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_RoxanneAfterWally::
+	specialvar VAR_RESULT, CheckSchoolBadgeGate
+	goto_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_RoxanneNotEnoughSpecies
+	msgbox RustboroCity_Text_RoxanneGiveBadge, MSGBOX_DEFAULT
+	message RustboroCity_Text_ReceivedStoneBadge
+	waitmessage
+	call Common_EventScript_PlayGymBadgeFanfare
+	call RustboroCity_EventScript_SetBadgeState
+	special BufferCurrentLevelCap
+	msgbox RustboroCity_Text_RoxanneNewCap, MSGBOX_DEFAULT
+	closemessage
+	goto RustboroCity_EventScript_BillArrives
+	end
+
+@ Story dialogue 3774 then 3779, every time.
+RustboroCity_EventScript_RoxanneNotEnoughSpecies::
+	closemessage
+	delay 20
+	pokenavcall RustboroCity_Text_BirchBadgeGateCall
+	waitmessage
+	closemessage
+	msgbox RustboroCity_Text_RoxanneBirchRules, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_RoxanneAfterBadge::
+	msgbox RustboroCity_Text_RoxanneGoodLuck, MSGBOX_DEFAULT
+	release
+	end
+
+@ What beating the RUSTBORO GYM used to set, plus the temporary story trigger that MR. STONE's scene (now
+@ deleted) used to fire: WANDA and her boyfriend move into RUSTURF TUNNEL. (V14: the MR. BRINEY boat trigger
+@ is gone; he just chases PEEKO in his house.) Also used by the debug start "RB after DEVON tour".
+RustboroCity_EventScript_SetBadgeState::
+	setflag FLAG_DEFEATED_RUSTBORO_GYM
+	setflag FLAG_BADGE01_GET
+	setvar VAR_RUSTBORO_CITY_STATE, 1
+	addvar VAR_PETALBURG_GYM_STATE, 1
+	call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
+	setflag FLAG_HIDE_ROUTE_116_WANDAS_BOYFRIEND
+	clearflag FLAG_HIDE_RUSTURF_TUNNEL_WANDAS_BOYFRIEND
+	clearflag FLAG_HIDE_RUSTURF_TUNNEL_WANDA
+	return
+
+@ After beating him WALLY steps out of line, away from the player, so the player can reach ROXANNE's stage.
+RustboroCity_EventScript_WallyStepAside::
+	msgbox RustboroCity_Text_WallyPostBattle, MSGBOX_DEFAULT
+	closemessage
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_eq VAR_0x8004, 13, RustboroCity_EventScript_WallyStepRight
+	applymovement LOCALID_RUSTBORO_WALLY, RustboroCity_Movement_WallyStepLeft
+	waitmovement 0
+	release
+	end
+
+RustboroCity_EventScript_WallyStepRight::
+	applymovement LOCALID_RUSTBORO_WALLY, RustboroCity_Movement_WallyStepRight
+	waitmovement 0
+	release
+	end
+
+RustboroCity_Movement_WallyStepLeft:
+	walk_left
+	walk_in_place_faster_up
+	step_end
+
+RustboroCity_Movement_WallyStepRight:
 	walk_right
 	walk_in_place_faster_up
-	delay_16
 	step_end
 
-RustboroCity_Movement_ScientistLeave:
+@ BILL comes out of the school's back door (14,32) and walks up beside the player at ROXANNE's stage, on the side
+@ WALLY isn't standing on (Story dialogue 3782).
+RustboroCity_EventScript_BillArrives::
+	delay 20
+	addobject LOCALID_RUSTBORO_BILL
+	getobjectxy LOCALID_RUSTBORO_WALLY, CURRENT_POSITION, VAR_0x8004, VAR_0x8005
+	goto_if_eq VAR_0x8004, 15, RustboroCity_EventScript_BillToLeftSide
+	applymovement LOCALID_RUSTBORO_BILL, RustboroCity_Movement_BillToCourt
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
+	goto RustboroCity_EventScript_BillTalk
+	end
+
+RustboroCity_EventScript_BillToLeftSide::
+	applymovement LOCALID_RUSTBORO_BILL, RustboroCity_Movement_BillToCourtLeft
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+RustboroCity_EventScript_BillTalk::
+	msgbox RustboroCity_Text_BillArrives, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_RUSTBORO_SCHOOL_STATE, 2
+	warp MAP_RUSTBORO_CITY, 14, 38
+	waitstate
+	release
+	end
+
+@ BILL leads the player from the school door along the road and up to DEVON CORP HQ (Story dialogue 3784),
+@ then they go in the front door (VAR_DEVON_TOUR_STATE 1): V14, the walk goes on in the lobby (DevonCorp_1F).
+RustboroCity_EventScript_BillLeadsToDevon::
+	lockall
+	applymovement LOCALID_RUSTBORO_BILL, RustboroCity_Movement_BillWalkRoad
+	applymovement LOCALID_PLAYER, RustboroCity_Movement_PlayerWalkRoad
+	waitmovement 0
+	msgbox RustboroCity_Text_BillWalkToHQ, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_RUSTBORO_BILL, RustboroCity_Movement_WalkUp15
+	applymovement LOCALID_PLAYER, RustboroCity_Movement_WalkUp15
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_BILL, Common_Movement_WalkUp
+	waitmovement 0
+	removeobject LOCALID_RUSTBORO_BILL
+	setvar VAR_RUSTBORO_SCHOOL_STATE, 3
+	setvar VAR_DEVON_TOUR_STATE, 1
+	warp MAP_RUSTBORO_CITY_DEVON_CORP_1F, 0
+	waitstate
+	releaseall
+	end
+
+RustboroCity_Movement_BillToCourt:
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_left
+	step_end
+
+RustboroCity_Movement_BillToCourtLeft:
+	walk_left
+	walk_left
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	step_end
+
+@ V14: DEVON EXECUTIVES watching from the side of the court (flavour; Claude draft lines).
+RustboroCity_EventScript_CourtExec1::
+	msgbox RustboroCity_Text_CourtExec1, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_CourtExec2::
+	msgbox RustboroCity_Text_CourtExec2, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_CourtExec3::
+	msgbox RustboroCity_Text_CourtExec3, MSGBOX_NPC
+	end
+
+RustboroCity_Text_CourtExec1:
+	.string "DEVON EXECUTIVE: ROXANNE runs a tight\n"
+	.string "ship. We like that.$"
+
+RustboroCity_Text_CourtExec2:
+	.string "DEVON EXECUTIVE: Every TRAINER on this\n"
+	.string "court is a DEVON investment.$"
+
+RustboroCity_Text_CourtExec3:
+	.string "The DEVON EXECUTIVE is taking notes\n"
+	.string "and doesn't look up.$"
+
+RustboroCity_Movement_BillWalkRoad:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	walk_in_place_faster_down
+	step_end
+
+RustboroCity_Movement_PlayerWalkRoad:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_in_place_faster_up
+	step_end
+
+RustboroCity_Movement_WalkUp15:
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
 	walk_up
 	step_end
+
+@ ---------------------------------------------------------------- north gate (RUSTBORO_12)
+RustboroCity_EventScript_GateGuard::
+	msgbox RustboroCity_Text_ClosedForTesting, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_NorthGateTrigger::
+	goto_if_set FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+	lockall
+	applymovement LOCALID_RUSTBORO_GATE_GUARD, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox RustboroCity_Text_ClosedForTesting, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_GATE_GUARD, Common_Movement_FaceDown
+	waitmovement 0
+	releaseall
+	end
+
+RustboroCity_EventScript_NorthGateOpen::
+	end
+
+@ QUEST_BIRCH_PHOTOS 3/3. Lv. 13 with two "late" moves: METAL CLAW (NINCADA learn it at Lv. 25) and DIG
+@ (Lv. 40 / TM). Won with a photo: the sprite goes, then the NOTEBOOK note, then BIRCH's call (3792).
+RustboroCity_EventScript_RedEyedNincada::
+	lock
+	faceplayer
+	playmoncry SPECIES_NINCADA, CRY_MODE_NORMAL
+	waitmoncry
+	setwildbattle SPECIES_NINCADA, 13
+	callnative RedEyed_SetWildLeadRedEyed
+	setvar VAR_0x8004, MOVE_METAL_CLAW
+	setvar VAR_0x8005, MOVE_DIG
+	setvar VAR_0x8006, MOVE_SAND_ATTACK
+	setvar VAR_0x8007, MOVE_FALSE_SWIPE
+	callnative RedEyed_SetWildLeadMoves
+	dowildbattle
+	specialvar VAR_RESULT, GetBattleOutcome
+	goto_if_ne VAR_RESULT, B_OUTCOME_WON, RustboroCity_EventScript_RedEyedNincadaStays
+	goto_if_unset FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA, RustboroCity_EventScript_RedEyedNincadaStays
+	setflag FLAG_HIDE_RUSTBORO_NINCADA
+	removeobject LOCALID_RUSTBORO_NINCADA
+	goto_if_set FLAG_CLUE_RUSTBORO_NINCADA, RustboroCity_EventScript_RedEyedNincadaClueDone
+	delay 30
+	msgbox gText_AddedNoteToNotebook, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_CLUE_RUSTBORO_NINCADA
+RustboroCity_EventScript_RedEyedNincadaClueDone::
+	special UpdateBirchPhotoQuestCount
+	delay 30
+	pokenavcall RustboroCity_Text_BirchNincadaCall
+	waitmessage
+	closemessage
+RustboroCity_EventScript_RedEyedNincadaStays::
+	release
+	end
+
+@ ---------------------------------------------------------------- locked GYM (RUSTBORO_08)
+RustboroCity_EventScript_GymDoor::
+	msgbox RustboroCity_Text_GymLocked, MSGBOX_SIGN
+	end
 
 RustboroCity_EventScript_FatMan::
 	lock
 	faceplayer
-	goto_if_set FLAG_DEVON_GOODS_STOLEN, RustboroCity_EventScript_FatManSawGrunt
 	msgbox RustboroCity_Text_WeShortenItToDevon, MSGBOX_DEFAULT
-	release
-	end
-
-RustboroCity_EventScript_FatManSawGrunt::
-	msgbox RustboroCity_Text_SneakyLookingManWentAroundCorner, MSGBOX_DEFAULT
 	release
 	end
 
@@ -167,13 +428,7 @@ RustboroCity_EventScript_Man1HaveBadge::
 RustboroCity_EventScript_Boy2::
 	lock
 	faceplayer
-	goto_if_set FLAG_RECEIVED_POKENAV, RustboroCity_EventScript_Boy2BrineyLeftTunnel
 	msgbox RustboroCity_Text_MrBrineyWalksInTheTunnel, MSGBOX_DEFAULT
-	release
-	end
-
-RustboroCity_EventScript_Boy2BrineyLeftTunnel::
-	msgbox RustboroCity_Text_MrBrineyLovesPeeko, MSGBOX_DEFAULT
 	release
 	end
 
@@ -197,9 +452,8 @@ RustboroCity_EventScript_GymSign::
 	msgbox RustboroCity_Text_GymSign, MSGBOX_SIGN
 	end
 
-@ Unused
-RustboroCity_EventScript_DevonCorpBranchOfficeSign::
-	msgbox RustboroCity_Text_DevonCorpBranchOfficeSign, MSGBOX_SIGN
+RustboroCity_EventScript_DepartmentStoreSign::
+	msgbox RustboroCity_Text_DepartmentStoreSign, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_CitySign::
@@ -239,442 +493,6 @@ RustboroCity_EventScript_Man2::
 	release
 	end
 
-RustboroCity_EventScript_StolenGoodsTrigger0::
-	lockall
-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
-	setvar VAR_0x8004, 0
-	goto RustboroCity_EventScript_StolenGoodsScene
-	end
-
-RustboroCity_EventScript_StolenGoodsTrigger1::
-	lockall
-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
-	setvar VAR_0x8004, 1
-	goto RustboroCity_EventScript_StolenGoodsScene
-	end
-
-RustboroCity_EventScript_StolenGoodsTrigger2::
-	lockall
-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
-	setvar VAR_0x8004, 2
-	goto RustboroCity_EventScript_StolenGoodsScene
-	end
-
-RustboroCity_EventScript_StolenGoodsTrigger3::
-	lockall
-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
-	setvar VAR_0x8004, 3
-	goto RustboroCity_EventScript_StolenGoodsScene
-	end
-
-RustboroCity_EventScript_StolenGoodsTrigger4::
-	lockall
-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 14, 21
-	setobjectmovementtype LOCALID_RUSTBORO_DEVON_EMPLOYEE, MOVEMENT_TYPE_FACE_RIGHT
-	setvar VAR_0x8004, 4
-	goto RustboroCity_EventScript_StolenGoodsScene
-	end
-
-RustboroCity_EventScript_StolenGoodsScene::
-	msgbox RustboroCity_Text_OutOfTheWay, MSGBOX_DEFAULT
-	closemessage
-	playbgm MUS_ENCOUNTER_AQUA, FALSE
-	addobject LOCALID_RUSTBORO_GRUNT
-	addobject LOCALID_RUSTBORO_DEVON_EMPLOYEE
-	applymovement LOCALID_RUSTBORO_GRUNT, RustboroCity_Movement_GruntEscape
-	waitmovement 0
-	removeobject LOCALID_RUSTBORO_GRUNT
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeChaseGrunt1
-	waitmovement 0
-	msgbox RustboroCity_Text_WaitDontTakeMyGoods, MSGBOX_DEFAULT
-	closemessage
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeChaseGrunt2
-	waitmovement 0
-	fadedefaultbgm
-	removeobject LOCALID_RUSTBORO_DEVON_EMPLOYEE
-	setobjectxyperm LOCALID_RUSTBORO_DEVON_EMPLOYEE, 30, 10
-	clearflag FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1
-	setflag FLAG_DEVON_GOODS_STOLEN
-	setvar VAR_RUSTBORO_CITY_STATE, 2
-	setvar VAR_RUSTURF_TUNNEL_STATE, 2
-	setvar VAR_ROUTE116_STATE, 1
-	clearflag FLAG_HIDE_ROUTE_116_MR_BRINEY
-	clearflag FLAG_HIDE_RUSTURF_TUNNEL_PEEKO
-	clearflag FLAG_HIDE_RUSTURF_TUNNEL_AQUA_GRUNT
-	setflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY
-	setflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
-	releaseall
-	end
-
-@ Unused
-RustboroCity_EventScript_ShadyCharacterTookOff::
-	msgbox RustboroCity_Text_ShadyCharacterTookOffTowardsTunnel, MSGBOX_DEFAULT
-	return
-
-@ Unused
-RustboroCity_EventScript_YouGotItThankYou::
-	msgbox RustboroCity_Text_YouGotItThankYou, MSGBOX_DEFAULT
-	return
-
-@ Unknown, unused employee movements. Based on the differences in movement theyre for approaching an object (probably the player) in different positions
-RustboroCity_EventScript_EmployeeApproachUp::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachUp
-	waitmovement 0
-	return
-
-@ Unused, see above
-RustboroCity_EventScript_EmployeeApproachLeft::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachLeft
-	waitmovement 0
-	return
-
-@ Unused, see above
-RustboroCity_EventScript_EmployeeApproachRight::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachRight
-	waitmovement 0
-	return
-
-@ Unused, see above
-RustboroCity_EventScript_EmployeeApproachDown::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachDown
-	waitmovement 0
-	return
-
-@ Unused, similar movement to the above scripts
-RustboroCity_EventScript_EmployeeApproachPlayerFar::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachPlayerFar
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-@ Unused
-RustboroCity_Movement_GruntEscapeExtended:
-	walk_faster_right
-	walk_faster_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	step_end
-
-RustboroCity_Movement_GruntEscape:
-	walk_faster_right
-	walk_faster_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_right
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	walk_fast_up
-	step_end
-
-RustboroCity_Movement_EmployeeChaseGrunt1:
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_right
-	walk_in_place_faster_up
-	step_end
-
-RustboroCity_Movement_EmployeeChaseGrunt2:
-	walk_up
-	walk_up
-	walk_up
-	walk_up
-	walk_up
-	walk_up
-	walk_up
-	step_end
-
-@ Functionally unused
-RustboroCity_Movement_EmployeeApproachUp:
-	walk_down
-	walk_right
-	walk_right
-	step_end
-
-@ Functionally unused
-RustboroCity_Movement_EmployeeApproachLeft:
-	walk_down
-	walk_down
-	walk_right
-	walk_right
-	step_end
-
-@ Functionally unused
-RustboroCity_Movement_EmployeeApproachRight:
-	walk_down
-	walk_down
-	walk_right
-	walk_right
-	step_end
-
-@ Functionally unused
-RustboroCity_Movement_EmployeeApproachDown:
-	walk_down
-	walk_down
-	walk_down
-	walk_right
-	walk_right
-	step_end
-
-@ Functionally unused
-RustboroCity_Movement_EmployeeApproachPlayerFar:
-	walk_down
-	walk_down
-	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_in_place_faster_down
-	step_end
-
-RustboroCity_EventScript_DevonEmployee1::
-	lock
-	faceplayer
-	goto_if_set FLAG_RECOVERED_DEVON_GOODS, RustboroCity_EventScript_ReturnGoodsSpokeToEmployee
-	msgbox RustboroCity_Text_ShadyCharacterTookOffTowardsTunnel, MSGBOX_DEFAULT
-	release
-	end
-
-RustboroCity_EventScript_ReturnGoodsSpokeToEmployee::
-	waitse
-	setvar VAR_TEMP_1, 4
-	goto RustboroCity_EventScript_ReturnGoods
-	end
-
-RustboroCity_EventScript_HelpGetGoodsTrigger0::
-	lockall
-	setvar VAR_TEMP_1, 0
-	goto RustboroCity_EventScript_EmployeeAskToGetGoods
-	end
-
-RustboroCity_EventScript_HelpGetGoodsTrigger1::
-	lockall
-	setvar VAR_TEMP_1, 1
-	goto RustboroCity_EventScript_EmployeeAskToGetGoods
-	end
-
-RustboroCity_EventScript_HelpGetGoodsTrigger2::
-	lockall
-	setvar VAR_TEMP_1, 2
-	goto RustboroCity_EventScript_EmployeeAskToGetGoods
-	end
-
-RustboroCity_EventScript_HelpGetGoodsTrigger3::
-	lockall
-	setvar VAR_TEMP_1, 3
-	goto RustboroCity_EventScript_EmployeeAskToGetGoods
-	end
-
-RustboroCity_EventScript_EmployeeAskToGetGoods::
-	call_if_eq VAR_TEMP_1, 0, RustboroCity_EventScript_EmployeeFacePlayerUp1
-	call_if_eq VAR_TEMP_1, 1, RustboroCity_EventScript_EmployeeFacePlayerLeft1
-	call_if_eq VAR_TEMP_1, 2, RustboroCity_EventScript_EmployeeFacePlayerDown1
-	call_if_eq VAR_TEMP_1, 3, RustboroCity_EventScript_EmployeeApproachPlayerDown1
-	setflag FLAG_INTERACTED_WITH_DEVON_EMPLOYEE_GOODS_STOLEN
-	setvar VAR_RUSTBORO_CITY_STATE, 3
-	copyobjectxytoperm LOCALID_RUSTBORO_DEVON_EMPLOYEE
-	msgbox RustboroCity_Text_HelpMeIWasRobbed, MSGBOX_DEFAULT
-	releaseall
-	end
-
-@ The below movement scripts are either partially or fully duplicated by the movement scripts when the player returns the goods
-RustboroCity_EventScript_EmployeeFacePlayerUp1::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeFacePlayerLeft1::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_FaceRight
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeFacePlayerDown1::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeApproachPlayerDown1::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachPlayerDown
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-RustboroCity_Movement_EmployeeApproachPlayerDown:
-	walk_down
-	step_end
-
-RustboroCity_EventScript_ReturnGoodsTrigger0::
-	lockall
-	setvar VAR_TEMP_1, 0
-	goto RustboroCity_EventScript_ReturnGoods
-	end
-
-RustboroCity_EventScript_ReturnGoodsTrigger1::
-	lockall
-	setvar VAR_TEMP_1, 1
-	goto RustboroCity_EventScript_ReturnGoods
-	end
-
-RustboroCity_EventScript_ReturnGoodsTrigger2::
-	lockall
-	setvar VAR_TEMP_1, 2
-	goto RustboroCity_EventScript_ReturnGoods
-	end
-
-RustboroCity_EventScript_ReturnGoodsTrigger3::
-	lockall
-	setvar VAR_TEMP_1, 3
-	goto RustboroCity_EventScript_ReturnGoods
-	end
-
-RustboroCity_EventScript_ReturnGoods::
-	call_if_eq VAR_TEMP_1, 0, RustboroCity_EventScript_EmployeeFacePlayerUp2
-	call_if_eq VAR_TEMP_1, 1, RustboroCity_EventScript_EmployeeFacePlayerLeft2
-	call_if_eq VAR_TEMP_1, 2, RustboroCity_EventScript_EmployeeFacePlayerDown2
-	call_if_eq VAR_TEMP_1, 3, RustboroCity_EventScript_EmployeeApproachPlayerDown2
-	call_if_eq VAR_TEMP_1, 4, RustboroCity_EventScript_EmployeeFacePlayerRight
-	msgbox RustboroCity_Text_YouGotItThankYou, MSGBOX_DEFAULT
-	giveitem ITEM_GREAT_BALL
-	call_if_eq VAR_RESULT, FALSE, RustboroCity_EventScript_BagFull
-	msgbox RustboroCity_Text_PleaseComeWithMe, MSGBOX_DEFAULT
-	closemessage
-	setflag FLAG_RETURNED_DEVON_GOODS
-	setflag FLAG_HIDE_RUSTBORO_CITY_DEVON_EMPLOYEE_1
-	setvar VAR_RUSTBORO_CITY_STATE, 5
-	delay 30
-	warp MAP_RUSTBORO_CITY_DEVON_CORP_3F, 2, 2
-	waitstate
-	releaseall
-	end
-
-RustboroCity_EventScript_BagFull::
-	msgbox RustboroCity_Text_YoureLoadedWithItems, MSGBOX_DEFAULT
-	return
-
-RustboroCity_EventScript_EmployeeFacePlayerUp2::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeFacePlayerLeft2::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterRight
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_FaceLeft
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeFacePlayerDown2::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeApproachPlayerDown2::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, RustboroCity_Movement_EmployeeApproachPlayerDown
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_EmployeeFacePlayerRight::
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_DEVON_EMPLOYEE, Common_Movement_Delay48
-	waitmovement 0
-	return
-
-RustboroCity_EventScript_Rival::
-	lockall
-	call_if_unset FLAG_MET_RIVAL_RUSTBORO, RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_FacePlayer
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
 RustboroCity_EventScript_PlayRivalMusic::
 	checkplayergender
 	goto_if_eq VAR_RESULT, MALE, RustboroCity_EventScript_PlayMayMusic
@@ -689,327 +507,143 @@ RustboroCity_EventScript_PlayBrendanMusic::
 	playbgm MUS_ENCOUNTER_BRENDAN, TRUE
 	return
 
-RustboroCity_EventScript_RivalTrigger0::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer0
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger1::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer1
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger2::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer2
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger3::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer3
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger4::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer4
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger5::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer5
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger6::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer6
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalTrigger7::
-	lockall
-	call RustboroCity_EventScript_PlayRivalMusic
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_WalkInPlaceFasterDown
-	waitmovement 0
-	playse SE_PIN
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_ExclamationMark
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, Common_Movement_Delay48
-	waitmovement 0
-	applymovement LOCALID_RUSTBORO_RIVAL, RustboroCity_Movement_RivalApproachPlayer7
-	waitmovement 0
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	goto RustboroCity_EventScript_RivalEncounter
-
-RustboroCity_EventScript_RivalEncounter::
-	checkplayergender
-	goto_if_eq VAR_RESULT, MALE, RustboroCity_EventScript_MayEncounter
-	goto_if_eq VAR_RESULT, FEMALE, RustboroCity_EventScript_BrendanEncounter
-	end
-
-RustboroCity_EventScript_MayEncounter::
-	goto_if_set FLAG_DEFEATED_RIVAL_RUSTBORO, RustboroCity_EventScript_MayBrineyHint
-	goto_if_set FLAG_MET_RIVAL_RUSTBORO, RustboroCity_EventScript_MayAskToBattle
-	setflag FLAG_MET_RIVAL_RUSTBORO
-	msgbox RustboroCity_Text_MayHiLetsRegister, MSGBOX_DEFAULT
-	closemessage
-	call_if_unset FLAG_ENABLE_RIVAL_MATCH_CALL, RustboroCity_EventScript_RegisterMay
-	setvar VAR_RUSTBORO_CITY_STATE, 8
-	setvar VAR_ROUTE104_STATE, 2
-	setvar VAR_0x8008, 0
-	msgbox RustboroCity_Text_MayPassedBrineyWantToBattle, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, RustboroCity_EventScript_BattleMay
-	msgbox RustboroCity_Text_MayOhHaventRaisedPokemonEnough, MSGBOX_DEFAULT
-	call RustboroCity_EventScript_RestoreBgm
-	releaseall
-	end
-
-RustboroCity_EventScript_MayAskToBattle::
-	setvar VAR_0x8008, 1
-	msgbox RustboroCity_Text_MayWantToBattle, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, RustboroCity_EventScript_BattleMay
-	msgbox RustboroCity_Text_MayOhHaventRaisedPokemonEnough, MSGBOX_DEFAULT
-	releaseall
-	end
-
-RustboroCity_EventScript_BattleMay::
-	msgbox RustboroCity_Text_MayImNotGoingToLose, MSGBOX_DEFAULT
-	switch VAR_STARTER_MON
-	case 0, RustboroCity_EventScript_BattleMayTreecko
-	case 1, RustboroCity_EventScript_BattleMayTorchic
-	case 2, RustboroCity_EventScript_BattleMayMudkip
-	end
-
-RustboroCity_EventScript_MayBrineyHint::
-	msgbox RustboroCity_Text_MayMrBrineyHint, MSGBOX_DEFAULT
-	call_if_eq VAR_0x8008, 0, RustboroCity_EventScript_RestoreBgm
-	releaseall
-	end
-
-RustboroCity_EventScript_RestoreBgm::
-	savebgm MUS_DUMMY
-	fadedefaultbgm
-	return
-
-RustboroCity_EventScript_BattleMayTreecko::
-	trainerbattle_no_intro TRAINER_MAY_RUSTBORO_TREECKO, RustboroCity_Text_MayDefeat
-	setflag FLAG_DEFEATED_RIVAL_RUSTBORO
-	goto RustboroCity_EventScript_MayBrineyHint
-	end
-
-RustboroCity_EventScript_BattleMayTorchic::
-	trainerbattle_no_intro TRAINER_MAY_RUSTBORO_TORCHIC, RustboroCity_Text_MayDefeat
-	setflag FLAG_DEFEATED_RIVAL_RUSTBORO
-	goto RustboroCity_EventScript_MayBrineyHint
-	end
-
-RustboroCity_EventScript_BattleMayMudkip::
-	trainerbattle_no_intro TRAINER_MAY_RUSTBORO_MUDKIP, RustboroCity_Text_MayDefeat
-	setflag FLAG_DEFEATED_RIVAL_RUSTBORO
-	goto RustboroCity_EventScript_MayBrineyHint
-	end
-
-RustboroCity_EventScript_BrendanEncounter::
-	goto_if_set FLAG_DEFEATED_RIVAL_RUSTBORO, RustboroCity_EventScript_BrendanBrineyHint
-	goto_if_set FLAG_MET_RIVAL_RUSTBORO, RustboroCity_EventScript_BrendanAskToBattle
-	setflag FLAG_MET_RIVAL_RUSTBORO
-	msgbox RustboroCity_Text_BrendanHiLetsRegister, MSGBOX_DEFAULT
-	closemessage
-	call_if_unset FLAG_ENABLE_RIVAL_MATCH_CALL, RustboroCity_EventScript_RegisterBrendan
-	setvar VAR_RUSTBORO_CITY_STATE, 8
-	setvar VAR_ROUTE104_STATE, 2
-	msgbox RustboroCity_Text_BrendanPassedBrineyWantToBattle, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, RustboroCity_EventScript_BattleBrendan
-	msgbox RustboroCity_Text_BrendanNoConfidenceInPokemon, MSGBOX_DEFAULT
-	call RustboroCity_EventScript_RestoreBgm
-	releaseall
-	end
-
-RustboroCity_EventScript_BrendanAskToBattle::
-	msgbox RustboroCity_Text_BrendanWantToBattle, MSGBOX_YESNO
-	goto_if_eq VAR_RESULT, YES, RustboroCity_EventScript_BattleBrendan
-	msgbox RustboroCity_Text_BrendanNoConfidenceInPokemon, MSGBOX_DEFAULT
-	releaseall
-	end
-
-RustboroCity_EventScript_BattleBrendan::
-	msgbox RustboroCity_Text_BrendanIWontGoEasy, MSGBOX_DEFAULT
-	switch VAR_STARTER_MON
-	case 0, RustboroCity_EventScript_BattleBrendanTreecko
-	case 1, RustboroCity_EventScript_BattleBrendanTorchic
-	case 2, RustboroCity_EventScript_BattleBrendanMudkip
-	end
-
-RustboroCity_EventScript_BrendanBrineyHint::
-	msgbox RustboroCity_Text_BrendanMrBrineyHint, MSGBOX_DEFAULT
-	call_if_eq VAR_0x8008, 0, RustboroCity_EventScript_RestoreBgm
-	releaseall
-	end
-
-RustboroCity_EventScript_BattleBrendanTreecko::
-	trainerbattle_no_intro TRAINER_BRENDAN_RUSTBORO_TREECKO, RustboroCity_Text_BrendanDefeat
-	setflag FLAG_DEFEATED_RIVAL_RUSTBORO
-	goto RustboroCity_EventScript_BrendanBrineyHint
-	end
-
-RustboroCity_EventScript_BattleBrendanTorchic::
-	trainerbattle_no_intro TRAINER_BRENDAN_RUSTBORO_TORCHIC, RustboroCity_Text_BrendanDefeat
-	setflag FLAG_DEFEATED_RIVAL_RUSTBORO
-	goto RustboroCity_EventScript_BrendanBrineyHint
-	end
-
-RustboroCity_EventScript_BattleBrendanMudkip::
-	trainerbattle_no_intro TRAINER_BRENDAN_RUSTBORO_MUDKIP, RustboroCity_Text_BrendanDefeat
-	setflag FLAG_DEFEATED_RIVAL_RUSTBORO
-	goto RustboroCity_EventScript_BrendanBrineyHint
-	end
-
-RustboroCity_Movement_RivalApproachPlayer0:
-	walk_down
-	walk_left
-	walk_left
-	walk_left
-	walk_left
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer1:
-	walk_down
-	walk_left
-	walk_left
-	walk_left
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer2:
-	walk_down
-	walk_left
-	walk_left
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer3:
-	walk_down
-	walk_left
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer4:
-	walk_down
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer5:
-	walk_down
-	walk_right
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer6:
-	walk_down
-	walk_right
-	walk_right
-	walk_down
-	step_end
-
-RustboroCity_Movement_RivalApproachPlayer7:
-	walk_down
-	walk_right
-	walk_right
-	walk_right
-	walk_down
-	step_end
-
 RustboroCity_EventScript_Boy1::
 	msgbox RustboroCity_Text_YouCanHave2On2Battle, MSGBOX_NPC
 	end
+
+
+@ Trainer dialogue row 551 (same text for MAY and BRENDAN; {RIVAL} is MAY or BRENDAN by the player's gender).
+RustboroCity_Text_SchoolRivalIntro:
+	.string "{RIVAL}: {PLAYER}{KUN}! You made it this\n"
+	.string "far too!\p"
+	.string "I've been training nonstop.\n"
+	.string "Let's see who's stronger now!$"
+
+RustboroCity_Text_SchoolRivalDefeat:
+	.string "You're really good…\p"
+	.string "Go show WALLY he isn't the best at\n"
+	.string "everything.$"
+
+RustboroCity_Text_SchoolRivalPostBattle:
+	.string "{RIVAL}: I still need a few more species\n"
+	.string "before my dad lets me take the badge.$"
+
+@ Trainer dialogue row 552.
+RustboroCity_Text_WallyIntro:
+	.string "WALLY: You again?\p"
+	.string "This time I loaded up on RARE\n"
+	.string "CANDIES.\p"
+	.string "Let's get this over with.$"
+
+RustboroCity_Text_WallyDefeat:
+	.string "This is so stupid!\p"
+	.string "My dad is going to hear about this!$"
+
+RustboroCity_Text_WallyPostBattle:
+	.string "WALLY: Enjoy your badge.\n"
+	.string "My dad paid for it anyway.$"
+
+@ Story dialogue 3778-3781.
+RustboroCity_Text_RoxanneWelcome:
+	.string "ROXANNE: Welcome to the trainer\n"
+	.string "school.\p"
+	.string "I'm running the GYM challenge from\n"
+	.string "here this week.\p"
+	.string "Beat my students, then come see me.$"
+
+RustboroCity_Text_RoxanneBirchRules:
+	.string "ROXANNE: Sounds like PROF. BIRCH has\n"
+	.string "rules of his own.\p"
+	.string "Come back when you're ready.$"
+
+RustboroCity_Text_RoxanneGiveBadge:
+	.string "ROXANNE: You beat WALLY? Impressive.\p"
+	.string "Normally I make all challengers battle\n"
+	.string "at my GYM, but they offered me a sum\l"
+	.string "of money I just couldn't turn down.\p"
+	.string "So here. This is yours.$"
+
+RustboroCity_Text_ReceivedStoneBadge:
+	.string "{PLAYER} received the STONE BADGE!$"
+
+RustboroCity_Text_RoxanneNewCap:
+	.string "Your POKéMON can now grow up to\n"
+	.string "Lv. {STR_VAR_1}, and you can catch wild\l"
+	.string "POKéMON up to Lv. {STR_VAR_1}.$"
+
+RustboroCity_Text_RoxanneGoodLuck:
+	.string "ROXANNE: Good luck out there.\p"
+	.string "I'll be back in PETALBURG next week.$"
+
+@ Story dialogue 3774.
+RustboroCity_Text_BirchBadgeGateCall:
+	.string "… … … … … …\n"
+	.string "… … … … … Beep!\p"
+	.string "PROF. BIRCH: {PLAYER}{KUN}! Before you\n"
+	.string "take that badge…\p"
+	.string "You've only caught {STR_VAR_1} kinds of\n"
+	.string "POKéMON so far.\p"
+	.string "Studying POKéMON is more important\n"
+	.string "than training them.\p"
+	.string "Catch at least 15 different kinds,\n"
+	.string "then go see ROXANNE again.\p"
+	.string "… … … … … …\n"
+	.string "… … … … … Click!$"
+
+@ Story dialogue 3782.
+RustboroCity_Text_BillArrives:
+	.string "BILL: So you're {PLAYER}{KUN}!\n"
+	.string "I've heard a lot about you.\p"
+	.string "I'm BILL. Your mother is one of my\n"
+	.string "best engineers.\p"
+	.string "How about a tour of DEVON CORP?\n"
+	.string "There's something there I think\l"
+	.string "you'll want to see.\p"
+	.string "Follow me!$"
+
+@ Story dialogue 3784.
+RustboroCity_Text_BillWalkToHQ:
+	.string "BILL: Every GYM LEADER in HOENN\n"
+	.string "trained at our school.\p"
+	.string "Two members of the ELITE FOUR did\n"
+	.string "too.\p"
+	.string "The best TRAINERS in the region,\n"
+	.string "made right here in RUSTBORO.$"
+
+@ Access gates (RUSTBORO_12), VINNY-style push-back.
+RustboroCity_Text_ClosedForTesting:
+	.string "DEVON GUARD: Sorry, this area is\n"
+	.string "closed for testing.$"
+
+@ Story dialogue 3792.
+RustboroCity_Text_BirchNincadaCall:
+	.string "… … … … … …\n"
+	.string "… … … … … Beep!\p"
+	.string "PROF. BIRCH: {PLAYER}{KUN}!\n"
+	.string "That's all 3!\p"
+	.string "A NINCADA, right by the DEVON CORP\n"
+	.string "fence…\p"
+	.string "And look at its moves. A NINCADA that\n"
+	.string "young shouldn't know those yet.\p"
+	.string "Come back to my lab when you can.\n"
+	.string "I have something for you.\p"
+	.string "… … … … … …\n"
+	.string "… … … … … Click!$"
+
+@ Story dialogue 3793 (RUSTBORO_08).
+RustboroCity_Text_GymSign:
+	.string "RUSTBORO CITY POKéMON GYM\n"
+	.string "LEADER: ???\p"
+	.string "Open to TRAINERS with 7 BADGES.$"
+
+RustboroCity_Text_GymLocked:
+	.string "It's locked.$"
 
 RustboroCity_Text_WeShortenItToDevon:
 	.string "The DEVON CORPORATION…\n"
 	.string "We all just shorten it to DEVON.\p"
 	.string "That company makes all sorts of\n"
 	.string "convenient products.$"
-
-RustboroCity_Text_SneakyLookingManWentAroundCorner:
-	.string "Hm? A sneaky-looking man?\p"
-	.string "Come to think of it, yes, a shady-\n"
-	.string "looking guy went around the corner.$"
 
 RustboroCity_Text_HaveYouChallengedGym:
 	.string "Have you taken the POKéMON GYM\n"
@@ -1042,14 +676,6 @@ RustboroCity_Text_MrBrineyWalksInTheTunnel:
 	.string "He goes for walks in the tunnel every\n"
 	.string "so often.$"
 
-RustboroCity_Text_MrBrineyLovesPeeko:
-	.string "The old sailor MR. BRINEY lives in\n"
-	.string "a cottage by the sea.\p"
-	.string "He said he was going shopping in\n"
-	.string "SLATEPORT for his pet, PEEKO.\p"
-	.string "That old sea dog, he must really love\n"
-	.string "that PEEKO.$"
-
 RustboroCity_Text_WowYouHavePokemon:
 	.string "Wow, you have POKéMON with you, too.\p"
 	.string "When I get bigger, I'm going to go\n"
@@ -1075,137 +701,6 @@ RustboroCity_Text_TradePokemonGrowFast:
 	.string "But if you don't have certain GYM\n"
 	.string "BADGES, it may not obey you…$"
 
-RustboroCity_Text_OutOfTheWay:
-	.string "Get out!\n"
-	.string "Out of the way!$"
-
-RustboroCity_Text_WaitDontTakeMyGoods:
-	.string "Wait! Pleeeaaase!\p"
-	.string "Don't take my GOODS!$"
-
-RustboroCity_Text_HelpMeIWasRobbed:
-	.string "Oh, it's you!\p"
-	.string "You're that fantastic TRAINER who\n"
-	.string "helped me in PETALBURG WOODS!\p"
-	.string "Help me! I was robbed by TEAM AQUA!\n"
-	.string "I have to get the DEVON GOODS back!\p"
-	.string "If I don't…\n"
-	.string "I'm going to be in serious trouble.$"
-
-RustboroCity_Text_ShadyCharacterTookOffTowardsTunnel:
-	.string "That shady character, I think he took\n"
-	.string "off towards the tunnel over there.$"
-
-RustboroCity_Text_YouGotItThankYou:
-	.string "Oh! How did it go?\n"
-	.string "The DEVON GOODS?\p"
-	.string "You did!\n"
-	.string "You got them back!\p"
-	.string "You really are a great TRAINER!\p"
-	.string "I know! As my thanks, I'll give you\n"
-	.string "another GREAT BALL!$"
-
-RustboroCity_Text_YoureLoadedWithItems:
-	.string "You're loaded with items.\n"
-	.string "I can't give you this GREAT BALL.$"
-
-RustboroCity_Text_PleaseComeWithMe:
-	.string "Excuse me, please!\n"
-	.string "Please come with me!$"
-
-RustboroCity_Text_MayHiLetsRegister:
-	.string "MAY: Oh, hi, {PLAYER}{KUN}!\p"
-	.string "You had a MATCH CALL feature put\n"
-	.string "on your POKéNAV!\p"
-	.string "Let's register each other so we can\n"
-	.string "contact one another anytime!\p"
-	.string "… … … … … …$"
-
-RustboroCity_Text_RegisteredMay:
-	.string "Registered MAY\n"
-	.string "in the POKéNAV.$"
-
-RustboroCity_Text_MayPassedBrineyWantToBattle:
-	.string "MAY: Oh, by the way, I passed\n"
-	.string "MR. BRINEY in PETALBURG WOODS.\p"
-	.string "I guess he's on his way home to his\n"
-	.string "cottage by the sea.\p"
-	.string "How's your POKéDEX coming along,\n"
-	.string "{PLAYER}{KUN}? Mine's looking pretty decent!\p"
-	.string "So…\n"
-	.string "How about a little battle?$"
-
-RustboroCity_Text_MayOhHaventRaisedPokemonEnough:
-	.string "MAY: Oh, what's the matter?\p"
-	.string "Haven't you caught or raised your\n"
-	.string "POKéMON very much?\p"
-	.string "That's not very good for a TRAINER!$"
-
-RustboroCity_Text_MayWantToBattle:
-	.string "MAY: So, what do you think?\n"
-	.string "How about a little battle here?$"
-
-RustboroCity_Text_MayImNotGoingToLose:
-	.string "MAY: You just became a TRAINER,\n"
-	.string "{PLAYER}{KUN}. I'm not going to lose!$"
-
-RustboroCity_Text_MayDefeat:
-	.string "Yikes!\n"
-	.string "You're better than I expected!$"
-
-RustboroCity_Text_MayMrBrineyHint:
-	.string "MAY: Oh, by the way, MR. BRINEY, who\n"
-	.string "I just passed…\p"
-	.string "{PLAYER}{KUN}, you just moved here so you\n"
-	.string "might not know this, but MR. BRINEY\l"
-	.string "was once a revered seafarer.$"
-
-RustboroCity_Text_BrendanHiLetsRegister:
-	.string "BRENDAN: Oh, hey, {PLAYER}!\p"
-	.string "You had a MATCH CALL feature put\n"
-	.string "on your POKéNAV! Cool!\p"
-	.string "Let's register each other so we can\n"
-	.string "get in touch anytime!\p"
-	.string "… … … … … …$"
-
-RustboroCity_Text_RegisteredBrendan:
-	.string "Registered BRENDAN\n"
-	.string "in the POKéNAV.$"
-
-RustboroCity_Text_BrendanPassedBrineyWantToBattle:
-	.string "BRENDAN: By the way, {PLAYER}, I walked\n"
-	.string "by MR. BRINEY in PETALBURG WOODS.\p"
-	.string "I bet he was on his way home to his\n"
-	.string "cottage by the sea.\p"
-	.string "{PLAYER}, how's your POKéDEX?\n"
-	.string "Have you filled in any pages yet?\p"
-	.string "Mine rules.\p"
-	.string "Want to have a battle to test how\n"
-	.string "far you've progressed?$"
-
-RustboroCity_Text_BrendanNoConfidenceInPokemon:
-	.string "BRENDAN: What's the matter? Don't have\n"
-	.string "any confidence in your POKéMON?$"
-
-RustboroCity_Text_BrendanWantToBattle:
-	.string "BRENDAN: What's up?\n"
-	.string "Want to have a battle with me?$"
-
-RustboroCity_Text_BrendanIWontGoEasy:
-	.string "BRENDAN: I know you just became\n"
-	.string "a TRAINER, but I won't go easy!$"
-
-RustboroCity_Text_BrendanDefeat:
-	.string "Hmm…\n"
-	.string "You're pretty good.$"
-
-RustboroCity_Text_BrendanMrBrineyHint:
-	.string "BRENDAN: By the way, you know\n"
-	.string "MR. BRINEY? The guy I just passed?\p"
-	.string "I bet you didn't know this, since you\n"
-	.string "just moved here, {PLAYER}, but\l"
-	.string "MR. BRINEY was once a great sailor.$"
-
 RustboroCity_Text_TunnelNearingCompletion:
 	.string "“Timesaving tunnel nearing\n"
 	.string "completion!”\p"
@@ -1218,15 +713,9 @@ RustboroCity_Text_DevonCorpSign:
 	.string "“For all your living needs, we make\n"
 	.string "it all.”$"
 
-RustboroCity_Text_GymSign:
-	.string "RUSTBORO CITY POKéMON GYM\n"
-	.string "LEADER: ROXANNE\p"
-	.string "“The ROCK-loving honors student!”$"
-
-RustboroCity_Text_DevonCorpBranchOfficeSign:
-	.string "DEVON CORP. BRANCH OFFICE\p"
-	.string "“Access limited to DEVON employees\n"
-	.string "and authorized personnel.”$"
+RustboroCity_Text_DepartmentStoreSign:
+	.string "RUSTBORO DEPARTMENT STORE\n"
+	.string "“Everything a TRAINER needs!”$"
 
 RustboroCity_Text_CitySign:
 	.string "RUSTBORO CITY\p"
@@ -1241,32 +730,6 @@ RustboroCity_Text_TrainersSchoolSign:
 RustboroCity_Text_CuttersHouse:
 	.string "CUTTER'S HOUSE$"
 
-RustboroCity_Text_DevelopedNewPokenavFeature:
-	.string "I've been developing an added feature\n"
-	.string "for the POKéNAV…\p"
-	.string "And it turned out great!\p"
-	.string "{PLAYER}, may I see that POKéNAV?\n"
-	.string "The one our PRESIDENT gave you?$"
-
-RustboroCity_Text_AddedMatchCallPleaseCallMrStone:
-	.string "There you go, {PLAYER}!\p"
-	.string "I added a new feature named\n"
-	.string "MATCH CALL to your POKéNAV.\p"
-	.string "Using the MATCH CALL feature,\n"
-	.string "you can chat with people who have\l"
-	.string "been registered in your POKéNAV.\p"
-	.string "{PLAYER}, our PRESIDENT STONE should\n"
-	.string "be registered in your POKéNAV.\p"
-	.string "Test it out.\n"
-	.string "Please give our PRESIDENT a call.$"
-
-RustboroCity_Text_PleaseSelectPokenav:
-	.string "Please select the POKéNAV.$"
-
-RustboroCity_Text_IdBetterGetBackToWork:
-	.string "Okay, I'd better get back to work.\n"
-	.string "Please take care, {PLAYER}!$"
-
 RustboroCity_Text_YouCanHave2On2Battle:
 	.string "Did you know this?\p"
 	.string "You can have a 2-on-2 battle even\n"
@@ -1277,24 +740,3 @@ RustboroCity_Text_YouCanHave2On2Battle:
 	.string "Don't you think it'd be cool if you\n"
 	.string "could beat two TRAINERS by yourself?$"
 
-@ The rival registers on ROUTE 101 now (after the 25 POKé BALLS); this only runs for older saves.
-RustboroCity_EventScript_RegisterMay::
-	delay 30
-	playfanfare MUS_REGISTER_MATCH_CALL
-	msgbox RustboroCity_Text_RegisteredMay, MSGBOX_DEFAULT
-	waitfanfare
-	closemessage
-	delay 30
-	setflag FLAG_ENABLE_RIVAL_MATCH_CALL
-	return
-
-@ The rival registers on ROUTE 101 now (after the 25 POKé BALLS); this only runs for older saves.
-RustboroCity_EventScript_RegisterBrendan::
-	delay 30
-	playfanfare MUS_REGISTER_MATCH_CALL
-	msgbox RustboroCity_Text_RegisteredBrendan, MSGBOX_DEFAULT
-	waitfanfare
-	closemessage
-	delay 30
-	setflag FLAG_ENABLE_RIVAL_MATCH_CALL
-	return

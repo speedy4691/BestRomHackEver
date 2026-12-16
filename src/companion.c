@@ -93,13 +93,18 @@ void Companion_MigrateFromSave(void)
     }
 }
 
-// Step-based treasure Pickup: the item goes straight to the BAG. VAR_0x8004 = item, VAR_0x8005 = added to the BAG.
+// Step-based treasure Pickup: the item goes straight to the BAG. VAR_0x8004 = item, VAR_0x8005 = added to the BAG,
+// VAR_0x8006 = the companion is out on the map (V14: the script shows a '!' over it first; never on a missing object).
 bool8 Companion_TryFindItemOnStep(enum Item item)
 {
+    struct ObjectEvent *follower;
+
     if (item == ITEM_NONE || !Companion_Exists())
         return FALSE;
+    follower = GetFollowerObject();
     gSpecialVar_0x8004 = item;
     gSpecialVar_0x8005 = AddBagItem(item, 1);
+    gSpecialVar_0x8006 = (follower != NULL && !follower->invisible);
     ScriptContext_SetupScript(EventScript_CompanionFoundItem);
     return TRUE;
 }

@@ -324,8 +324,8 @@
 #define TRAINER_SHELBY_5                    317
 #define TRAINER_CALVIN_1                    318
 #define TRAINER_BILLY                       319
-#define TRAINER_JOSH                        320
-#define TRAINER_TOMMY                       321
+#define TRAINER_RIVAL_SCHOOL                320 // RUSTBORO_02-04: MAY on the school court (was TRAINER_JOSH, RUSTBORO GYM)
+#define TRAINER_RIVAL_SCHOOL_BRENDAN        321 // RUSTBORO_02-04: BRENDAN on the school court (was TRAINER_TOMMY, RUSTBORO GYM)
 #define TRAINER_JOEY                        322
 #define TRAINER_BEN                         323
 #define TRAINER_QUINCY                      324
@@ -575,7 +575,7 @@
 #define TRAINER_GRUNT_UNUSED                568
 #define TRAINER_GRUNT_MT_PYRE_4             569
 #define TRAINER_GRUNT_JAGGED_PASS           570
-#define TRAINER_MARC                        571
+#define TRAINER_WALLY_SCHOOL                571 // RUSTBORO_02-04: WALLY on the school court (was TRAINER_MARC, RUSTBORO GYM)
 #define TRAINER_BRENDEN                     572
 #define TRAINER_LILITH                      573
 #define TRAINER_CRISTIAN                    574
@@ -863,12 +863,17 @@
 #define TRAINER_RIVAL_LITTLEROOT_BRENDAN    856 // Opening 09, female player (same team)
 #define TRAINER_OLDALE_FOOTPRINTS_MAN       857 // ARTIST VINNY, Oldale west exit (Access gates row 2)
 #define TRAINER_WALLY_PETALBURG             858 // Petalburg 01: WALLY in the PETALBURG GYM (replaces the catching tutorial)
+#define TRAINER_SCHOOL_TWINS                859 // RUSTBORO_02-04: school queue 1 (double battle)
+#define TRAINER_SCHOOL_FOSSIL               860 // RUSTBORO_02-04: school queue 2
+#define TRAINER_SCHOOL_STATUS               861 // RUSTBORO_02-04: school queue 3
+#define TRAINER_SCHOOL_INTIMIDATE           862 // RUSTBORO_02-04: school queue 4
+#define TRAINER_SCHOOL_RANCHER              863 // RUSTBORO_02-04: school queue 5
 
-// NOTE: Because each Trainer uses a flag to determine when they are defeated, there is only space for 9 additional trainers before trainer flag space overflows
+// NOTE: Because each Trainer uses a flag to determine when they are defeated, trainer flag space is now full (859-863 used)
 //       More space can be made by shifting flags around in constants/flags.h or changing how trainer flags are handled
 //       MAX_TRAINERS_COUNT can be increased but will take up additional saveblock space
 
-#define TRAINERS_COUNT_EMERALD     859
+#define TRAINERS_COUNT_EMERALD     864
 #define MAX_TRAINERS_COUNT_EMERALD 864
 
 #if IS_FRLG

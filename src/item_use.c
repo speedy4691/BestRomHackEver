@@ -454,8 +454,8 @@ static void ExpExtractor_ShowMenu(u8 taskId)
 
 void ItemUseOutOfBattle_ExpExtractor(u8 taskId)
 {
-    static const u8 sText_Empty[] = _("The EXP EXTRACTOR is empty.{PAUSE_UNTIL_PRESS}");
-    static const u8 sText_Stored[] = _("The EXP EXTRACTOR has {STR_VAR_1} EXP.\nstored.\pIt can be given to any POKéMON in\nyour party that isn't at the level cap.");
+    static const u8 sText_Empty[] = _("The EXP BANK is empty.{PAUSE_UNTIL_PRESS}");
+    static const u8 sText_Stored[] = _("The EXP BANK has {STR_VAR_1} EXP.\nstored.\pIt can be given to any POKéMON in\nyour party that isn't at the level cap.");
     u32 bank = ExpExtractor_GetBank();
 
     ConvertIntToDecimalStringN(gStringVar1, bank, STR_CONV_MODE_LEFT_ALIGN, CountDigits(bank));

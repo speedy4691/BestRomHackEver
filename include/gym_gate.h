@@ -4,5 +4,6 @@
 // G2 Pokédex gate at gym doors. Thresholds live in sGymGates (src/gym_gate.c).
 bool32 GymGate_TryBlockWarp(u8 destMapGroup, u8 destMapNum);
 void BufferNextGymGateSpecies(void);
+u16 CheckSchoolBadgeGate(void);
 
 #endif // GUARD_GYM_GATE_H

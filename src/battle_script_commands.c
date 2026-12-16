@@ -3348,6 +3348,8 @@ static void Cmd_switchindataupdate(void)
             gBattleMons[battler].ability = TestRunner_Battle_GetForcedAbility(trainer, partyIndex);
     }
     #endif
+    if (IsOnPlayerSide(battler)) // PLAYTEST_V13 #8: the player's own POKéMON's ability goes in the NOTEBOOK
+        Notebook_RecordAbility(gBattleMons[battler].ability);
 
     if (GetBattlerPartyState(battler)->isKnockedOff)
     {
@@ -4125,6 +4127,10 @@ static u32 GetTrainerMoneyToGive(u16 trainerId)
             return 20;
         lastMonLevel = party[GetTrainerPartySizeFromId(trainerId) - 1].lvl;
         trainerMoney = gTrainerClasses[GetTrainerClassFromId(trainerId)].money ?: 5;
+        // BestRomHackEver (V13): WALLY keeps the Rival class (battle name, no rebattle) but his school battle
+        // pays like a RICH BOY.
+        if (trainerId == TRAINER_WALLY_SCHOOL)
+            trainerMoney = gTrainerClasses[TRAINER_CLASS_RICH_BOY].money;
 
         if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
             moneyReward = 4 * lastMonLevel * gBattleStruct->moneyMultiplier * trainerMoney;

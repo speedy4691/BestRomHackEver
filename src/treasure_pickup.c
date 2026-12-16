@@ -5,6 +5,7 @@
 #include "event_object_movement.h"
 #include "pokedex.h"
 #include "event_data.h"
+#include "field_player_avatar.h"
 #include "field_weather.h"
 #include "pokemon.h"
 #include "random.h"
@@ -106,7 +107,8 @@ bool8 Pickup_OnStep(void)
     }
 
     // Core #66: the companion never holds items, so it's never blocked; what it finds goes straight to the BAG.
-    if (treasureRoll && Companion_Exists())
+    // V15: no rolls on a bike (the companion isn't out, and fast steps would farm items).
+    if (treasureRoll && Companion_Exists() && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE))
         return Companion_TryFindItemOnStep(GetCompanionPickupItem());
     return FALSE;
 }
