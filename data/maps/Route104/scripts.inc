@@ -8,6 +8,7 @@ Route104_MapScripts::
 @ flowers by the WOMAN die and two BERRY patches wither (tile list in src/data/route104_sickness.h). The BERRY
 @ trees on those patches use FLAG_SEEN_WOODS_FROZEN_TIME_TEXT as their hide flag, so their BERRIES are gone too.
 Route104_OnLoad:
+	callnative DragonGate_ApplyState
 	call_if_set FLAG_SEEN_WOODS_FROZEN_TIME_TEXT, Route104_EventScript_ApplySickness
 	end
 
@@ -1198,3 +1199,154 @@ Route104_EventScript_RegisterBrendan::
 	delay 30
 	setflag FLAG_ENABLE_RIVAL_MATCH_CALL
 	return
+
+@ ---------------------------------------------------------------- DRAGON GATE (Scenes row 78, src/dragon_gate.c)
+@ Story dialogue 3802-3803.
+Route104_EventScript_DragonKeeper::
+	lock
+	faceplayer
+	goto_if_set FLAG_DRAGON_GATE_OPEN, Route104_EventScript_DragonKeeperOpen
+	msgbox Route104_Text_DragonKeeper, MSGBOX_DEFAULT
+	release
+	end
+
+Route104_EventScript_DragonKeeperOpen::
+	msgbox Route104_Text_DragonKeeperOpen, MSGBOX_DEFAULT
+	release
+	end
+
+@ One per pedestal; the number is the pedestal's enum MoonPhase (include/moon.h).
+Route104_EventScript_MoonPedestal0::
+	setvar VAR_0x8004, 0
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal1::
+	setvar VAR_0x8004, 1
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal2::
+	setvar VAR_0x8004, 2
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal3::
+	setvar VAR_0x8004, 3
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal4::
+	setvar VAR_0x8004, 4
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal5::
+	setvar VAR_0x8004, 5
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal6::
+	setvar VAR_0x8004, 6
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal7::
+	setvar VAR_0x8004, 7
+	goto Route104_EventScript_MoonPedestal
+	end
+
+Route104_EventScript_MoonPedestal::
+	lockall
+	goto_if_set FLAG_DRAGON_GATE_OPEN, Route104_EventScript_MoonPedestalDone
+	msgbox Route104_Text_PlaceMoonOrb, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route104_EventScript_MoonPedestalEnd
+	closemessage
+	playse SE_CLICK
+	specialvar VAR_RESULT, DragonGate_PlaceOrb
+	delay 40
+	goto_if_eq VAR_RESULT, TRUE, Route104_EventScript_OpenDragonGate
+	msgbox Route104_Text_NothingHappened, MSGBOX_DEFAULT
+Route104_EventScript_MoonPedestalEnd::
+	releaseall
+	end
+
+Route104_EventScript_MoonPedestalDone::
+	msgbox Route104_Text_MoonOrbGlows, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Route104_EventScript_OpenDragonGate::
+	setflag FLAG_DRAGON_GATE_OPEN
+	playse SE_DOOR
+	callnative DragonGate_ApplyState
+	special DrawWholeMapView
+	delay 40
+	applymovement LOCALID_ROUTE104_DRAGON_KEEPER, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox Route104_Text_DragonKeeperOpen, MSGBOX_DEFAULT
+	closemessage
+	releaseall
+	end
+
+Route104_EventScript_SunStatue::
+	msgbox Route104_Text_SunStatue, MSGBOX_SIGN
+	end
+
+Route104_EventScript_StoneEarth::
+	lockall
+	msgbox Route104_Text_StoneEarth, MSGBOX_DEFAULT
+	goto_if_ne VAR_DRAGON_GATE_ORB, 0, Route104_EventScript_StoneEarthEnd
+	msgbox Route104_Text_OrbBesideEarth, MSGBOX_DEFAULT
+Route104_EventScript_StoneEarthEnd::
+	releaseall
+	end
+
+Route104_EventScript_DragonGate::
+	msgbox Route104_Text_DragonGate, MSGBOX_SIGN
+	end
+
+Route104_Text_DragonKeeper:
+	.string "DRAGON KEEPER: Dragons are powerful\n"
+	.string "POKéMON with a deep intuition for the\l"
+	.string "sun, the moon and the stars.\p"
+	.string "To meet them, you have to prove you\n"
+	.string "understand these systems too.\p"
+	.string "The dragons rise when the sun, the\n"
+	.string "earth and the moon stand as they do\l"
+	.string "tonight.$"
+
+Route104_Text_DragonKeeperOpen:
+	.string "DRAGON KEEPER: …The dragons have\n"
+	.string "noticed you.\p"
+	.string "Go on. They'll be waiting in the\n"
+	.string "grass.$"
+
+@ The lines below aren't in the content sheet (Claude drafts).
+Route104_Text_PlaceMoonOrb:
+	.string "There's a round hollow in the\n"
+	.string "pedestal.\p"
+	.string "Place the MOON orb here?$"
+
+Route104_Text_NothingHappened:
+	.string "…Nothing happened.$"
+
+Route104_Text_MoonOrbGlows:
+	.string "The stones are humming softly.$"
+
+Route104_Text_SunStatue:
+	.string "A statue of the SUN.$"
+
+Route104_Text_StoneEarth:
+	.string "A stone EARTH, seen from above the\n"
+	.string "NORTH POLE.\p"
+	.string "An arrow is carved around it. It runs\n"
+	.string "counterclockwise: the path of the\l"
+	.string "MOON.$"
+
+Route104_Text_OrbBesideEarth:
+	.string "A MOON orb is resting beside it.$"
+
+Route104_Text_DragonGate:
+	.string "A heavy gate with a crescent moon on\n"
+	.string "it. There's no keyhole.$"

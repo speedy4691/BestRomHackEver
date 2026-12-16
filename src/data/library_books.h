@@ -128,4 +128,11 @@ static const struct LibraryBook sLibraryBooks[LIBRARY_BOOK_COUNT] =
         .text = COMPOUND_STRING("BILL'S PC AND RARE CANDY\pBILL's PC lets every TRAINER store\nPOKéMON for free.\pIn return, stored POKéMON give up the\nEXP they've built up toward their next\llevel.\pDEVON CORP turns that EXP into RARE\nCANDIES.\pMost TRAINERS call it the best deal in\nHOENN."),
         .unlockFlag = 0,
     },
+    [LIBRARY_BOOK_MOON] =
+    {
+        .listName = COMPOUND_STRING("MOON PHASES"),
+        .title = COMPOUND_STRING("THE MOON AND ITS PHASES"),
+        .text = COMPOUND_STRING("THE MOON AND ITS PHASES\pThe moon doesn't make its own light. We\nonly see the half the sun lights up.\pHow much of that half we see depends on\nwhere the moon is in its orbit around\lthe earth.\pWhen the moon is between the earth and\nthe sun, its lit side faces away from\lus: a NEW MOON.\pWhen the earth is between the sun and\nthe moon, we see the whole lit side: a\lFULL MOON.\pWhen the moon is a quarter of the way\naround, at a right angle, we see half:\la FIRST or LAST QUARTER.\pIn between, we see a CRESCENT (less\nthan half) or GIBBOUS (more than half).\pThe moon goes around the earth about\nonce a month, so the phase changes a\llittle every night.\pYour START menu shows tonight's phase."),
+        .unlockFlag = 0,
+    },
 };

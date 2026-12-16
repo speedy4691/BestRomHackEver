@@ -48,7 +48,7 @@ static const struct MassOutbreak sPokeOutbreakSpeciesList[OUTBREAK_COUNT] = {
         .level = 8,
         .probability = 50,
         .duration = 1,
-        .location = MAP_ROUTE116,
+        .location = MAP_ROUTE117, // Scenes row 80: ROUTE 116 has no grass any more
     }
 };
 

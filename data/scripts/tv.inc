@@ -5,12 +5,30 @@ EventScript_TV::
 	specialvar VAR_RESULT, CheckForPlayersHouseNews
 	goto_if_eq VAR_RESULT, PLAYERS_HOUSE_TV_MOVIE, EventScript_PlayersHouseMovie
 	goto_if_eq VAR_RESULT, PLAYERS_HOUSE_TV_LATI, EventScript_PlayersHouseLatiNewsFlash
+	call_if_set FLAG_DEVON_TOUR_DONE, EventScript_TryHyperTrainNews
 	goto_if_unset FLAG_SYS_TV_START, EventScript_MomDadMightLikeThis1
 	goto_if_set FLAG_SYS_TV_WATCH, EventScript_MomDadMightLikeThis1
 	specialvar VAR_RESULT, IsGabbyAndTyShowOnTheAir
 	goto_if_eq VAR_RESULT, TRUE, EventScript_DoInSearchOfTrainers
 	goto EventScript_TryDoPokeNews
 	end
+
+@ Scenes row 80 (Story dialogue 3813): on every TV after the DEVON tour until the MAUVILLE line reopens. The normal
+@ program follows it, so TV shows aren't lost in the meantime.
+EventScript_TryHyperTrainNews::
+	goto_if_set FLAG_HYPER_TRAIN_MAUVILLE_OPEN, EventScript_NoHyperTrainNews
+	msgbox EventScript_Text_HyperTrainNews, MSGBOX_DEFAULT
+EventScript_NoHyperTrainNews::
+	return
+
+EventScript_Text_HyperTrainNews:
+	.string "Wild POKéMON attacked the DEVON CORP\n"
+	.string "hyper train line on ROUTE 116.\p"
+	.string "Service to MAUVILLE is suspended while\n"
+	.string "repairs are made.\p"
+	.string "Sources say there may be a connection\n"
+	.string "to TEAM MAGMA, though this has not\l"
+	.string "been confirmed.$"
 
 EventScript_TryDoTVShow::
 	specialvar VAR_0x8004, GetRandomActiveShowIdx

@@ -20,6 +20,7 @@
 #define LIBRARY_BOOK_CELEBI           15
 #define LIBRARY_BOOK_E4               16
 #define LIBRARY_BOOK_PC               17
-#define LIBRARY_BOOK_COUNT 18
+#define LIBRARY_BOOK_MOON             18 // added last so saved "books read" bits keep their meaning
+#define LIBRARY_BOOK_COUNT 19
 
 #endif // GUARD_CONSTANTS_LIBRARY_H

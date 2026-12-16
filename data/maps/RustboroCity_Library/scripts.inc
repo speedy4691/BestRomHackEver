@@ -1,4 +1,4 @@
-@ RUSTBORO_13 (Scenes rows 70-71): the RUSTBORO LIBRARY. RULES aisles on the left (14 books), HISTORY
+@ RUSTBORO_13 (Scenes rows 70-71): the RUSTBORO LIBRARY. RULES aisles on the left (15 books), HISTORY
 @ shelves on the right (4), reading tables in the middle, the RESTRICTED SECTION behind locked bars at the
 @ back, the LIBRARIAN's desk and the RARE SIGHTINGS bulletin by the door. Each shelf tile is one book
 @ (src/library.c); books read are logged on the NOTEBOOK's LIBRARY page.
@@ -136,6 +136,11 @@ RustboroCity_Library_EventScript_Book_PC::
 
 @ Library_ReadBook opens the book's text box, or returns FALSE if the book is checked out (its unlock flag
 @ isn't set yet).
+RustboroCity_Library_EventScript_Book_MOON::
+	setvar VAR_0x8004, LIBRARY_BOOK_MOON
+	goto RustboroCity_Library_EventScript_ReadBook
+	end
+
 RustboroCity_Library_EventScript_ReadBook::
 	lockall
 	special Library_ReadBook

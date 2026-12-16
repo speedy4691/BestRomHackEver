@@ -1501,26 +1501,6 @@ bool8 Special_AreLeadMonEVsMaxedOut(void)
     return FALSE;
 }
 
-u8 TryUpdateRusturfTunnelState(void)
-{
-    if (!FlagGet(FLAG_RUSTURF_TUNNEL_OPENED)
-        && gSaveBlock1Ptr->location.mapGroup == MAP_GROUP(MAP_RUSTURF_TUNNEL)
-        && gSaveBlock1Ptr->location.mapNum == MAP_NUM(MAP_RUSTURF_TUNNEL))
-    {
-        if (FlagGet(FLAG_HIDE_RUSTURF_TUNNEL_ROCK_1))
-        {
-            VarSet(VAR_RUSTURF_TUNNEL_STATE, 4);
-            return TRUE;
-        }
-        else if (FlagGet(FLAG_HIDE_RUSTURF_TUNNEL_ROCK_2))
-        {
-            VarSet(VAR_RUSTURF_TUNNEL_STATE, 5);
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
 void SetShoalItemFlag(u16 unused)
 {
     FlagSet(FLAG_SYS_SHOAL_ITEM);
@@ -1608,11 +1588,6 @@ static void StopCameraShake(u8 taskId)
 #undef tNumShakes
 #undef tDelay
 #undef tVerticalPan
-
-bool8 FoundBlackGlasses(void)
-{
-    return FlagGet(FLAG_HIDDEN_ITEM_ROUTE_116_BLACK_GLASSES);
-}
 
 void SetRoute119Weather(void)
 {
@@ -3506,6 +3481,16 @@ bool8 IsDestinationBoxFull(void)
     return FALSE;
 }
 
+// Scenes row 80: both ROUTE 116 spots are out of reach without RUSTURF TUNNEL, so those rolls use ROUTE 115 instead.
+static u32 GetRandomTerraCaveLocation(u32 randomValue)
+{
+    u32 location = (randomValue % TERRA_CAVE_LOCATIONS) + TERRA_CAVE_LOCATIONS_START;
+
+    if (location == ABNORMAL_WEATHER_ROUTE_116_NORTH || location == ABNORMAL_WEATHER_ROUTE_116_SOUTH)
+        location -= 2;
+    return location;
+}
+
 void CreateAbnormalWeatherEvent(void)
 {
     u16 randomValue = Random();
@@ -3513,7 +3498,7 @@ void CreateAbnormalWeatherEvent(void)
 
     if (FlagGet(FLAG_DEFEATED_KYOGRE) == TRUE)
     {
-        VarSet(VAR_ABNORMAL_WEATHER_LOCATION, (randomValue % TERRA_CAVE_LOCATIONS) + TERRA_CAVE_LOCATIONS_START);
+        VarSet(VAR_ABNORMAL_WEATHER_LOCATION, GetRandomTerraCaveLocation(randomValue));
     }
     else if (FlagGet(FLAG_DEFEATED_GROUDON) == TRUE)
     {
@@ -3522,7 +3507,7 @@ void CreateAbnormalWeatherEvent(void)
     else if ((randomValue & 1) == 0)
     {
         randomValue = Random();
-        VarSet(VAR_ABNORMAL_WEATHER_LOCATION, (randomValue % TERRA_CAVE_LOCATIONS) + TERRA_CAVE_LOCATIONS_START);
+        VarSet(VAR_ABNORMAL_WEATHER_LOCATION, GetRandomTerraCaveLocation(randomValue));
     }
     else
     {

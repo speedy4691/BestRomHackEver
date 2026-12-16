@@ -152,18 +152,13 @@ RustboroCity_EventScript_RoxanneAfterBadge::
 	release
 	end
 
-@ What beating the RUSTBORO GYM used to set, plus the temporary story trigger that MR. STONE's scene (now
-@ deleted) used to fire: WANDA and her boyfriend move into RUSTURF TUNNEL. (V14: the MR. BRINEY boat trigger
-@ is gone; he just chases PEEKO in his house.) Also used by the debug start "RB after DEVON tour".
+@ What beating the RUSTBORO GYM used to set. Also used by the debug start "RB after DEVON tour".
 RustboroCity_EventScript_SetBadgeState::
 	setflag FLAG_DEFEATED_RUSTBORO_GYM
 	setflag FLAG_BADGE01_GET
 	setvar VAR_RUSTBORO_CITY_STATE, 1
 	addvar VAR_PETALBURG_GYM_STATE, 1
 	call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
-	setflag FLAG_HIDE_ROUTE_116_WANDAS_BOYFRIEND
-	clearflag FLAG_HIDE_RUSTURF_TUNNEL_WANDAS_BOYFRIEND
-	clearflag FLAG_HIDE_RUSTURF_TUNNEL_WANDA
 	return
 
 @ After beating him WALLY steps out of line, away from the player, so the player can reach ROXANNE's stage.
@@ -354,6 +349,29 @@ RustboroCity_EventScript_NorthGateTrigger::
 RustboroCity_EventScript_NorthGateOpen::
 	end
 
+@ Scenes row 80: a guard on the road to ROUTE 116 (he fills one lane, the trigger is the other).
+RustboroCity_EventScript_EastGuard::
+	msgbox RustboroCity_Text_Route116Closed, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_EastExitTrigger::
+	goto_if_set FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+	lockall
+	applymovement LOCALID_RUSTBORO_EAST_GUARD, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox RustboroCity_Text_Route116Closed, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, Common_Movement_WalkLeft
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_EAST_GUARD, Common_Movement_FaceLeft
+	waitmovement 0
+	releaseall
+	end
+
+RustboroCity_Text_Route116Closed:
+	.string "Sorry, ROUTE 116 is closed for track\n"
+	.string "maintenance.$"
+
 @ QUEST_BIRCH_PHOTOS 3/3. Lv. 13 with two "late" moves: METAL CLAW (NINCADA learn it at Lv. 25) and DIG
 @ (Lv. 40 / TM). Won with a photo: the sprite goes, then the NOTEBOOK note, then BIRCH's call (3792).
 RustboroCity_EventScript_RedEyedNincada::
@@ -428,7 +446,7 @@ RustboroCity_EventScript_Man1HaveBadge::
 RustboroCity_EventScript_Boy2::
 	lock
 	faceplayer
-	msgbox RustboroCity_Text_MrBrineyWalksInTheTunnel, MSGBOX_DEFAULT
+	msgbox RustboroCity_Text_MrBrineyChasesPeeko, MSGBOX_DEFAULT
 	release
 	end
 
@@ -440,8 +458,8 @@ RustboroCity_EventScript_NinjaBoy::
 	msgbox RustboroCity_Text_CatchRarePokemonIfIGoToSchool, MSGBOX_SIGN
 	end
 
-RustboroCity_EventScript_TunnelSign::
-	msgbox RustboroCity_Text_TunnelNearingCompletion, MSGBOX_SIGN
+RustboroCity_EventScript_Route116Sign::
+	msgbox RustboroCity_Text_Route116Sign, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_DevonCorpSign::
@@ -670,11 +688,10 @@ RustboroCity_Text_GymLeaderIsntEasyWithFire:
 	.string "FIRE-type POKéMON don't match up\n"
 	.string "well against ROCK-type POKéMON…$"
 
-RustboroCity_Text_MrBrineyWalksInTheTunnel:
+RustboroCity_Text_MrBrineyChasesPeeko:
 	.string "The old sailor MR. BRINEY lives in\n"
 	.string "a cottage by the sea.\p"
-	.string "He goes for walks in the tunnel every\n"
-	.string "so often.$"
+	.string "He's always chasing after his PEEKO.$"
 
 RustboroCity_Text_WowYouHavePokemon:
 	.string "Wow, you have POKéMON with you, too.\p"
@@ -701,12 +718,9 @@ RustboroCity_Text_TradePokemonGrowFast:
 	.string "But if you don't have certain GYM\n"
 	.string "BADGES, it may not obey you…$"
 
-RustboroCity_Text_TunnelNearingCompletion:
-	.string "“Timesaving tunnel nearing\n"
-	.string "completion!”\p"
-	.string "…Is what it says on the sign, but\n"
-	.string "there's also a big “X” splashed\l"
-	.string "across it in red paint…$"
+RustboroCity_Text_Route116Sign:
+	.string "ROUTE 116\n"
+	.string "Hyper train line to MAUVILLE$"
 
 RustboroCity_Text_DevonCorpSign:
 	.string "DEVON CORPORATION\p"

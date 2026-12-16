@@ -433,6 +433,9 @@ extern const u8 Debug_EventScript_UnlockEvView[];
 extern const u8 Debug_EventScript_RedEyedMewtwo[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
+extern const u8 Debug_EventScript_DragonGate[];
+extern const u8 Debug_EventScript_Route116Tracks[];
+extern const u8 Debug_EventScript_HyperTrainRepairPoint[];
 extern const u8 Debug_EventScript_FakeRTCNotEnabled[];
 
 extern const u8 Debug_BerryPestsDisabled[];
@@ -610,6 +613,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_TimeMenu[] =
     { COMPOUND_STRING("Set time of day…"),  DebugAction_OpenSubMenu,        sDebugMenu_Actions_TimeMenu_TimesOfDay },
     { COMPOUND_STRING("Set weekday…"),      DebugAction_OpenSubMenuFakeRTC, sDebugMenu_Actions_TimeMenu_Weekdays },
     { COMPOUND_STRING("Set moon phase…"),   DebugAction_OpenSubMenu,        sDebugMenu_Actions_TimeMenu_MoonPhases },
+    { COMPOUND_STRING("Moon + DRAGON GATE…"), DebugAction_ExecuteScript, Debug_EventScript_DragonGate },
     { COMPOUND_STRING("Redo daily events"), DebugAction_TimeMenu_RedoDailyEvents },
     { COMPOUND_STRING("Check wall clock…"), DebugAction_ExecuteScript, PlayersHouse_2F_EventScript_CheckWallClock },
     { COMPOUND_STRING("Set wall clock…"),   DebugAction_ExecuteScript, PlayersHouse_2F_EventScript_SetWallClock },
@@ -653,6 +657,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_OpeningStart[] =
     { COMPOUND_STRING("R104 cleared"),       DebugAction_ExecuteScript, Debug_EventScript_Route104Cleared },
     { COMPOUND_STRING("RB badge challenge"), DebugAction_ExecuteScript, Debug_EventScript_RustboroBadgeChallenge },
     { COMPOUND_STRING("RB after DEVON tour"), DebugAction_ExecuteScript, Debug_EventScript_RustboroAfterTour },
+    { COMPOUND_STRING("R116 tracks"),         DebugAction_ExecuteScript, Debug_EventScript_Route116Tracks },
+    { COMPOUND_STRING("R116 phase 2 flag"),   DebugAction_ExecuteScript, Debug_EventScript_HyperTrainRepairPoint },
     { COMPOUND_STRING("After 2nd starter"), DebugAction_ExecuteScript, Debug_EventScript_AfterSecondStarter },
     { NULL }
 };

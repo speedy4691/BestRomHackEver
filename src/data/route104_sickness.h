@@ -26,7 +26,7 @@ static const struct { u8 x, y; u16 metatileId; } sRoute104AshenTiles[] =
     { 14,  8, 0x366 },
     { 15,  8, 0x367 },
     { 16,  8, 0x362 },
-    { 17,  8, 0x363 },
+    { 17,  8, 0x365 },
     { 38,  8, 0x366 },
     { 39,  8, 0x367 },
     { 10,  9, 0x362 },

@@ -1185,15 +1185,43 @@ Debug_EventScript_PetalburgWoodsGrunt::
 	waitstate
 	end
 
-@ ROUTE 104 cleared: ROUTE 104 North, just below the RUSTBORO CITY edge. Party around Lv 14; every key item so far
+@ ROUTE 104 cleared: by the DRAGON GATE on ROUTE 104 North, just below the RUSTBORO CITY edge. Party around Lv 14; every key item so far
 @ (EXP. SHARE, COMPANION ZIGZAGOON, METAL DETECTOR, WAILMER PAIL, BERRY POUCH, SUPER ROD).
 @ WOODS arc done (SLAKOTH offered, BRELOOM photographed and beaten, MAGMA GRUNT beaten, MEWTWO seen, all 4 clues),
 @ ROUTE 104 and WOODS trainers beaten. The CELEBI statue is NOT solved.
 Debug_EventScript_Route104Cleared::
 	call Debug_Route104ClearedState
-	warp MAP_ROUTE104, 20, 3
+	warp MAP_ROUTE104, 23, 4
 	waitstate
 	end
+
+@ Scenes row 78: tonight's phase, then open the DRAGON GATE, or lock it again with the orb back by the EARTH.
+@ Re-enter ROUTE 104 if you're standing on it.
+Debug_EventScript_DragonGate::
+	lockall
+	special DragonGate_BufferPhaseName
+	goto_if_set FLAG_DRAGON_GATE_OPEN, Debug_EventScript_DragonGateLock
+	msgbox Debug_Text_DragonGateOpen, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Debug_EventScript_DragonGateEnd
+	setflag FLAG_DRAGON_GATE_OPEN
+	goto Debug_EventScript_DragonGateEnd
+
+Debug_EventScript_DragonGateLock::
+	msgbox Debug_Text_DragonGateLock, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Debug_EventScript_DragonGateEnd
+	clearflag FLAG_DRAGON_GATE_OPEN
+	setvar VAR_DRAGON_GATE_ORB, 0
+Debug_EventScript_DragonGateEnd::
+	releaseall
+	end
+
+Debug_Text_DragonGateOpen:
+	.string "Tonight: {STR_VAR_1}.\n"
+	.string "DRAGON GATE: closed. Open it?$"
+
+Debug_Text_DragonGateLock:
+	.string "Tonight: {STR_VAR_1}.\n"
+	.string "DRAGON GATE: open. Lock it again?$"
 
 Debug_Route104ClearedState::
 	givemon SPECIES_MUDKIP, 14
@@ -1265,6 +1293,27 @@ Debug_EventScript_RustboroAfterTour::
 	warp MAP_RUSTBORO_CITY, 24, 22
 	waitstate
 	end
+
+@ Scenes row 80: same state as after the tour, next to the smashed track.
+Debug_EventScript_Route116Tracks::
+	call Debug_RustboroAfterTourState
+	warp MAP_ROUTE116, 31, 14
+	waitstate
+	end
+
+@ What the later story scene will call (the trigger isn't decided yet).
+Debug_EventScript_HyperTrainRepairPoint::
+	lockall
+	call Common_EventScript_HyperTrainRepairPoint
+	msgbox Debug_Text_HyperTrainRepairPoint, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_HyperTrainRepairPoint:
+	.string "Phase 2 set. ROUTE 116 cleared before:\n"
+	.string "the line is open now.\p"
+	.string "Not cleared: the crew finishes right\n"
+	.string "after the fight.$"
 
 Debug_RustboroAfterTourState::
 	call Debug_RustboroBadgeChallengeState
