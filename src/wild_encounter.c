@@ -1,4 +1,5 @@
 #include "global.h"
+#include "library.h"
 #include "petalburg_woods.h"
 #include "photography.h"
 #include "battle_setup.h"
@@ -694,6 +695,7 @@ bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, enum WildPok
             break;
 
         wildMonIndex = ChooseWildMonIndex_Land();
+        wildMonIndex = Library_BoostLandSlot(wildMonInfo, wildMonIndex); // RUSTBORO_13 bulletin sightings
         break;
     case WILD_AREA_WATER:
         if (TRY_GET_ABILITY_INFLUENCED_WILD_MON_INDEX(wildMonInfo->wildPokemon, TYPE_STEEL, ABILITY_MAGNET_PULL, &wildMonIndex, NUM_WATER_MONS_ENCOUNTER_SLOTS))

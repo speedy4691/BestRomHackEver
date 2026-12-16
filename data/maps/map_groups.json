@@ -249,7 +249,13 @@
     "RustboroCity_Flat2_2F",
     "RustboroCity_Flat2_3F",
     "RustboroCity_House3",
-    "RustboroCity_Station"
+    "RustboroCity_Station",
+    "RustboroCity_DevonCorp_Factory",
+    "RustboroCity_DevonCorp_Servers",
+    "RustboroCity_DevonCorp_Control",
+    "RustboroCity_Library",
+    "RustboroCity_ContestHall",
+    "RustboroCity_DepartmentStore"
   ],
   "gMapGroup_IndoorFortree": [
     "FortreeCity_House1",

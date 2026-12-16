@@ -1355,6 +1355,13 @@ static const struct SpriteFrameImage sPicTable_ApricornTree[] = {
     overworld_frame(gObjectEventPic_ApricornTree, 2, 2, 0),
 };
 
+#if !IS_FRLG
+// BestRomHackEver (RUSTBORO_05-06): BILL appears in Emerald too; upstream only builds his sprite for FRLG.
+static const struct SpriteFrameImage sPicTable_Bill[] = {
+    overworld_ascending_frames(gObjectEventPic_Bill, 2, 4),
+};
+#endif // !IS_FRLG
+
 #if IS_FRLG
 
 static const struct SpriteFrameImage sPicTable_RedNormal[] = {

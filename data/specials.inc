@@ -648,3 +648,8 @@ gSpecials::
 	def_special Notebook_BackfillNatures
 	def_special GetPhotographedSpeciesCountSpecial
 	def_special GetRedEyedPhotoCount
+	def_special CheckSchoolBadgeGate
+	def_special ChooseSecondStarter
+	def_special UpdateBirchPhotoQuestCount
+	def_special Library_ReadBook
+	def_special Library_ShowBulletin

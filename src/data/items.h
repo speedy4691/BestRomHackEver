@@ -14586,7 +14586,7 @@ const struct ItemInfo gItemsInfo[] =
     // BestRomHackEver Core #62: banks EXP that POKéMON can't take (src/exp_extractor.c); BAG use gives it out.
     [ITEM_EXP_EXTRACTOR] =
     {
-        .name = ITEM_NAME("Exp. Extractor"),
+        .name = ITEM_NAME("Exp. Bank"), // Key items row 11: in-game name EXP BANK (constant unchanged)
         .price = 0,
         .description = COMPOUND_STRING(
             "Stores EXP that\n"

@@ -1,4 +1,5 @@
 #include "global.h"
+#include "library.h"
 #include "companion.h"
 #include "petalburg_woods.h"
 #include "overworld.h"
@@ -903,6 +904,7 @@ void LoadMapFromCameraTransition(u8 mapGroup, u8 mapNum)
     ChooseAmbientCrySpecies();
     SetDefaultFlashLevel();
     Overworld_ClearSavedMusic();
+    Library_RecordMapVisit(); // RUSTBORO_13 bulletin: recent routes
     RunOnTransitionMapScript();
     InitMap();
     CopySecondaryTilesetToVramUsingHeap(gMapHeader.mapLayout);
@@ -973,6 +975,7 @@ static void LoadMapFromWarp(bool32 a1)
         FlagClear(FLAG_SYS_USE_FLASH);
     SetDefaultFlashLevel();
     Overworld_ClearSavedMusic();
+    Library_RecordMapVisit(); // RUSTBORO_13 bulletin: recent routes
     RunOnTransitionMapScript();
     UpdateLocationHistoryForRoamer();
     MoveAllRoamersToOtherLocationSets();

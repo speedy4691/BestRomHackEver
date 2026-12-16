@@ -1,4 +1,5 @@
 #include "global.h"
+#include "notebook.h"
 #include "photography.h"
 #include "battle_setup.h"
 #include "constants/opponents.h"
@@ -2747,6 +2748,7 @@ void CreateAbilityPopUp(enum BattlerId battler, enum Ability ability, bool32 isD
 
     if (gBattleScripting.abilityPopupOverwrite)
         ability = gBattleScripting.abilityPopupOverwrite;
+    Notebook_RecordAbility(ability); // PLAYTEST_V13 #8: a pop-up reveals the ability (NOTEBOOK ABILITIES page)
 
     if (gTestRunnerEnabled)
     {

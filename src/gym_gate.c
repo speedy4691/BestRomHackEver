@@ -20,8 +20,10 @@ struct GymGate
 
 static const struct GymGate sGymGates[] =
 {
-    { MAP_RUSTBORO_CITY_GYM,      FLAG_BADGE01_GET, 0,               15 }, // Roxanne (Level caps and gates H2)
-    { MAP_DEWFORD_TOWN_GYM,       FLAG_BADGE02_GET, FLAG_BADGE01_GET, 0 },
+    // Badge 1 has no gym door: ROXANNE withholds the badge at the trainer school instead (RUSTBORO_05,
+    // CheckSchoolBadgeGate). The RUSTBORO GYM building is the locked 8th GYM now.
+    { MAP_UNDEFINED,              FLAG_BADGE01_GET, 0,               15 }, // Roxanne (Level caps and gates H2)
+    { MAP_DEWFORD_TOWN_GYM,       FLAG_BADGE02_GET, FLAG_BADGE01_GET, 25 }, // Brawly (Level caps and gates H3)
     { MAP_MAUVILLE_CITY_GYM,      FLAG_BADGE03_GET, FLAG_BADGE02_GET, 0 },
     { MAP_LAVARIDGE_TOWN_GYM_1F,  FLAG_BADGE04_GET, FLAG_BADGE03_GET, 0 },
     // Petalburg: the story visits before badge 4 aren't gated, thanks to prevBadgeFlag.
@@ -65,7 +67,17 @@ bool32 GymGate_TryBlockWarp(u8 destMapGroup, u8 destMapNum)
     return TRUE;
 }
 
-// V1 special: puts the species count needed for the next gym not yet beaten in {STR_VAR_2} (Mom's send-off).
+// RUSTBORO_05: VAR_RESULT = TRUE once enough species are caught for ROXANNE's badge; {STR_VAR_1} = caught so far.
+u16 CheckSchoolBadgeGate(void)
+{
+    u32 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
+
+    ConvertIntToDecimalStringN(gStringVar1, caught, STR_CONV_MODE_LEFT_ALIGN, 4);
+    return caught >= sGymGates[0].speciesNeeded;
+}
+
+// Special: puts the species count needed for the next badge not yet won in {STR_VAR_2} (BIRCH after the 2nd
+// starter, Story dialogue 3800).
 void BufferNextGymGateSpecies(void)
 {
     u32 i;

@@ -355,6 +355,7 @@ static void (*const sMovementTypeCallbacks[])(struct Sprite *) =
     [MOVEMENT_TYPE_DESPAWN_OWE] = MovementType_OverworldWildEncounter_Despawn,
     [MOVEMENT_TYPE_JUMP_IN_PLACE_DOWN] = MovementType_JumpInPlace,
     [MOVEMENT_TYPE_JUMP_IN_PLACE_LEFT] = MovementType_JumpInPlace,
+    [MOVEMENT_TYPE_JUMP_IN_PLACE_RIGHT] = MovementType_JumpInPlace,
 };
 
 static const bool8 sMovementTypeHasRange[NUM_MOVEMENT_TYPES] = {
@@ -492,6 +493,7 @@ const u8 gInitialMovementTypeFacingDirections[NUM_MOVEMENT_TYPES] = {
     [MOVEMENT_TYPE_DESPAWN_OWE] = DIR_SOUTH,
     [MOVEMENT_TYPE_JUMP_IN_PLACE_DOWN] = DIR_SOUTH,
     [MOVEMENT_TYPE_JUMP_IN_PLACE_LEFT] = DIR_WEST,
+    [MOVEMENT_TYPE_JUMP_IN_PLACE_RIGHT] = DIR_EAST,
 };
 
 #include "data/object_events/object_event_graphics_info_pointers.h"
@@ -539,6 +541,10 @@ static const struct SpritePalette sObjectEventSpritePalettes[] = {
     {gObjectEventPal_Lugia,                 OBJ_EVENT_PAL_TAG_LUGIA},
     {gObjectEventPal_RubySapphireBrendan,   OBJ_EVENT_PAL_TAG_RS_BRENDAN},
     {gObjectEventPal_RubySapphireMay,       OBJ_EVENT_PAL_TAG_RS_MAY},
+#if !IS_FRLG
+    // BestRomHackEver (RUSTBORO_05-06): BILL appears in Emerald too; upstream only builds his sprite for FRLG.
+    {gObjectEventPal_NpcBlue,               OBJ_EVENT_PAL_TAG_NPC_BLUE},
+#endif // !IS_FRLG
 #if IS_FRLG
     {gObjectEventPal_PlayerFrlg,            OBJ_EVENT_PAL_TAG_PLAYER_RED},
     {gObjectEventPal_PlayerReflectionFrlg,  OBJ_EVENT_PAL_TAG_PLAYER_RED_REFLECTION},

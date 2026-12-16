@@ -25,6 +25,7 @@
 #include "constants/trainer_tower.h"
 #include "constants/items.h"
 #include "constants/moves.h"
+#include "constants/abilities.h"
 #include "config/save.h"
 
 // Prevent cross-jump optimization.
@@ -279,6 +280,16 @@ struct SaveBlock3
     // BestRomHackEver Core #66: the COMPANION slot, one struct Pokemon (100 bytes). struct Pokemon is declared
     // later than this, so it's kept as words and cast in src/companion.c. Species NONE = empty.
     u32 companionMon[25];
+    // BestRomHackEver PLAYTEST_V13 #8: abilities revealed in battle, 1 bit per ability (NOTEBOOK ABILITIES page).
+    u8 abilitiesSeen[ROUND_BITS_TO_BYTES(ABILITIES_COUNT)];
+    // BestRomHackEver RUSTBORO_13: library books read, 1 bit per enum LibraryBook (NOTEBOOK LIBRARY page).
+    u32 libraryBooksRead;
+    // BestRomHackEver RUSTBORO_13 bulletin (src/library.c): the last 3 different route maps visited
+    // (MAP_GROUP << 8 | MAP_NUM, newest first, 0 = none) and today's 3 sightings (headline first).
+    u16 recentRoutes[3];
+    u16 bulletinDay;
+    u16 bulletinMap[3];
+    u16 bulletinSpecies[3];
 #if APRICORN_TREE_COUNT > 0
     u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif

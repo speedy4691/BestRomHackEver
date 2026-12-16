@@ -93,12 +93,12 @@
 #define FLAG_RECEIVED_CELEBI_EGG        0x47 // PETALBURG_WOODS_04 step 3: took the EGG (EXEGGCUTE) from the restored CELEBI statue
 #define FLAG_METAL_DETECTOR_ON       0x48 // Core #60: the METAL DETECTOR (renamed ITEMFINDER) is switched on
 #define FLAG_RECEIVED_METAL_DETECTOR 0x49 // Core #60: GIRL_3 on ROUTE 104 gave the METAL DETECTOR
-#define FLAG_RECEIVED_EXP_EXTRACTOR  0x4A // Core #62: got the EXP EXTRACTOR (debug menu only until BILL gives it in the RUSTBORO PR)
+#define FLAG_RECEIVED_EXP_EXTRACTOR  0x4A // Core #62: got the EXP BANK (BILL, at mom's desk on the DEVON CORP tour)
 #define FLAG_CLUE_MAGMA_RED_GLOW 0x4B // NOTEBOOK clue: TEAM MAGMA (right after the WOODS MAGMA GRUNT battle)
 #define FLAG_ENABLE_CHAINSAW_GUY_MATCH_CALL 0x4C // WOODS: the woodcutter registers in the POKeNAV at the end of the MEWTWO scene
 #define FLAG_UNLOCKED_EV_VIEW 0x4D // Core #14 (playtest 2026-12-12): EVs show on the SUMMARY screen and in the POKeDEX (later PROF. BIRCH reveal)
-#define FLAG_UNUSED_0x04E    0x4E // Unused Flag
-#define FLAG_UNUSED_0x04F    0x4F // Unused Flag
+#define FLAG_DEVON_TOUR_DONE 0x4E // RUSTBORO_06: BILL's DEVON CORP tour is over (EXP BANK given); opens the north gate
+#define FLAG_RECEIVED_SECOND_STARTER 0x4F // QUEST_BIRCH_PHOTOS: BIRCH gave the 2nd starter (Story dialogue 3794)
 
 // Scripts
 #define FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL  0x50
@@ -106,8 +106,8 @@
 #define FLAG_RESCUED_BIRCH                       0x52
 #define FLAG_LEGENDARIES_IN_SOOTOPOLIS           0x53
 
-#define FLAG_UNUSED_0x054                    0x54  // Unused Flag
-#define FLAG_UNUSED_0x055                    0x55  // Unused Flag
+#define FLAG_HIDE_RUSTBORO_NINCADA           0x54  // RUSTBORO_12: red-eyed NINCADA; set at new game, cleared after the tour, set after a win with its photo
+#define FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA   0x55  // QUEST_BIRCH_PHOTOS 3/3: the red-eyed NINCADA was photographed (src/photography.c)
 
 #define FLAG_HIDE_CONTEST_POKE_BALL          0x56  // Always set after new game, object it hides is added directly
 #define FLAG_MET_RIVAL_MOM                   0x57
@@ -128,7 +128,7 @@
 #define FLAG_MOSSDEEP_GYM_SWITCH_3           0x66 //
 #define FLAG_MOSSDEEP_GYM_SWITCH_4           0x67 //
 
-#define FLAG_UNUSED_0x068                    0x68  // Unused Flag
+#define FLAG_CLUE_RUSTBORO_NINCADA           0x68  // NOTEBOOK clue: after the red-eyed NINCADA battle by the DEVON CORP fence
 
 #define FLAG_OCEANIC_MUSEUM_MET_REPORTER     0x69
 #define FLAG_RECEIVED_HM_STRENGTH            0x6A
@@ -263,7 +263,7 @@
 #define FLAG_RECEIVED_TM_ROAR                0xE7
 #define FLAG_RECEIVED_TM_GIGA_DRAIN          0xE8
 
-#define FLAG_UNUSED_0x0E9                    0xE9 // Unused Flag
+#define FLAG_DAD_MOM_TALK_DONE               0xE9 // Story dialogue 3801: DAD's talk about mom outside BIRCH's lab (after the 2nd starter)
 
 #define FLAG_RECEIVED_TM_REST                0xEA
 #define FLAG_RECEIVED_TM_ATTRACT             0xEB
@@ -468,8 +468,8 @@
 #define FLAG_REGISTERED_DRAKE                (TRAINER_REGISTERED_FLAGS_START + REMATCH_DRAKE)
 #define FLAG_REGISTERED_WALLACE              (TRAINER_REGISTERED_FLAGS_START + REMATCH_WALLACE)
 
-#define FLAG_UNUSED_0x1AA                    0x1AA // Unused Flag
-#define FLAG_UNUSED_0x1AB                    0x1AB // Unused Flag
+#define FLAG_LIBRARY_GATE_TRIED              0x1AA // RUSTBORO_13: tried the library's RESTRICTED SECTION gate (LIB_LIBRARIAN_RESTRICTED)
+#define FLAG_VISITED_RUSTBORO_LIBRARY 0x1AB // V15: been inside the RUSTBORO LIBRARY; shows the NOTEBOOK's LIBRARY page
 
 #define FLAG_DEFEATED_DEOXYS                 0x1AC
 #define FLAG_BATTLED_DEOXYS                  0x1AD
@@ -668,7 +668,7 @@
 #define FLAG_HIDDEN_ITEM_PETALBURG_CITY_GREAT_BALL           (FLAG_HIDDEN_ITEMS_START + 0x71) // 0x265, Items on maps row 367
 #define FLAG_HIDDEN_ITEM_OLDALE_TOWN_HOUSE2_LEMONADE         (FLAG_HIDDEN_ITEMS_START + 0x72) // 0x266, Items on maps row 368
 #define FLAG_HIDDEN_ITEM_ROUTE_104_MR_BRINEYS_HOUSE_BIG_PEARL (FLAG_HIDDEN_ITEMS_START + 0x73) // 0x267, Items on maps row 369
-#define FLAG_UNUSED_0x268  0x268 // Unused Flag
+#define FLAG_HIDDEN_ITEM_ROUTE_115_PROTEIN 0x268 // V15: buried in the southern beach's sand
 #define FLAG_UNUSED_0x269  0x269 // Unused Flag
 #define FLAG_UNUSED_0x26A  0x26A // Unused Flag
 #define FLAG_UNUSED_0x26B  0x26B // Unused Flag

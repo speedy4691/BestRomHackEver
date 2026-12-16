@@ -8,7 +8,7 @@
 
 // G1: caps until each badge is won, from the "Level caps and gates" tab of the content sheet.
 // partyCap: no EXP at or above it. catchCap: wild Pokémon above it can't be caught.
-// Only badge 1 is decided; the rest are expansion's placeholder values until the sheet is filled in.
+// Badges 1-2 are decided; the rest are expansion's placeholder values until the sheet is filled in.
 static const struct
 {
     u16 flag;
@@ -17,7 +17,7 @@ static const struct
 } sLevelCaps[] =
 {
     {FLAG_BADGE01_GET, 15, 15}, // Roxanne
-    {FLAG_BADGE02_GET, 19, 19}, // placeholder
+    {FLAG_BADGE02_GET, 25, 25}, // Brawly (Level caps and gates row 3, 2026-12-13; catch cap assumed the same)
     {FLAG_BADGE03_GET, 24, 24}, // placeholder
     {FLAG_BADGE04_GET, 29, 29}, // placeholder
     {FLAG_BADGE05_GET, 31, 31}, // placeholder

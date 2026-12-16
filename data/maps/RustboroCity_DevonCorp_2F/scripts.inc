@@ -1,8 +1,10 @@
 RustboroCity_DevonCorp_2F_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, RustboroCity_DevonCorp_2F_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, RustboroCity_DevonCorp_2F_OnFrame
 	.byte 0
 
 RustboroCity_DevonCorp_2F_OnTransition:
+	call_if_ne VAR_DEVON_TOUR_STATE, 4, RustboroCity_DevonCorp_2F_EventScript_HideBill
 	call_if_eq VAR_FOSSIL_RESURRECTION_STATE, 1, RustboroCity_DevonCorp_2F_EventScript_SetFossilReady
 	end
 
@@ -380,3 +382,115 @@ RustboroCity_DevonCorp_2F_Text_WhatToWorkOnNext:
 	.string "One couldn't ask for a better\n"
 	.string "environment as an engineer.$"
 
+@ RUSTBORO_06 tour stop 4: mom's desk (Story dialogue 3790). BILL gives the EXP BANK and the tour is over
+@ (FLAG_DEVON_TOUR_DONE opens the north gate and lets the red-eyed NINCADA out). The desk shows 3791.
+RustboroCity_DevonCorp_2F_EventScript_HideBill::
+	setflag FLAG_TEMP_11
+	return
+
+RustboroCity_DevonCorp_2F_OnFrame:
+	map_script_2 VAR_DEVON_TOUR_STATE, 4, RustboroCity_DevonCorp_2F_EventScript_MomsDeskTour
+	.2byte 0
+
+@ V14: The engine walks the player one step down off the stairs (2,1) on arrival, to (2,2); BILL waits one step ahead (3,2).
+@ He leads the way to the desk.
+RustboroCity_DevonCorp_2F_EventScript_MomsDeskTour::
+	lockall
+	delay 16
+	applymovement LOCALID_DEVON_2F_BILL, RustboroCity_DevonCorp_2F_Movement_BillToDesk
+	applymovement LOCALID_PLAYER, RustboroCity_DevonCorp_2F_Movement_PlayerToDesk
+	waitmovement 0
+	applymovement LOCALID_DEVON_2F_BILL, Common_Movement_WalkInPlaceFasterRight
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterLeft
+	waitmovement 0
+	msgbox RustboroCity_DevonCorp_2F_Text_BillMomsDesk, MSGBOX_DEFAULT
+	giveitem ITEM_EXP_EXTRACTOR
+	setflag FLAG_RECEIVED_EXP_EXTRACTOR
+	msgbox RustboroCity_DevonCorp_2F_Text_BillExpBank, MSGBOX_DEFAULT
+	closemessage
+	setflag FLAG_DEVON_TOUR_DONE
+	clearflag FLAG_HIDE_RUSTBORO_NINCADA
+	setvar VAR_DEVON_TOUR_STATE, 5
+	applymovement LOCALID_DEVON_2F_BILL, RustboroCity_DevonCorp_2F_Movement_BillLeave
+	waitmovement 0
+	removeobject LOCALID_DEVON_2F_BILL
+	releaseall
+	end
+
+RustboroCity_DevonCorp_2F_EventScript_MomsDesk::
+	msgbox RustboroCity_DevonCorp_2F_Text_MomsDesk, MSGBOX_SIGN
+	end
+
+@ BILL (3,2) -> (7,8), below mom's desk (6..7,7). The player trails one step behind and ends at (8,8).
+RustboroCity_DevonCorp_2F_Movement_BillToDesk:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_left
+	step_end
+
+RustboroCity_DevonCorp_2F_Movement_PlayerToDesk:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	walk_down
+	step_end
+
+@ BILL (7,8) -> the stairs down to the lobby (14,1), going round the desks on the left.
+RustboroCity_DevonCorp_2F_Movement_BillLeave:
+	walk_left
+	walk_left
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_up
+	step_end
+
+RustboroCity_DevonCorp_2F_Text_BillMomsDesk:
+	.string "BILL: And this is your mother's desk.\p"
+	.string "She's out visiting our remote\n"
+	.string "software team in FORTREE.\l"
+	.string "Busy as always!\p"
+	.string "She asked me to give you this.$"
+
+RustboroCity_DevonCorp_2F_Text_BillExpBank:
+	.string "BILL: Any EXP your POKéMON can't take\n"
+	.string "at the level cap gets saved in it, so\l"
+	.string "none of it goes to waste.\p"
+	.string "Your mother worked hard on it.\n"
+	.string "Keep it quiet for now, though.\p"
+	.string "We're announcing it to all of HOENN\n"
+	.string "very soon.\p"
+	.string "Come by anytime, {PLAYER}{KUN}.$"
+
+RustboroCity_DevonCorp_2F_Text_MomsDesk:
+	.string "The desk is neatly packed up.\p"
+	.string "A sticky note reads: FORTREE TRIP.$"

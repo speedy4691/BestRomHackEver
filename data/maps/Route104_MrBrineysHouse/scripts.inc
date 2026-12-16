@@ -2,9 +2,14 @@ Route104_MrBrineysHouse_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, Route104_MrBrineysHouse_OnTransition
 	.byte 0
 
+@ V14: from the start of the game, all the player ever sees here is MR. BRINEY chasing PEEKO round the house
+@ (they're no longer hidden at new game, and the PEEKO rescue that brought them home is gone). No boat rides for
+@ now: the vanilla sailing scripts below are unreachable until a paid ride to DEWFORD is added later.
 Route104_MrBrineysHouse_OnTransition:
 	setflag FLAG_LANDMARK_MR_BRINEY_HOUSE
-	call_if_eq VAR_BRINEY_HOUSE_STATE, 1, Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos
+	clearflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY @ saves from before V14 still have these set
+	clearflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
+	call Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos
 	call_if_set FLAG_RECEIVED_POKENAV, Route104_MrBrineysHouse_EventScript_HideRustboroRival
 	end
 
@@ -21,11 +26,8 @@ Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos::
 
 Route104_MrBrineysHouse_EventScript_Briney::
 	lock
-	faceplayer
-	call_if_unset FLAG_MR_BRINEY_SAILING_INTRO, Route104_MrBrineysHouse_EventScript_SailingIntro
-	goto_if_unset FLAG_DELIVERED_STEVEN_LETTER, Route104_MrBrineysHouse_EventScript_SailBothDeliveries
-	goto_if_unset FLAG_DELIVERED_DEVON_GOODS, Route104_MrBrineysHouse_EventScript_SailDeliverPackage
-	goto Route104_MrBrineysHouse_EventScript_WhereAreWeBound
+	msgbox Route104_MrBrineysHouse_Text_WaitUpPeeko, MSGBOX_DEFAULT
+	release
 	end
 
 Route104_MrBrineysHouse_EventScript_SailingIntro::

@@ -457,7 +457,7 @@ PetalburgCity_Text_CitySign:
 	.string "to later.”$"
 
 PetalburgCity_Text_WallyHouseSign:
-	.string "WALLY'S HOUSE$"
+	.string "WALLY's VACATION HOUSE$"
 
 PetalburgCity_Text_AreYouATrainer:
 	.string "Excuse me!\p"

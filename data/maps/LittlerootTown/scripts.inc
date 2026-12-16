@@ -46,7 +46,114 @@ LittlerootTown_OnTransition:
 	call_if_eq VAR_LITTLEROOT_RIVAL_STATE, 3, LittlerootTown_EventScript_SetRivalLeftForRoute103
 	call_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_EventScript_HideMapNamePopup
 	call_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_EventScript_LeftLabAfterDexUpgrade
+	call_if_set FLAG_DAD_SENDOFF_DONE, LittlerootTown_EventScript_SetupDadMomTalk
 	end
+
+@ Story dialogue 3801: after the 2nd starter, DAD waits outside BIRCH's lab and walks up when the player comes out.
+@ It reuses the send-off's DAD object (LOCALID_LITTLEROOT_MOM, hidden by FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE once
+@ the send-off is done), shown only for this scene. Plays once (FLAG_DAD_MOM_TALK_DONE).
+LittlerootTown_EventScript_SetupDadMomTalk::
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
+	goto_if_unset FLAG_RECEIVED_SECOND_STARTER, Common_EventScript_NopReturn
+	goto_if_set FLAG_DAD_MOM_TALK_DONE, Common_EventScript_NopReturn
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_ne VAR_0x8004, 7, Common_EventScript_NopReturn
+	goto_if_ne VAR_0x8005, 16, Common_EventScript_NopReturn
+	clearflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 10, 17
+	setobjectmovementtype LOCALID_LITTLEROOT_MOM, MOVEMENT_TYPE_FACE_LEFT
+	setvar VAR_TEMP_1, 1
+	return
+
+LittlerootTown_EventScript_DadMomTalk::
+	lockall
+	setvar VAR_TEMP_1, 0
+	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_DadWalkToLab
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
+	msgbox LittlerootTown_Text_DadMomTalk, MSGBOX_DEFAULT
+	closemessage
+	call_if_unset FLAG_ENABLE_MOM_MATCH_CALL, LittlerootTown_EventScript_RegisterDad
+	setflag FLAG_DAD_MOM_TALK_DONE
+	checkplayergender
+	goto_if_eq VAR_RESULT, FEMALE, LittlerootTown_EventScript_DadWalkHomeMay
+	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_DadWalkHomeBrendan
+	waitmovement 0
+	setvar VAR_0x8004, 5
+	goto LittlerootTown_EventScript_DadGoInside
+	end
+
+LittlerootTown_EventScript_DadWalkHomeMay::
+	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_DadWalkHomeMay
+	waitmovement 0
+	setvar VAR_0x8004, 14
+LittlerootTown_EventScript_DadGoInside::
+	setvar VAR_0x8005, 8
+	opendoor VAR_0x8004, VAR_0x8005
+	waitdooranim
+	applymovement LOCALID_LITTLEROOT_MOM, Common_Movement_WalkUp
+	waitmovement 0
+	removeobject LOCALID_LITTLEROOT_MOM
+	closedoor VAR_0x8004, VAR_0x8005
+	waitdooranim
+	releaseall
+	end
+
+@ DAD's POKéNAV entry is the vanilla MOM slot renamed DAD (src/pokenav_match_call_data.c). Skipped if he's in already.
+LittlerootTown_EventScript_RegisterDad::
+	delay 30
+	playfanfare MUS_REGISTER_MATCH_CALL
+	msgbox LittlerootTown_Text_RegisteredDad, MSGBOX_DEFAULT
+	waitfanfare
+	closemessage
+	delay 30
+	setflag FLAG_ENABLE_MOM_MATCH_CALL
+	return
+
+LittlerootTown_Movement_DadWalkToLab:
+	walk_left
+	walk_left
+	step_end
+
+@ V14: DAD goes home (he used to walk east into an NPC). From (8,17) round the east side of the lab to the doorstep of the
+@ player's house: BRENDAN's (5,9) for a boy, MAY's (14,9) for a girl; the door is right above it.
+LittlerootTown_Movement_DadWalkHomeBrendan:
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_in_place_faster_up
+	step_end
+
+LittlerootTown_Movement_DadWalkHomeMay:
+	walk_right
+	walk_right
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_up
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_in_place_faster_up
+	step_end
 
 LittlerootTown_EventScript_LeftLabAfterDexUpgrade::
 	setvar VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 3
@@ -105,6 +212,7 @@ LittlerootTown_OnFrame:
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 1, LittlerootTown_EventScript_StepOffTruckMale
 	map_script_2 VAR_LITTLEROOT_INTRO_STATE, 2, LittlerootTown_EventScript_StepOffTruckFemale
 	map_script_2 VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_EventScript_BeginDexUpgradeScene
+	map_script_2 VAR_TEMP_1, 1, LittlerootTown_EventScript_DadMomTalk
 	.2byte 0
 
 LittlerootTown_EventScript_StepOffTruckMale::
@@ -904,7 +1012,7 @@ LittlerootTown_EventScript_PlayBrendanMusic::
 	playbgm MUS_ENCOUNTER_BRENDAN, TRUE
 	return
 
-@ Opening 08: Dad's send-off (content sheet, Necessary Interactions K1-K6, N1, N3). Replaces the Running
+@ Opening 08: Dad's send-off (content sheet, Necessary Interactions K1-K6, N1). Replaces the Running
 @ Shoes scene; running is on by default, so no shoes. Plays once: VAR_LITTLEROOT_TOWN_STATE goes 3 -> 4 after it.
 @ The only place the player gets these key items. Dad heals the party before his closing line (K6).
 LittlerootTown_EventScript_GiveRunningShoes::
@@ -917,11 +1025,9 @@ LittlerootTown_EventScript_GiveRunningShoes::
 	giveitem ITEM_ACRO_BIKE
 	msgbox LittlerootTown_Text_MomInfiniteRepel, MSGBOX_DEFAULT
 	giveitem ITEM_INFINITE_REPEL
-	@ The numbers come from the cap table (src/caps.c) and the gym gate table (src/gym_gate.c).
+	@ The number comes from the cap table (src/caps.c). The 15-species rule moved to BIRCH and the rival (N3).
 	special BufferCurrentLevelCap
 	msgbox LittlerootTown_Text_MomLevelCap, MSGBOX_DEFAULT
-	special BufferNextGymGateSpecies
-	msgbox LittlerootTown_Text_MomGymGate, MSGBOX_DEFAULT
 	msgbox LittlerootTown_Text_DadHealBeforeYouGo, MSGBOX_DEFAULT
 	closemessage
 	call Common_EventScript_OutOfCenterPartyHeal
@@ -986,14 +1092,6 @@ LittlerootTown_Text_MomLevelCap:
 	.string "earn ROXANNE's badge.\p"
 	.string "Wild POKéMON stronger than that won't\n"
 	.string "let you catch them yet, either!$"
-
-@ {STR_VAR_2} = species needed for the next gym (src/gym_gate.c).
-LittlerootTown_Text_MomGymGate:
-	.string "DAD: And GYM LEADERS only accept\n"
-	.string "trainers who've done their research.\p"
-	.string "Catch at least {STR_VAR_2} different kinds\n"
-	.string "of POKéMON before you visit\l"
-	.string "ROXANNE's GYM!$"
 
 LittlerootTown_Text_DadHealBeforeYouGo:
 	.string "DAD: Let me heal you before you set\n"
@@ -1104,3 +1202,22 @@ LittlerootTown_Text_BrendanWon:
 	.string "I'm sure you'll have some new tricks up\n"
 	.string "your sleeve when we see each other\l"
 	.string "again.$"
+
+@ Story dialogue 3801.
+LittlerootTown_Text_DadMomTalk:
+	.string "DAD: {PLAYER}! There you are.\p"
+	.string "Did you see your mom in RUSTBORO?\p"
+	.string "…\p"
+	.string "DAD: Dang, I thought she was done with\n"
+	.string "those work trips…\p"
+	.string "Has she sent you any messages?\p"
+	.string "She can send them through the DEVON\n"
+	.string "CORP servers to the PC in any POKéMON\l"
+	.string "CENTER.\p"
+	.string "Check one next time you're at a POKéMON\n"
+	.string "CENTER.\p"
+	.string "And call me if you hear anything\n"
+	.string "about her.$"
+
+LittlerootTown_Text_RegisteredDad:
+	.string "Registered DAD in the POKéNAV.$"
