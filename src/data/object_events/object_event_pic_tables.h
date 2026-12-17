@@ -1362,6 +1362,11 @@ static const struct SpriteFrameImage sPicTable_Bill[] = {
 };
 #endif // !IS_FRLG
 
+// BestRomHackEver: FireRed sprite used in this hack, so it must stay outside the IS_FRLG block below.
+static const struct SpriteFrameImage sPicTable_WorkerM[] = {
+    overworld_ascending_frames(gObjectEventPic_WorkerM, 2, 4),
+};
+
 #if IS_FRLG
 
 static const struct SpriteFrameImage sPicTable_RedNormal[] = {
@@ -1534,10 +1539,6 @@ static const struct SpriteFrameImage sPicTable_Woman2Frlg[] = {
 
 static const struct SpriteFrameImage sPicTable_OldMan1[] = {
     overworld_ascending_frames(gObjectEventPic_OldMan1, 2, 4),
-};
-
-static const struct SpriteFrameImage sPicTable_WorkerM[] = {
-    overworld_ascending_frames(gObjectEventPic_WorkerM, 2, 4),
 };
 
 static const struct SpriteFrameImage sPicTable_WorkerF[] = {

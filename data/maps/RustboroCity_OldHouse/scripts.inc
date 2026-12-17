@@ -1,4 +1,4 @@
-@ The player's old house (Scenes row 86), empty and for sale. The loose floorboard is a placeholder for a later clue
+@ The player's old house (Scenes row 86), empty and for sale. The loose floorboard (2F, the bedroom) is a placeholder for a later clue
 @ (Story dialogue 3860).
 RustboroCity_OldHouse_MapScripts::
 	.byte 0

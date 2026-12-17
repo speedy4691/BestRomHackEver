@@ -349,6 +349,9 @@ static const struct { u16 map; enum Item item; u32 price; } sMapItemPrices[] =
     { MAP_RUSTBORO_CITY, ITEM_RARE_CANDY, 4500 }, // the DEVON CORP seller by HQ
 };
 
+// BestRomHackEver Scenes row 90: one price for every TM, in every shop.
+#define TM_SHOP_PRICE 20000
+
 static u32 GetShopItemPrice(enum Item item)
 {
     u32 i, map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
@@ -358,6 +361,8 @@ static u32 GetShopItemPrice(enum Item item)
         if (sMapItemPrices[i].map == map && sMapItemPrices[i].item == item)
             return sMapItemPrices[i].price;
     }
+    if (GetItemPocket(item) == POCKET_TM_HM)
+        return TM_SHOP_PRICE;
     return GetItemPrice(item);
 }
 
