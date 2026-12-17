@@ -655,4 +655,5 @@ gSpecials::
 	def_special DragonGate_IsLockedToday
 	def_special PinkSlip_TakeRandomMon
 	def_special DragonGate_BufferPhaseName
+	def_special Tides_BufferDebugInfo
 	def_special Library_ShowBulletin

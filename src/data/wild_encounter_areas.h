@@ -12,6 +12,8 @@
 
 static const struct WildEncounterArea sWildEncounterAreas[] =
 {
+    // TIDE FLATS on ROUTE 104's SOUTH beach: only the sand uncovered at low tide. Encounters rows 2086-2097. Before ROUTE 104 SOUTH.
+    { MAP_GROUP(MAP_ROUTE104), MAP_NUM(MAP_ROUTE104), 8, 55, 30, 78, &gRoute104_TideFlats_LandMonsInfo, NULL, NULL, .tideFlats = TRUE },
     // ROUTE 104 SOUTH: from PETALBURG up to the WOODS' south entrances (rows 38 and 42). Encounters rows 68-79.
     { MAP_GROUP(MAP_ROUTE104), MAP_NUM(MAP_ROUTE104), 0, 35, 39, 79, &gRoute104_South_LandMonsInfo, NULL, NULL },
     // DRAGON GRASS (Scenes RUSTBORO dragon patch): the tall grass at x 10-15, y 0-6 behind the DRAGON GATE (x 16), around
