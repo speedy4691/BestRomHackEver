@@ -444,13 +444,6 @@ RustboroCity_EventScript_GymDoor::
 	msgbox RustboroCity_Text_GymLocked, MSGBOX_SIGN
 	end
 
-RustboroCity_EventScript_FatMan::
-	lock
-	faceplayer
-	msgbox RustboroCity_Text_WeShortenItToDevon, MSGBOX_DEFAULT
-	release
-	end
-
 RustboroCity_EventScript_DevonEmployee2::
 	lock
 	faceplayer
@@ -698,12 +691,6 @@ RustboroCity_Text_GymSign:
 RustboroCity_Text_GymLocked:
 	.string "It's locked.$"
 
-RustboroCity_Text_WeShortenItToDevon:
-	.string "The DEVON CORPORATION…\n"
-	.string "We all just shorten it to DEVON.\p"
-	.string "That company makes all sorts of\n"
-	.string "convenient products.$"
-
 RustboroCity_Text_HaveYouChallengedGym:
 	.string "Have you taken the POKéMON GYM\n"
 	.string "challenge?\p"
@@ -817,7 +804,7 @@ RustboroCity_EventScript_SetRareBerries::
 	setberrytree BERRY_TREE_RUSTBORO_ENIGMA, BERRY_ID_ENIGMA, BERRY_STAGE_BERRIES
 	return
 
-@ She runs from the manor door (32,13) to the tile above the player, then goes back in.
+@ She walks from the manor door (32,13) to the tile above the player, then goes back in.
 RustboroCity_EventScript_RareBerry::
 	lockall
 	getplayerxy VAR_0x8004, VAR_0x8005
@@ -919,21 +906,21 @@ RustboroCity_EventScript_WifeReturns8::
 	return
 
 RustboroCity_Movement_WifeRun8:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun7:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun6:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun5:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun4:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun3:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun2:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun1:
-	walk_faster_right
+	walk_right
 	walk_in_place_faster_down
 	step_end
 
@@ -1055,8 +1042,7 @@ RustboroCity_Pokemart_DevonCandySeller:
 	pokemartlistend
 
 RustboroCity_Text_DevonCandySeller:
-	.string "DEVON EMPLOYEE: RARE CANDIES, fresh\n"
-	.string "from the factory!\p"
+	.string "RARE CANDIES, fresh from the factory!\p"
 	.string "The MART adds its own markup. Buy from\n"
 	.string "me, and I'll cut you a deal.$"
 
@@ -1120,3 +1106,21 @@ RustboroCity_Text_ScottExplain:
 	.string "FALSE SWIPE always leaves the foe with\n"
 	.string "at least 1 HP.\p"
 	.string "See you around, {PLAYER}!$"
+
+@ ---------------------------------------------------------------- Stairs in houses without an upper floor yet (Scenes row 88)
+@ Story dialogue 3866. House4 uses line B, Flat3 line C; line A ("Sorry, upstairs is private.") is for the next house.
+RustboroCity_EventScript_StairsBlockerB::
+	msgbox RustboroCity_Text_StairsBlockerB, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_StairsBlockerC::
+	msgbox RustboroCity_Text_StairsBlockerC, MSGBOX_NPC
+	end
+
+RustboroCity_Text_StairsBlockerB:
+	.string "My kids are asleep up there. Please keep\n"
+	.string "it down.$"
+
+RustboroCity_Text_StairsBlockerC:
+	.string "That's my roommate's floor. He doesn't\n"
+	.string "like visitors.$"

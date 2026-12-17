@@ -50,14 +50,52 @@ enum PhotoGrade GetPhotoGrade(enum Species species)
     return (gSaveBlock3Ptr->photoGrades[species / 4] >> ((species % 4) * 2)) & 3;
 }
 
+// Species counts by grade, kept up to date as grades are saved, so nobody has to search the whole POKéDEX to ask for them.
+EWRAM_DATA static u16 sPhotographedSpecies = 0;
+EWRAM_DATA static u16 sAmazingSpecies = 0;
+
+// Forms don't count, only the species the National Pokédex number stands for.
+static bool32 IsCountedSpecies(enum Species species)
+{
+    enum NationalDexOrder dexNum = SpeciesToNationalPokedexNum(species);
+
+    return dexNum != NATIONAL_DEX_NONE && dexNum <= NATIONAL_DEX_COUNT && NationalPokedexNumToSpecies(dexNum) == species;
+}
+
+// When a save is loaded or a new game starts: the only full count.
+void CountPhotoGrades(void)
+{
+    enum Species species;
+
+    sPhotographedSpecies = 0;
+    sAmazingSpecies = 0;
+    for (species = 1; species < NUM_SPECIES; species++)
+    {
+        enum PhotoGrade grade = GetPhotoGrade(species);
+
+        if (grade == PHOTO_GRADE_NONE || !IsCountedSpecies(species))
+            continue;
+        sPhotographedSpecies++;
+        if (grade == PHOTO_GRADE_AMAZING)
+            sAmazingSpecies++;
+    }
+}
+
 // Overwrites the grade (debug). Gameplay uses TryUpgradePhotoGrade.
 void SetPhotoGrade(enum Species species, enum PhotoGrade grade)
 {
     u32 shift = (species % 4) * 2;
+    enum PhotoGrade old = GetPhotoGrade(species);
+
     if (species == SPECIES_NONE || species >= NUM_SPECIES)
         return;
     gSaveBlock3Ptr->photoGrades[species / 4] &= ~(3 << shift);
     gSaveBlock3Ptr->photoGrades[species / 4] |= (grade & 3) << shift;
+    if (IsCountedSpecies(species))
+    {
+        sPhotographedSpecies += (grade != PHOTO_GRADE_NONE) - (old != PHOTO_GRADE_NONE);
+        sAmazingSpecies += (grade == PHOTO_GRADE_AMAZING) - (old == PHOTO_GRADE_AMAZING);
+    }
 }
 
 // A better photo upgrades the stored grade; a worse one never downgrades it.
@@ -72,14 +110,7 @@ bool32 TryUpgradePhotoGrade(enum Species species, enum PhotoGrade grade)
 // Species with any photo grade (National Pokédex), shown in the Pokédex and used by SCOTT's EXP. SHARE gate.
 u32 GetPhotographedSpeciesCount(void)
 {
-    u32 dexNum, count = 0;
-
-    for (dexNum = 1; dexNum < NATIONAL_DEX_COUNT + 1; dexNum++)
-    {
-        if (GetPhotoGrade(NationalPokedexNumToSpecies(dexNum)) != PHOTO_GRADE_NONE)
-            count++;
-    }
-    return count;
+    return sPhotographedSpecies;
 }
 
 // specialvar: Petalburg 04 (SCOTT).
@@ -91,14 +122,7 @@ u16 GetPhotographedSpeciesCountSpecial(void)
 // specialvar: RUSTBORO (SCOTT's TM, Scenes row 85): species with an AMAZING photo.
 u16 GetAmazingSpeciesCountSpecial(void)
 {
-    u32 dexNum, count = 0;
-
-    for (dexNum = 1; dexNum < NATIONAL_DEX_COUNT + 1; dexNum++)
-    {
-        if (GetPhotoGrade(NationalPokedexNumToSpecies(dexNum)) == PHOTO_GRADE_AMAZING)
-            count++;
-    }
-    return count;
+    return sAmazingSpecies;
 }
 
 // BIRCH's red-eyed photo quest: one flag per red-eyed story POKéMON, set by its first counted shot (TakePhoto).
@@ -144,6 +168,7 @@ u16 GetRedEyedPhotoCount(void)
 void ClearAllPhotoGrades(void)
 {
     memset(gSaveBlock3Ptr->photoGrades, 0, sizeof(gSaveBlock3Ptr->photoGrades));
+    CountPhotoGrades();
 }
 
 const u8 *GetPhotoGradeName(enum PhotoGrade grade)

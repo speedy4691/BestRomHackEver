@@ -679,9 +679,9 @@
 #define FLAG_RECEIVED_TM_FALSE_SWIPE  0x270 // Scenes row 85: SCOTT in RUSTBORO; also hides him
 #define FLAG_HIDDEN_ITEM_ROUTE_104_STAR_PIECE  0x271 // Scenes row 88: on the second row of sand, spring tides only
 #define FLAG_HIDDEN_ITEM_ROUTE_104_BIG_PEARL  0x272 // Scenes row 88: on the second row of sand, spring tides only
-#define FLAG_UNUSED_0x273  0x273 // Unused Flag
-#define FLAG_UNUSED_0x274  0x274 // Unused Flag
-#define FLAG_UNUSED_0x275  0x275 // Unused Flag
+#define FLAG_BIRCH_METEOR_FALLS_CALL  0x273 // Story dialogue 3864: BIRCH called at METEOR FALLS before DAD's talk
+#define FLAG_READ_MOM_MAIL_01  0x274 // Story dialogue 3867: MOM's first message on the PC
+#define FLAG_DAD_CALL_MOM_MAIL_01  0x275 // Story dialogue 3868: DAD called after MOM's first message
 #define FLAG_UNUSED_0x276  0x276 // Unused Flag
 #define FLAG_UNUSED_0x277  0x277 // Unused Flag
 #define FLAG_UNUSED_0x278  0x278 // Unused Flag

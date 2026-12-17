@@ -5044,7 +5044,7 @@ const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_OldMan1 = {
 
 const struct ObjectEventGraphicsInfo gObjectEventGraphicsInfo_WorkerM = {
     .tileTag = TAG_NONE,
-    .paletteTag = OBJ_EVENT_PAL_TAG_NPC_WHITE,
+    .paletteTag = OBJ_EVENT_PAL_TAG_NPC_4, // BestRomHackEver: the DEVON EMPLOYEE, in a blue uniform
     .reflectionPaletteTag = OBJ_EVENT_PAL_TAG_NONE,
     .size = 256,
     .width = 16,

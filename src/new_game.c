@@ -29,6 +29,7 @@
 #include "mail.h"
 #include "battle_records.h"
 #include "item.h"
+#include "photography.h"
 #include "pokedex.h"
 #include "apprentice.h"
 #include "frontier_util.h"
@@ -236,6 +237,7 @@ void NewGameInitData(void)
     ClearFollowerNPCData();
     // Roadmap R2: National Pokédex from the start so non-Hoenn species are listed and counted.
     EnableNationalPokedex();
+    CountPhotoGrades();
 }
 
 static void ResetMiniGamesRecords(void)

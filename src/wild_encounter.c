@@ -1258,8 +1258,10 @@ bool8 IsWildLevelAllowedByRepel(u8 wildLevel)
 {
     u8 i;
 
-    // Infinite Repel (key item) works like a Repel with no step limit.
-    if (!REPEL_STEP_COUNT && !FlagGet(FLAG_INFINITE_REPEL))
+    // Infinite Repel (key item) keeps every random wild POKéMON away, whatever its level. Fishing doesn't ask here.
+    if (FlagGet(FLAG_INFINITE_REPEL))
+        return FALSE;
+    if (!REPEL_STEP_COUNT)
         return TRUE;
 
     for (i = 0; i < PARTY_SIZE; i++)

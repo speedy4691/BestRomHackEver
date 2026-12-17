@@ -293,6 +293,13 @@ gStdScripts_End::
 	.include "data/maps/RustboroCity_Flat3/scripts.inc"
 	.include "data/maps/RustboroCity_ContestHall/scripts.inc"
 	.include "data/maps/RustboroCity_DepartmentStore/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_2F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_3F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_4F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_5F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStoreRooftop/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStoreElevator/scripts.inc"
+	.include "data/maps/RustboroCity_OldHouse_2F/scripts.inc"
 	.include "data/maps/FortreeCity_House1/scripts.inc"
 	.include "data/maps/FortreeCity_Gym/scripts.inc"
 	.include "data/maps/FortreeCity_PokemonCenter_1F/scripts.inc"
@@ -1178,6 +1185,7 @@ EventScript_SetBrineyLocation_Route109::
 	.include "data/scripts/obtain_item.inc"
 	.include "data/scripts/record_mix.inc"
 	.include "data/scripts/pc.inc"
+	.include "data/scripts/pc_messages.inc"
 	.include "data/scripts/move_relearner.inc"
 
 @ scripts/notices.inc? signs.inc? See comment about text/notices.inc
