@@ -4,7 +4,7 @@
 
 static const struct TideBeach sTideBeaches[] =
 {
-    { MAP_ROUTE104, 8, 55, 30, 78 }, // the SOUTH beach, from just below the dock
+    { MAP_ROUTE104, 8, 55, 30, 78, .wetMetatiles = 0x3B8 }, // the SOUTH beach, from just below the dock
 };
 
 // Rocks in the sea (gTileset_General).
@@ -16,6 +16,13 @@ static const struct { u16 first, last; } sSeaRockMetatiles[] =
     { 0x17B, 0x17E },
     { 0x182, 0x184 },
 };
+
+// Wet (darker) versions of the beach, 25 in a row starting at .wetMetatiles in the map's secondary tileset. They are the
+// same tiles drawn with a darker sand palette (gTileset_Rustboro: palette 7, colors 11-14). 0 = the uncovered sand looks dry.
+#define WET_SHORE      0  // sWetShoreMetatiles, the sea's edge next to wet sand
+#define WET_SAND       9  // sWetSandMetatiles
+#define WET_DRY_EDGE   13 // sWetShoreMetatiles again: the high-tide line, dry sand's edge on wet sand
+#define WET_DRY_N_EDGE 22 // sWetSandMetatiles without the first: the high-tide line on a north shore
 
 // gTileset_General's beach. The shoreline is drawn on the sea tiles, except to the north, where it's on the sand.
 // "LAND_E" = the sand is to the east of this sea tile.
@@ -36,3 +43,15 @@ static const struct { u16 first, last; } sSeaRockMetatiles[] =
 
 #define TIDE_ELEVATION_WATER 1
 #define TIDE_ELEVATION_SAND  3
+
+static const u16 sWetShoreMetatiles[] =
+{
+    METATILE_TIDE_WATER_LAND_E_TOP, METATILE_TIDE_WATER_LAND_E, METATILE_TIDE_WATER_LAND_NE,
+    METATILE_TIDE_WATER_LAND_N, METATILE_TIDE_WATER_LAND_NW, METATILE_TIDE_WATER_LAND_W,
+    METATILE_TIDE_WATER_LAND_W_TOP, METATILE_TIDE_WATER_LAND_N_E, METATILE_TIDE_WATER_LAND_N_W,
+};
+
+static const u16 sWetSandMetatiles[] =
+{
+    METATILE_TIDE_SAND, METATILE_TIDE_SAND_N_EDGE, METATILE_TIDE_SAND_NW_CORNER, METATILE_TIDE_SAND_NE_CORNER,
+};

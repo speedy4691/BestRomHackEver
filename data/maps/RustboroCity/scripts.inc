@@ -1057,8 +1057,8 @@ RustboroCity_Pokemart_DevonCandySeller:
 RustboroCity_Text_DevonCandySeller:
 	.string "DEVON EMPLOYEE: RARE CANDIES, fresh\n"
 	.string "from the factory!\p"
-	.string "Cheaper than the MART? Ha, no. But\n"
-	.string "they're right here.$"
+	.string "The MART adds its own markup. Buy from\n"
+	.string "me, and I'll cut you a deal.$"
 
 @ Story dialogue 3856-3857: the TM for 15 species with an AMAZING photo grade. His hide flag is the gift flag.
 RustboroCity_EventScript_Scott::

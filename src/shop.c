@@ -346,7 +346,7 @@ static const enum Item sShopItemsListDummy[] = { ITEM_NONE };
 // BestRomHackEver Scenes row 85: items sold at their own price on one map (everywhere else: the item's normal price).
 static const struct { u16 map; enum Item item; u32 price; } sMapItemPrices[] =
 {
-    { MAP_RUSTBORO_CITY, ITEM_RARE_CANDY, 4800 }, // the DEVON CORP seller by HQ
+    { MAP_RUSTBORO_CITY, ITEM_RARE_CANDY, 4500 }, // the DEVON CORP seller by HQ
 };
 
 static u32 GetShopItemPrice(enum Item item)
