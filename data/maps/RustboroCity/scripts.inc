@@ -2,8 +2,7 @@
 @ Trainer school court (RUSTBORO_02-05): the fenced court is only reachable through the school's back door
 @ (the red door in its north wall, warp 13). MAY/BRENDAN (on deck) walks up and battles the player on entry, then WALLY, then ROXANNE gives the STONE BADGE if 15+
 @ species are caught. BILL then walks the player to DEVON CORP HQ (VAR_RUSTBORO_SCHOOL_STATE 2) for the tour
-@ (RustboroCity_DevonCorp_* maps). North gate (RUSTBORO_12): a DEVON GUARD blocks ROUTE 115 until the tour is
-@ done; then the red-eyed NINCADA (QUEST_BIRCH_PHOTOS 3/3) jumps in place at DEVON CORP HQ's north-west corner (19,8).
+@ (RustboroCity_DevonCorp_* maps). After the tour the red-eyed NINCADA (QUEST_BIRCH_PHOTOS 3/3) jumps in place at DEVON CORP HQ's north-west corner (19,8).
 RustboroCity_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, RustboroCity_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, RustboroCity_OnFrame
@@ -16,6 +15,8 @@ RustboroCity_MapScripts::
 RustboroCity_OnTransition:
 	setflag FLAG_VISITED_RUSTBORO_CITY
 	call Common_EventScript_SetupRivalGfxId
+	call RustboroCity_EventScript_SetNincadaBlocker
+	call RustboroCity_EventScript_SetRareBerries
 	call_if_ne VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_HideBill
 	call_if_eq VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_SetBillWalkPos
 	call_if_eq VAR_RUSTBORO_SCHOOL_STATE, 0, RustboroCity_EventScript_CheckCourtEntry
@@ -327,24 +328,44 @@ RustboroCity_Movement_WalkUp15:
 	walk_up
 	step_end
 
-@ ---------------------------------------------------------------- north gate (RUSTBORO_12)
-RustboroCity_EventScript_GateGuard::
-	msgbox RustboroCity_Text_ClosedForTesting, MSGBOX_NPC
+@ ---------------------------------------------------------------- exit to ROUTE 115 (Scenes row 82 (3))
+@ Open until the DEVON tour. Then a DEVON EMPLOYEE turns the player back until the red-eyed NINCADA is beaten.
+RustboroCity_EventScript_SetNincadaBlocker::
+	setflag FLAG_TEMP_12
+	goto_if_unset FLAG_DEVON_TOUR_DONE, Common_EventScript_NopReturn
+	call_if_set FLAG_HIDE_RUSTBORO_NINCADA, RustboroCity_EventScript_SetNincadaDefeated @ saves from before this flag
+	goto_if_set FLAG_DEFEATED_RUSTBORO_NINCADA, Common_EventScript_NopReturn
+	clearflag FLAG_TEMP_12
+	return
+
+RustboroCity_EventScript_SetNincadaDefeated::
+	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
+	return
+
+RustboroCity_EventScript_NincadaBlocker::
+	msgbox RustboroCity_Text_NincadaRanPast, MSGBOX_NPC
 	end
 
-RustboroCity_EventScript_NorthGateTrigger::
-	goto_if_set FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+RustboroCity_EventScript_NincadaBlockerTrigger::
+	goto_if_unset FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+	goto_if_set FLAG_DEFEATED_RUSTBORO_NINCADA, RustboroCity_EventScript_NorthGateOpen
 	lockall
-	applymovement LOCALID_RUSTBORO_GATE_GUARD, Common_Movement_FacePlayer
+	applymovement LOCALID_RUSTBORO_NINCADA_BLOCKER, Common_Movement_FacePlayer
 	waitmovement 0
-	msgbox RustboroCity_Text_ClosedForTesting, MSGBOX_DEFAULT
+	msgbox RustboroCity_Text_NincadaRanPast, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
 	waitmovement 0
-	applymovement LOCALID_RUSTBORO_GATE_GUARD, Common_Movement_FaceDown
+	applymovement LOCALID_RUSTBORO_NINCADA_BLOCKER, Common_Movement_FaceDown
 	waitmovement 0
 	releaseall
 	end
+
+@ Story dialogue 3816.
+RustboroCity_Text_NincadaRanPast:
+	.string "DEVON EMPLOYEE: Holy crap, that\n"
+	.string "NINCADA just ran right past me toward\l"
+	.string "HQ! Help!$"
 
 RustboroCity_EventScript_NorthGateOpen::
 	end
@@ -389,6 +410,8 @@ RustboroCity_EventScript_RedEyedNincada::
 	dowildbattle
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, RustboroCity_EventScript_RedEyedNincadaStays
+	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
+	removeobject LOCALID_RUSTBORO_NINCADA_BLOCKER
 	goto_if_unset FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA, RustboroCity_EventScript_RedEyedNincadaStays
 	setflag FLAG_HIDE_RUSTBORO_NINCADA
 	removeobject LOCALID_RUSTBORO_NINCADA
@@ -629,10 +652,6 @@ RustboroCity_Text_BillWalkToHQ:
 	.string "made right here in RUSTBORO.$"
 
 @ Access gates (RUSTBORO_12), VINNY-style push-back.
-RustboroCity_Text_ClosedForTesting:
-	.string "DEVON GUARD: Sorry, this area is\n"
-	.string "closed for testing.$"
-
 @ Story dialogue 3792.
 RustboroCity_Text_BirchNincadaCall:
 	.string "… … … … … …\n"
@@ -754,3 +773,178 @@ RustboroCity_Text_YouCanHave2On2Battle:
 	.string "Don't you think it'd be cool if you\n"
 	.string "could beat two TRAINERS by yourself?$"
 
+@ ---------------------------------------------------------------- OAK's WIFE's BERRY patch (Scenes row 82 (5))
+@ For show: the plants can only be reached from the path north of them (y 14), and every one runs this script.
+RustboroCity_EventScript_SetRareBerries::
+	setflag FLAG_TEMP_13 @ OAK's WIFE is indoors
+	setberrytree BERRY_TREE_RUSTBORO_LIECHI, BERRY_ID_LIECHI, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_GANLON, BERRY_ID_GANLON, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_SALAC, BERRY_ID_SALAC, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_PETAYA, BERRY_ID_PETAYA, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_APICOT, BERRY_ID_APICOT, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_LANSAT, BERRY_ID_LANSAT, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_STARF, BERRY_ID_STARF, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_ENIGMA, BERRY_ID_ENIGMA, BERRY_STAGE_BERRIES
+	return
+
+@ She runs from the manor door (32,13) to the tile above the player, then goes back in.
+RustboroCity_EventScript_RareBerry::
+	lockall
+	getplayerxy VAR_0x8004, VAR_0x8005
+	playse SE_DOOR
+	addobject LOCALID_RUSTBORO_OAKS_WIFE
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, Common_Movement_ExclamationMark
+	waitmovement 0
+	call_if_eq VAR_0x8004, 33, RustboroCity_EventScript_WifeRuns1
+	call_if_eq VAR_0x8004, 34, RustboroCity_EventScript_WifeRuns2
+	call_if_eq VAR_0x8004, 35, RustboroCity_EventScript_WifeRuns3
+	call_if_eq VAR_0x8004, 36, RustboroCity_EventScript_WifeRuns4
+	call_if_eq VAR_0x8004, 37, RustboroCity_EventScript_WifeRuns5
+	call_if_eq VAR_0x8004, 38, RustboroCity_EventScript_WifeRuns6
+	call_if_eq VAR_0x8004, 39, RustboroCity_EventScript_WifeRuns7
+	call_if_eq VAR_0x8004, 40, RustboroCity_EventScript_WifeRuns8
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	msgbox RustboroCity_Text_OaksWife, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, RustboroCity_Movement_ShooedAway
+	waitmovement 0
+	call_if_eq VAR_0x8004, 33, RustboroCity_EventScript_WifeReturns1
+	call_if_eq VAR_0x8004, 34, RustboroCity_EventScript_WifeReturns2
+	call_if_eq VAR_0x8004, 35, RustboroCity_EventScript_WifeReturns3
+	call_if_eq VAR_0x8004, 36, RustboroCity_EventScript_WifeReturns4
+	call_if_eq VAR_0x8004, 37, RustboroCity_EventScript_WifeReturns5
+	call_if_eq VAR_0x8004, 38, RustboroCity_EventScript_WifeReturns6
+	call_if_eq VAR_0x8004, 39, RustboroCity_EventScript_WifeReturns7
+	call_if_eq VAR_0x8004, 40, RustboroCity_EventScript_WifeReturns8
+	waitmovement 0
+	playse SE_DOOR
+	removeobject LOCALID_RUSTBORO_OAKS_WIFE
+	releaseall
+	end
+
+RustboroCity_EventScript_WifeRuns1::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun1
+	return
+
+RustboroCity_EventScript_WifeReturns1::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn1
+	return
+
+RustboroCity_EventScript_WifeRuns2::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun2
+	return
+
+RustboroCity_EventScript_WifeReturns2::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn2
+	return
+
+RustboroCity_EventScript_WifeRuns3::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun3
+	return
+
+RustboroCity_EventScript_WifeReturns3::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn3
+	return
+
+RustboroCity_EventScript_WifeRuns4::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun4
+	return
+
+RustboroCity_EventScript_WifeReturns4::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn4
+	return
+
+RustboroCity_EventScript_WifeRuns5::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun5
+	return
+
+RustboroCity_EventScript_WifeReturns5::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn5
+	return
+
+RustboroCity_EventScript_WifeRuns6::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun6
+	return
+
+RustboroCity_EventScript_WifeReturns6::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn6
+	return
+
+RustboroCity_EventScript_WifeRuns7::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun7
+	return
+
+RustboroCity_EventScript_WifeReturns7::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn7
+	return
+
+RustboroCity_EventScript_WifeRuns8::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun8
+	return
+
+RustboroCity_EventScript_WifeReturns8::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn8
+	return
+
+RustboroCity_Movement_WifeRun8:
+	walk_faster_right
+RustboroCity_Movement_WifeRun7:
+	walk_faster_right
+RustboroCity_Movement_WifeRun6:
+	walk_faster_right
+RustboroCity_Movement_WifeRun5:
+	walk_faster_right
+RustboroCity_Movement_WifeRun4:
+	walk_faster_right
+RustboroCity_Movement_WifeRun3:
+	walk_faster_right
+RustboroCity_Movement_WifeRun2:
+	walk_faster_right
+RustboroCity_Movement_WifeRun1:
+	walk_faster_right
+	walk_in_place_faster_down
+	step_end
+
+RustboroCity_Movement_WifeReturn8:
+	walk_left
+RustboroCity_Movement_WifeReturn7:
+	walk_left
+RustboroCity_Movement_WifeReturn6:
+	walk_left
+RustboroCity_Movement_WifeReturn5:
+	walk_left
+RustboroCity_Movement_WifeReturn4:
+	walk_left
+RustboroCity_Movement_WifeReturn3:
+	walk_left
+RustboroCity_Movement_WifeReturn2:
+	walk_left
+RustboroCity_Movement_WifeReturn1:
+	walk_left
+	walk_in_place_faster_up
+	step_end
+
+RustboroCity_Movement_ShooedAway:
+	walk_left
+	step_end
+
+RustboroCity_EventScript_EnviousNeighbor::
+	msgbox RustboroCity_Text_EnviousNeighbor, MSGBOX_NPC
+	end
+
+@ Story dialogue 3817-3818.
+RustboroCity_Text_OaksWife:
+	.string "OAK's WIFE: Excuse me!\n"
+	.string "Those are NOT for you!\p"
+	.string "Do you know how rare those BERRIES\n"
+	.string "are?\p"
+	.string "Shoo! Go on!$"
+
+RustboroCity_Text_EnviousNeighbor:
+	.string "Have you seen the BERRIES in that\n"
+	.string "garden?\p"
+	.string "I've never even heard of half of them.\p"
+	.string "Must be nice being married to a DEVON\n"
+	.string "CORP executive…$"

@@ -670,9 +670,9 @@
 #define FLAG_HIDDEN_ITEM_ROUTE_104_MR_BRINEYS_HOUSE_BIG_PEARL (FLAG_HIDDEN_ITEMS_START + 0x73) // 0x267, Items on maps row 369
 #define FLAG_HIDDEN_ITEM_ROUTE_115_PROTEIN 0x268 // V15: buried in the southern beach's sand
 #define FLAG_HIDE_ROUTE116_LOUDRED           0x269
-#define FLAG_UNUSED_0x26A  0x26A // Unused Flag
-#define FLAG_UNUSED_0x26B  0x26B // Unused Flag
-#define FLAG_UNUSED_0x26C  0x26C // Unused Flag
+#define FLAG_DEFEATED_RUSTBORO_NINCADA       0x26A // Scenes row 82: the red-eyed NINCADA was beaten (with or without a photo); the DEVON EMPLOYEE leaves the ROUTE 115 exit
+#define FLAG_PINK_SLIP_DONE                  0x26B // Scenes row 83: the ROUTE 115 COLLECTOR has made his one offer
+#define FLAG_PINK_SLIP_BATTLE                0x26C // B_FLAG_NO_WHITEOUT: set only during the COLLECTOR's battle
 #define FLAG_UNUSED_0x26D  0x26D // Unused Flag
 #define FLAG_UNUSED_0x26E  0x26E // Unused Flag
 #define FLAG_UNUSED_0x26F  0x26F // Unused Flag

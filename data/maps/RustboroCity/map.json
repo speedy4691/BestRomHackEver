@@ -34,7 +34,7 @@
     {
       "graphics_id": "OBJ_EVENT_GFX_WOMAN_5",
       "x": 30,
-      "y": 44,
+      "y": 29,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_UP_AND_DOWN",
       "movement_range_x": 0,
@@ -60,7 +60,7 @@
     {
       "graphics_id": "OBJ_EVENT_GFX_NINJA_BOY",
       "x": 34,
-      "y": 47,
+      "y": 32,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_UP",
       "movement_range_x": 0,
@@ -85,8 +85,8 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_BOY_2",
-      "x": 40,
-      "y": 45,
+      "x": 39,
+      "y": 33,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
       "movement_range_x": 0,
@@ -139,7 +139,7 @@
     },
     {
       "graphics_id": "OBJ_EVENT_GFX_SCIENTIST_1",
-      "x": 40,
+      "x": 48,
       "y": 14,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_AROUND",
@@ -233,7 +233,7 @@
       "flag": "FLAG_TEMP_11"
     },
     {
-      "local_id": "LOCALID_RUSTBORO_GATE_GUARD",
+      "local_id": "LOCALID_RUSTBORO_NINCADA_BLOCKER",
       "graphics_id": "OBJ_EVENT_GFX_SCIENTIST_1",
       "x": 11,
       "y": 6,
@@ -243,8 +243,8 @@
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "RustboroCity_EventScript_GateGuard",
-      "flag": "FLAG_DEVON_TOUR_DONE"
+      "script": "RustboroCity_EventScript_NincadaBlocker",
+      "flag": "FLAG_TEMP_12"
     },
     {
       "local_id": "LOCALID_RUSTBORO_NINCADA",
@@ -315,12 +315,143 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "RustboroCity_EventScript_EastGuard",
       "flag": "FLAG_DEVON_TOUR_DONE"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 33,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_LIECHI",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 34,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_GANLON",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 35,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_SALAC",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 36,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_PETAYA",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 37,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_APICOT",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 38,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_LANSAT",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 39,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_STARF",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_BERRY_TREE",
+      "x": 40,
+      "y": 15,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_BERRY_TREE_GROWTH",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "BERRY_TREE_RUSTBORO_ENIGMA",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_RUSTBORO_OAKS_WIFE",
+      "graphics_id": "OBJ_EVENT_GFX_EXPERT_F",
+      "x": 32,
+      "y": 13,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "RustboroCity_EventScript_RareBerry",
+      "flag": "FLAG_TEMP_13"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_WOMAN_2",
+      "x": 41,
+      "y": 14,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_LEFT",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "RustboroCity_EventScript_EnviousNeighbor",
+      "flag": "0"
     }
   ],
   "warp_events": [
     {
       "x": 48,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "dest_map": "MAP_RUSTBORO_CITY_GYM",
       "dest_warp_id": "0"
@@ -334,14 +465,14 @@
     },
     {
       "x": 38,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "dest_map": "MAP_RUSTBORO_CITY_MART",
       "dest_warp_id": "0"
     },
     {
       "x": 29,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "dest_map": "MAP_RUSTBORO_CITY_POKEMON_CENTER_1F",
       "dest_warp_id": "0"
@@ -403,8 +534,8 @@
       "dest_warp_id": "0"
     },
     {
-      "x": 32,
-      "y": 37,
+      "x": 43,
+      "y": 51,
       "elevation": 0,
       "dest_map": "MAP_RUSTBORO_CITY_STATION",
       "dest_warp_id": "0"
@@ -417,15 +548,15 @@
       "dest_warp_id": "1"
     },
     {
-      "x": 42,
-      "y": 37,
+      "x": 32,
+      "y": 51,
       "elevation": 0,
       "dest_map": "MAP_RUSTBORO_CITY_LIBRARY",
       "dest_warp_id": "0"
     },
     {
-      "x": 43,
-      "y": 37,
+      "x": 33,
+      "y": 51,
       "elevation": 0,
       "dest_map": "MAP_RUSTBORO_CITY_LIBRARY",
       "dest_warp_id": "1"
@@ -453,7 +584,7 @@
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "0",
-      "script": "RustboroCity_EventScript_NorthGateTrigger"
+      "script": "RustboroCity_EventScript_NincadaBlockerTrigger"
     },
     {
       "type": "trigger",
@@ -462,7 +593,7 @@
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "0",
-      "script": "RustboroCity_EventScript_NorthGateTrigger"
+      "script": "RustboroCity_EventScript_NincadaBlockerTrigger"
     },
     {
       "type": "trigger",
@@ -471,7 +602,7 @@
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "0",
-      "script": "RustboroCity_EventScript_NorthGateTrigger"
+      "script": "RustboroCity_EventScript_NincadaBlockerTrigger"
     },
     {
       "type": "trigger",
@@ -480,7 +611,7 @@
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "0",
-      "script": "RustboroCity_EventScript_NorthGateTrigger"
+      "script": "RustboroCity_EventScript_NincadaBlockerTrigger"
     },
     {
       "type": "trigger",
@@ -489,7 +620,7 @@
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "0",
-      "script": "RustboroCity_EventScript_NorthGateTrigger"
+      "script": "RustboroCity_EventScript_NincadaBlockerTrigger"
     },
     {
       "type": "trigger",
@@ -505,7 +636,7 @@
     {
       "type": "sign",
       "x": 44,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "RustboroCity_EventScript_GymSign"
@@ -521,7 +652,7 @@
     {
       "type": "sign",
       "x": 39,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "Common_EventScript_ShowPokemartSign"
@@ -529,7 +660,7 @@
     {
       "type": "sign",
       "x": 30,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "Common_EventScript_ShowPokemonCenterSign"
@@ -545,7 +676,7 @@
     {
       "type": "sign",
       "x": 40,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "Common_EventScript_ShowPokemartSign"
@@ -553,7 +684,7 @@
     {
       "type": "sign",
       "x": 31,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "Common_EventScript_ShowPokemonCenterSign"
@@ -585,7 +716,7 @@
     {
       "type": "sign",
       "x": 48,
-      "y": 51,
+      "y": 36,
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_NORTH",
       "script": "RustboroCity_EventScript_GymDoor"

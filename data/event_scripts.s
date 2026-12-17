@@ -373,6 +373,7 @@ gStdScripts_End::
 	.include "data/maps/Route114_FossilManiacsHouse/scripts.inc"
 	.include "data/maps/Route114_FossilManiacsTunnel/scripts.inc"
 	.include "data/maps/Route114_LanettesHouse/scripts.inc"
+	.include "data/maps/Route116_LumberjacksHouse/scripts.inc"
 	.include "data/maps/Route117_PokemonDayCare/scripts.inc"
 	.include "data/maps/Route121_SafariZoneEntrance/scripts.inc"
 	.include "data/maps/MeteorFalls_1F_1R/scripts.inc"

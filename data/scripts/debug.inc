@@ -1297,7 +1297,23 @@ Debug_EventScript_RustboroAfterTour::
 @ Scenes row 80: same state as after the tour, next to the smashed track.
 Debug_EventScript_Route116Tracks::
 	call Debug_RustboroAfterTourState
-	warp MAP_ROUTE116, 31, 14
+	warp MAP_ROUTE116, 31, 28
+	waitstate
+	end
+
+@ Scenes rows 82-83: after the tour with the NINCADA beaten and HM CUT in the BAG (SLAKOTH can learn it), just south of
+@ ROUTE 115. The COLLECTOR's offer is reset, so run this again to see him again. He autosaves.
+Debug_EventScript_Route115::
+	call Debug_RustboroAfterTourState
+	setflag FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA
+	setflag FLAG_HIDE_RUSTBORO_NINCADA
+	setflag FLAG_CLUE_RUSTBORO_NINCADA
+	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
+	special UpdateBirchPhotoQuestCount
+	additem ITEM_HM_CUT
+	setflag FLAG_RECEIVED_HM_CUT
+	clearflag FLAG_PINK_SLIP_DONE
+	warp MAP_RUSTBORO_CITY, 11, 4
 	waitstate
 	end
 

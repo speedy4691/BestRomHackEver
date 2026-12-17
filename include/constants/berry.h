@@ -143,6 +143,16 @@ enum __attribute__((__packed__)) Flavor
 #define BERRY_TREE_ROUTE_123_SITRUS   88
 #define BERRY_TREE_ROUTE_123_RAWST    89
 
+// Scenes row 82 (5): OAK's WIFE's BERRY patch in RUSTBORO (for show; RustboroCity_OnTransition keeps them in BERRIES)
+#define BERRY_TREE_RUSTBORO_LIECHI      90
+#define BERRY_TREE_RUSTBORO_GANLON      91
+#define BERRY_TREE_RUSTBORO_SALAC       92
+#define BERRY_TREE_RUSTBORO_PETAYA      93
+#define BERRY_TREE_RUSTBORO_APICOT      94
+#define BERRY_TREE_RUSTBORO_LANSAT      95
+#define BERRY_TREE_RUSTBORO_STARF       96
+#define BERRY_TREE_RUSTBORO_ENIGMA      97
+
 // Remainder are unused
 
 #define BERRY_TREES_COUNT 128

@@ -1,4 +1,5 @@
-@ Scenes row 80: ROUTE 116 is clear-cut for the DEVON CORP hyper train (no grass, no TRAINERS, no RUSTURF TUNNEL).
+@ Scenes row 80: ROUTE 116 is clear-cut for the DEVON CORP hyper train (no grass, TRAINERS, items or
+@ BERRIES, no RUSTURF TUNNEL). The LUMBERJACK who cleared it lives near RUSTBORO (Route116_LumberjacksHouse).
 @ The map has a smashed piece of track by the tunnel portal. Once FLAG_HYPER_TRAIN_MAUVILLE_OPEN is set it's drawn
 @ whole and the crew and bystanders are gone.
 Route116_MapScripts::
@@ -35,33 +36,33 @@ Common_EventScript_OpenMauvilleLine::
 	return
 
 Route116_EventScript_DrawRepairedTrack::
-	setmetatile 33, 3, 0x26B, TRUE
-	setmetatile 33, 4, 0x277, TRUE
-	setmetatile 33, 5, 0x282, TRUE
-	setmetatile 33, 6, 0x28C, TRUE
-	setmetatile 33, 7, 0x291, TRUE
-	setmetatile 34, 3, 0x26A, TRUE
-	setmetatile 34, 4, 0x276, TRUE
-	setmetatile 34, 5, 0x281, TRUE
-	setmetatile 34, 6, 0x28B, TRUE
-	setmetatile 34, 7, 0x290, TRUE
-	setmetatile 35, 3, 0x26B, TRUE
-	setmetatile 35, 4, 0x277, TRUE
-	setmetatile 35, 5, 0x282, TRUE
-	setmetatile 35, 6, 0x28C, TRUE
-	setmetatile 35, 7, 0x291, TRUE
-	setmetatile 36, 3, 0x26A, TRUE
-	setmetatile 36, 4, 0x276, TRUE
-	setmetatile 36, 5, 0x281, TRUE
-	setmetatile 36, 6, 0x28B, TRUE
-	setmetatile 36, 7, 0x290, TRUE
-	setmetatile 37, 3, 0x26B, TRUE
-	setmetatile 37, 4, 0x277, TRUE
-	setmetatile 37, 5, 0x282, TRUE
-	setmetatile 37, 6, 0x28C, TRUE
-	setmetatile 37, 7, 0x291, TRUE
-	setmetatile 33, 8, METATILE_General_Grass, FALSE
-	setmetatile 38, 9, METATILE_General_Grass, FALSE
+	setmetatile 33, 17, 0x3D4, TRUE
+	setmetatile 33, 18, 0x277, TRUE
+	setmetatile 33, 19, 0x282, TRUE
+	setmetatile 33, 20, 0x28C, TRUE
+	setmetatile 33, 21, 0x291, TRUE
+	setmetatile 34, 17, 0x3D3, TRUE
+	setmetatile 34, 18, 0x276, TRUE
+	setmetatile 34, 19, 0x281, TRUE
+	setmetatile 34, 20, 0x28B, TRUE
+	setmetatile 34, 21, 0x290, TRUE
+	setmetatile 35, 17, 0x3D4, TRUE
+	setmetatile 35, 18, 0x277, TRUE
+	setmetatile 35, 19, 0x282, TRUE
+	setmetatile 35, 20, 0x28C, TRUE
+	setmetatile 35, 21, 0x291, TRUE
+	setmetatile 36, 17, 0x3D3, TRUE
+	setmetatile 36, 18, 0x276, TRUE
+	setmetatile 36, 19, 0x281, TRUE
+	setmetatile 36, 20, 0x28B, TRUE
+	setmetatile 36, 21, 0x290, TRUE
+	setmetatile 37, 17, 0x3D4, TRUE
+	setmetatile 37, 18, 0x277, TRUE
+	setmetatile 37, 19, 0x282, TRUE
+	setmetatile 37, 20, 0x28C, TRUE
+	setmetatile 37, 21, 0x291, TRUE
+	setmetatile 33, 22, METATILE_General_Grass, FALSE
+	setmetatile 38, 23, METATILE_General_Grass, FALSE
 	return
 
 Route116_EventScript_Whismur1::
@@ -136,14 +137,14 @@ Route116_EventScript_CheckTrackCleared::
 	release
 	end
 
-@ The player may be standing in the gap (y 5-7), so they walk out before the track is drawn over it.
+@ The player may be standing in the gap (y 19-21), so they walk out before the track is drawn over it.
 Route116_EventScript_InstantRepair::
 	msgbox Route116_Text_CrewFinishing, MSGBOX_DEFAULT
 	closemessage
 	getplayerxy VAR_0x8004, VAR_0x8005
-	call_if_eq VAR_0x8005, 5, Route116_EventScript_LeaveGap5
-	call_if_eq VAR_0x8005, 6, Route116_EventScript_LeaveGap6
-	call_if_eq VAR_0x8005, 7, Route116_EventScript_LeaveGap7
+	call_if_eq VAR_0x8005, 19, Route116_EventScript_LeaveGap19
+	call_if_eq VAR_0x8005, 20, Route116_EventScript_LeaveGap20
+	call_if_eq VAR_0x8005, 21, Route116_EventScript_LeaveGap21
 	fadescreen FADE_TO_BLACK
 	playse SE_M_STRENGTH
 	waitse
@@ -156,13 +157,13 @@ Route116_EventScript_InstantRepair::
 	release
 	end
 
-Route116_EventScript_LeaveGap5::
+Route116_EventScript_LeaveGap19::
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
 	waitmovement 0
-Route116_EventScript_LeaveGap6::
+Route116_EventScript_LeaveGap20::
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
 	waitmovement 0
-Route116_EventScript_LeaveGap7::
+Route116_EventScript_LeaveGap21::
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
 	waitmovement 0
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown

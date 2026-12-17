@@ -30,6 +30,7 @@ Route104_EventScript_PowerTransformer::
 
 Route104_OnFrame:
 	map_script_2 VAR_BOARD_BRINEY_BOAT_STATE, 1, Route104_EventScript_StartSailToDewford
+	map_script_2 VAR_TEMP_3, 1, Route104_EventScript_RedrawDragonGate
 	.2byte 0
 
 Route104_EventScript_StartSailToDewford::
@@ -38,6 +39,7 @@ Route104_EventScript_StartSailToDewford::
 	end
 
 Route104_OnTransition:
+	setvar VAR_TEMP_3, 1
 	call Common_EventScript_SetupRivalGfxId
 	call Route104_EventScript_TrySetRivalPos
 	end
@@ -1201,6 +1203,14 @@ Route104_EventScript_RegisterBrendan::
 	return
 
 @ ---------------------------------------------------------------- DRAGON GATE (Scenes row 78, src/dragon_gate.c)
+@ The gate is in sight from RUSTBORO. Walking in from there doesn't redraw what's already on screen, so the orb and
+@ an open gate would only show up later. For the same reason the gate's tiles sit in the same slots (464-493) of both
+@ the Rustboro and the RustboroMetro tileset: with different slots the statues vanished on crossing over.
+Route104_EventScript_RedrawDragonGate::
+	setvar VAR_TEMP_3, 0
+	special DrawWholeMapView
+	end
+
 @ Story dialogue 3802-3803.
 Route104_EventScript_DragonKeeper::
 	lock

@@ -360,7 +360,9 @@
     "Route114_FossilManiacsTunnel",
     "Route114_LanettesHouse"
   ],
-  "gMapGroup_IndoorRoute116": [],
+  "gMapGroup_IndoorRoute116": [
+    "Route116_LumberjacksHouse"
+  ],
   "gMapGroup_IndoorRoute117": [
     "Route117_PokemonDayCare"
   ],
