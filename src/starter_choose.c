@@ -428,6 +428,19 @@ const u8 *GetStarterRegionName(u32 region)
     return sStarterRegions[SanitizeRegion(region)].name;
 }
 
+// Scenes row 83: any stage of any region's starters. Covers both of the player's starters without tracking them.
+bool32 IsStarterLineSpecies(u32 species)
+{
+    u32 region, slot, stage;
+
+    for (region = 0; region < STARTER_REGION_COUNT; region++)
+        for (slot = 0; slot < STARTER_MON_COUNT; slot++)
+            for (stage = 0; stage < STARTER_LINE_STAGES; stage++)
+                if (sStarterRegions[region].lines[slot][stage] == species)
+                    return TRUE;
+    return FALSE;
+}
+
 // Rival's slot: the type that beats the player's (Grass -> Fire -> Water -> Grass).
 u32 GetRivalStarterSlot(u32 playerSlot)
 {

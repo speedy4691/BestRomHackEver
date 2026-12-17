@@ -115,7 +115,7 @@ const u16 gTilesetPalettes_RustboroLibrary[][16] =
     INCGFX_U16("data/tilesets/secondary/rustboro_library/palettes/15.pal", ".gbapal"),
 };
 
-const u32 gTilesetTiles_RustboroMetro[] = INCGFX_U32("data/tilesets/secondary/rustboro_metro/tiles.png", ".4bpp.fastSmol", "-num_tiles 464 -Wnum_tiles");
+const u32 gTilesetTiles_RustboroMetro[] = INCGFX_U32("data/tilesets/secondary/rustboro_metro/tiles.png", ".4bpp.fastSmol", "-num_tiles 510 -Wnum_tiles");
 
 const u16 gTilesetPalettes_RustboroMetro[][16] =
 {

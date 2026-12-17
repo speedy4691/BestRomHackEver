@@ -317,7 +317,6 @@ gSpecials::
 	def_special Script_FacePlayer
 	def_special Script_ClearHeldMovement
 	def_special InitRoamer
-	def_special TryUpdateRusturfTunnelState
 	def_special IsGrassTypeInParty
 	def_special DoContestHallWarp, waitstate=1
 	def_special LoadWallyZigzagoon
@@ -335,7 +334,6 @@ gSpecials::
 	def_special StartRegiBattle, waitstate=1
 	def_special SetTrainerFacingDirection
 	def_special DoSealedChamberShakingEffect_Short, waitstate=1
-	def_special FoundBlackGlasses
 	def_special StartDroughtWeatherBlend
 	def_special DoDiveWarp
 	def_special DoFallWarp, waitstate=1
@@ -652,4 +650,8 @@ gSpecials::
 	def_special ChooseSecondStarter
 	def_special UpdateBirchPhotoQuestCount
 	def_special Library_ReadBook
+	def_special DragonGate_PlaceOrb
+	def_special DragonGate_IsLockedToday
+	def_special PinkSlip_TakeRandomMon
+	def_special DragonGate_BufferPhaseName
 	def_special Library_ShowBulletin

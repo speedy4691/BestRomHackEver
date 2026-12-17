@@ -33,8 +33,6 @@ static const struct Landmark Landmark_CableCar = {COMPOUND_STRING("CABLE CAR"), 
 static const struct Landmark Landmark_GlassWorkshop = {COMPOUND_STRING("GLASS WORKSHOP"), FLAG_LANDMARK_GLASS_WORKSHOP};
 static const struct Landmark Landmark_WeatherInstitute = {COMPOUND_STRING("WEATHER INSTITUTE"), -1};
 static const struct Landmark Landmark_MeteorFalls = {COMPOUND_STRING("METEOR FALLS"), -1};
-static const struct Landmark Landmark_TunnelersRestHouse = {COMPOUND_STRING("TUNNELER'S RESTHOUSE"), FLAG_LANDMARK_TUNNELERS_REST_HOUSE};
-static const struct Landmark Landmark_RusturfTunnel = {COMPOUND_STRING("RUSTURF TUNNEL"), -1};
 static const struct Landmark Landmark_PokemonDayCare = {COMPOUND_STRING("POKéMON DAY CARE"), FLAG_LANDMARK_POKEMON_DAYCARE};
 static const struct Landmark Landmark_SafariZoneEntrance = {COMPOUND_STRING("SAFARI ZONE ENTRANCE"), -1};
 static const struct Landmark Landmark_MtPyre = {COMPOUND_STRING("MT. PYRE"), -1};
@@ -196,19 +194,6 @@ static const struct Landmark *const Landmarks_MeteorFalls[]  =
     NULL,
 };
 
-static const struct Landmark *const Landmarks_Route116_1[]  =
-{
-    &Landmark_TunnelersRestHouse,
-    &Landmark_RusturfTunnel,
-    NULL,
-};
-
-static const struct Landmark *const Landmarks_Route116_2[]  =
-{
-    &Landmark_RusturfTunnel,
-    NULL,
-};
-
 static const struct Landmark *const Landmarks_Route117_2[]  =
 {
     &Landmark_PokemonDayCare,
@@ -320,8 +305,6 @@ static const struct LandmarkList sLandmarkLists[] =
     {MAPSEC_ROUTE_114, 3, Landmarks_MeteorFalls},
     {MAPSEC_ROUTE_115, 0, Landmarks_MeteorFalls},
     {MAPSEC_ROUTE_115, 1, Landmarks_MeteorFalls},
-    {MAPSEC_ROUTE_116, 1, Landmarks_Route116_1},
-    {MAPSEC_ROUTE_116, 2, Landmarks_Route116_2},
     {MAPSEC_ROUTE_117, 2, Landmarks_Route117_2},
     {MAPSEC_ROUTE_119, 1, Landmarks_Route119_1},
     {MAPSEC_ROUTE_120, 0, Landmarks_Route120_0},

@@ -15,5 +15,6 @@ static const struct NotebookClue sNotebookClues[] =
     { FLAG_CLUE_MAGMA_RED_GLOW, COMPOUND_STRING("TEAM MAGMA"), COMPOUND_STRING("A TEAM MAGMA grunt fought with\nred-glowing POKéMON. They came out\nfrom beside him, not from POKé BALLS.") },
     { FLAG_CLUE_WOODS_WATCHER, COMPOUND_STRING("THE WATCHER"), COMPOUND_STRING("A POKéMON nobody recognized appeared\nfrom the trees after the DEVON worker\nleft, looked at me, then disappeared.") },
     { FLAG_CLUE_RUSTBORO_NINCADA, COMPOUND_STRING("DEVON HQ"), COMPOUND_STRING("A red-glowing NINCADA near the\nDEVON HQ knew moves NINCADA only\nlearn when they're much older.") },
+    { FLAG_CLUE_ROUTE116_TRACKS, COMPOUND_STRING("HYPER TRAIN"), COMPOUND_STRING("Red-glowing POKéMON are attacking\nthe hyper train tracks.") },
     { 0 },
 };
