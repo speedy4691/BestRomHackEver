@@ -26,10 +26,11 @@ void PinkSlip_Autosave(void)
     TrySavingData(SAVE_NORMAL);
 }
 
+STATIC_ASSERT(sizeof(struct BoxPokemon) == sizeof(((struct SaveBlock3 *)0)->pinkSlipMon), PinkSlipMonSize);
+
 // The POKéMON he took, for the later rematch that gives it back. Species NONE = he has none.
 struct BoxPokemon *PinkSlip_GetStoredMon(void)
 {
-    STATIC_ASSERT(sizeof(struct BoxPokemon) == sizeof(gSaveBlock3Ptr->pinkSlipMon), PinkSlipMonSize);
     return (struct BoxPokemon *)gSaveBlock3Ptr->pinkSlipMon;
 }
 
