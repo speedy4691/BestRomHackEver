@@ -51,7 +51,8 @@
     F(STEEL_WING) \
     F(SKILL_SWAP) \
     F(SNATCH) \
-    F(OVERHEAT)
+    F(OVERHEAT) \
+    F(FALSE_SWIPE) /* BestRomHackEver: TM51, from SCOTT in RUSTBORO */
 
 #define FOREACH_HM(F) \
     F(CUT) \

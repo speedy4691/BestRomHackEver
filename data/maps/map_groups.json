@@ -255,7 +255,12 @@
     "RustboroCity_DevonCorp_Control",
     "RustboroCity_Library",
     "RustboroCity_ContestHall",
-    "RustboroCity_DepartmentStore"
+    "RustboroCity_DepartmentStore",
+    "RustboroCity_OldHouse",
+    "RustboroCity_House4",
+    "RustboroCity_House5",
+    "RustboroCity_House6",
+    "RustboroCity_Flat3"
   ],
   "gMapGroup_IndoorFortree": [
     "FortreeCity_House1",

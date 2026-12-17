@@ -645,6 +645,7 @@ gSpecials::
 	def_special Companion_BufferName
 	def_special Notebook_BackfillNatures
 	def_special GetPhotographedSpeciesCountSpecial
+	def_special GetAmazingSpeciesCountSpecial
 	def_special GetRedEyedPhotoCount
 	def_special CheckSchoolBadgeGate
 	def_special ChooseSecondStarter

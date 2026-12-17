@@ -88,6 +88,19 @@ u16 GetPhotographedSpeciesCountSpecial(void)
     return GetPhotographedSpeciesCount();
 }
 
+// specialvar: RUSTBORO (SCOTT's TM, Scenes row 85): species with an AMAZING photo.
+u16 GetAmazingSpeciesCountSpecial(void)
+{
+    u32 dexNum, count = 0;
+
+    for (dexNum = 1; dexNum < NATIONAL_DEX_COUNT + 1; dexNum++)
+    {
+        if (GetPhotoGrade(NationalPokedexNumToSpecies(dexNum)) == PHOTO_GRADE_AMAZING)
+            count++;
+    }
+    return count;
+}
+
 // BIRCH's red-eyed photo quest: one flag per red-eyed story POKéMON, set by its first counted shot (TakePhoto).
 // Add new red-eyed encounters here.
 static const u16 sRedEyedPhotoFlags[] =

@@ -60,3 +60,23 @@ RustboroCity_House1_Text_AllSortsOfPlaces:
 	.string "I find that fascinating, so I go to all\n"
 	.string "sorts of places.$"
 
+@ RUSTBORO NPC pool (Scenes row 84 (13)).
+RustboroCity_House1_EventScript_HouseNPC_08::
+	msgbox RustboroCity_House1_Text_HouseNPC_08, MSGBOX_NPC
+	end
+
+RustboroCity_House1_Text_HouseNPC_08:
+	.string "The ELITE FOUR say legendary POKéMON\n"
+	.string "are off limits.\p"
+	.string "Good. Some things shouldn't be in a POKé\n"
+	.string "BALL.$"
+
+RustboroCity_House1_EventScript_HouseNPC_22::
+	msgbox RustboroCity_House1_Text_HouseNPC_22, MSGBOX_NPC
+	end
+
+RustboroCity_House1_Text_HouseNPC_22:
+	.string "My POKéMON hit the level cap last week.\p"
+	.string "I can't train it more until I earn\n"
+	.string "another badge. Guess it's time to visit\l"
+	.string "a GYM.$"
