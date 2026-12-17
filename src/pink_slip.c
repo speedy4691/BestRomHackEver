@@ -26,6 +26,13 @@ void PinkSlip_Autosave(void)
     TrySavingData(SAVE_NORMAL);
 }
 
+// The POKéMON he took, for the later rematch that gives it back. Species NONE = he has none.
+struct BoxPokemon *PinkSlip_GetStoredMon(void)
+{
+    STATIC_ASSERT(sizeof(struct BoxPokemon) == sizeof(gSaveBlock3Ptr->pinkSlipMon), PinkSlipMonSize);
+    return (struct BoxPokemon *)gSaveBlock3Ptr->pinkSlipMon;
+}
+
 static bool32 IsHatched(struct Pokemon *mon)
 {
     return GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE && !GetMonData(mon, MON_DATA_IS_EGG);
@@ -59,6 +66,9 @@ u16 PinkSlip_TakeRandomMon(void)
         TakeMailFromMon(mon);
     else if (item != ITEM_NONE)
         AddBagItem(item, 1);
+    item = ITEM_NONE;
+    SetMonData(mon, MON_DATA_HELD_ITEM, &item);
+    *PinkSlip_GetStoredMon() = mon->box;
     ZeroMonData(mon);
     CompactPartySlots();
     CalculatePlayerPartyCount();

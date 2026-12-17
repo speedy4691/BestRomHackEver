@@ -10,6 +10,7 @@ Route116_LumberjacksHouse_EventScript_Lumberjack::
 	msgbox Route116_LumberjacksHouse_Text_TakeThis, MSGBOX_DEFAULT
 	giveitem ITEM_HM_CUT
 	setflag FLAG_RECEIVED_HM_CUT
+	msgbox Route116_LumberjacksHouse_Text_ExplainCut, MSGBOX_DEFAULT
 	release
 	end
 
@@ -29,6 +30,14 @@ Route116_LumberjacksHouse_Text_TakeThis:
 	.string "…Funny. I don't enjoy the view\n"
 	.string "anymore.\p"
 	.string "Here, take it.$"
+
+Route116_LumberjacksHouse_Text_ExplainCut:
+	.string "CUT chops down small trees that block\n"
+	.string "your way.\p"
+	.string "In this ROM hack you don't have to\n"
+	.string "teach it to a POKéMON. As long as one of\l"
+	.string "your POKéMON could learn it, you can use\l"
+	.string "it.$"
 
 Route116_LumberjacksHouse_Text_MissTrees:
 	.string "I miss those trees.$"

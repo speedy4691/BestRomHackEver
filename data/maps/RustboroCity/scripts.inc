@@ -330,11 +330,11 @@ RustboroCity_Movement_WalkUp15:
 
 @ ---------------------------------------------------------------- exit to ROUTE 115 (Scenes row 82 (3))
 @ Open until the DEVON tour. Then a DEVON EMPLOYEE turns the player back until the red-eyed NINCADA is beaten.
+@ V17: after that he stays, but no longer blocks.
 RustboroCity_EventScript_SetNincadaBlocker::
 	setflag FLAG_TEMP_12
 	goto_if_unset FLAG_DEVON_TOUR_DONE, Common_EventScript_NopReturn
 	call_if_set FLAG_HIDE_RUSTBORO_NINCADA, RustboroCity_EventScript_SetNincadaDefeated @ saves from before this flag
-	goto_if_set FLAG_DEFEATED_RUSTBORO_NINCADA, Common_EventScript_NopReturn
 	clearflag FLAG_TEMP_12
 	return
 
@@ -343,7 +343,12 @@ RustboroCity_EventScript_SetNincadaDefeated::
 	return
 
 RustboroCity_EventScript_NincadaBlocker::
+	goto_if_set FLAG_DEFEATED_RUSTBORO_NINCADA, RustboroCity_EventScript_NincadaBlockerThanks
 	msgbox RustboroCity_Text_NincadaRanPast, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_NincadaBlockerThanks::
+	msgbox RustboroCity_Text_NincadaBlockerThanks, MSGBOX_NPC
 	end
 
 RustboroCity_EventScript_NincadaBlockerTrigger::
@@ -366,6 +371,11 @@ RustboroCity_Text_NincadaRanPast:
 	.string "DEVON EMPLOYEE: Holy crap, that\n"
 	.string "NINCADA just ran right past me toward\l"
 	.string "HQ! Help!$"
+
+@ Story dialogue 3823.
+RustboroCity_Text_NincadaBlockerThanks:
+	.string "DEVON EMPLOYEE: Thanks! I was\n"
+	.string "terrified.$"
 
 RustboroCity_EventScript_NorthGateOpen::
 	end
@@ -411,7 +421,6 @@ RustboroCity_EventScript_RedEyedNincada::
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, RustboroCity_EventScript_RedEyedNincadaStays
 	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
-	removeobject LOCALID_RUSTBORO_NINCADA_BLOCKER
 	goto_if_unset FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA, RustboroCity_EventScript_RedEyedNincadaStays
 	setflag FLAG_HIDE_RUSTBORO_NINCADA
 	removeobject LOCALID_RUSTBORO_NINCADA
@@ -503,6 +512,19 @@ RustboroCity_EventScript_CitySign::
 
 RustboroCity_EventScript_TrainersSchoolSign::
 	msgbox RustboroCity_Text_TrainersSchoolSign, MSGBOX_SIGN
+	end
+
+@ V17: the DEVON owners' neighborhood.
+RustboroCity_EventScript_OaksHouseSign::
+	msgbox RustboroCity_Text_OaksHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_EventScript_BillsHouseSign::
+	msgbox RustboroCity_Text_BillsHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_EventScript_UnknownHouseSign::
+	msgbox RustboroCity_Text_UnknownHouseSign, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_CuttersHouseSign::
@@ -759,6 +781,15 @@ RustboroCity_Text_TrainersSchoolSign:
 	.string "POKéMON TRAINER'S SCHOOL\p"
 	.string "“We'll teach you anything about\n"
 	.string "POKéMON!”$"
+
+RustboroCity_Text_OaksHouseSign:
+	.string "OAK's HOUSE$"
+
+RustboroCity_Text_BillsHouseSign:
+	.string "BILL's HOUSE$"
+
+RustboroCity_Text_UnknownHouseSign:
+	.string "???'s HOUSE$"
 
 RustboroCity_Text_CuttersHouse:
 	.string "CUTTER'S HOUSE$"

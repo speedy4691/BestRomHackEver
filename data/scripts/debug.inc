@@ -1185,7 +1185,7 @@ Debug_EventScript_PetalburgWoodsGrunt::
 	waitstate
 	end
 
-@ ROUTE 104 cleared: by the DRAGON GATE on ROUTE 104 North, just below the RUSTBORO CITY edge. Party around Lv 14; every key item so far
+@ ROUTE 104 cleared: by the DRAGON GATE on ROUTE 104 North, just below the RUSTBORO CITY edge. Party: TORCHIC, RALTS, MACHOP, ELECTRIKE, BAGON, KRABBY, all Lv. 15; every key item so far
 @ (EXP. SHARE, COMPANION ZIGZAGOON, METAL DETECTOR, WAILMER PAIL, BERRY POUCH, SUPER ROD).
 @ WOODS arc done (SLAKOTH offered, BRELOOM photographed and beaten, MAGMA GRUNT beaten, MEWTWO seen, all 4 clues),
 @ ROUTE 104 and WOODS trainers beaten. The CELEBI statue is NOT solved.
@@ -1212,6 +1212,7 @@ Debug_EventScript_DragonGateLock::
 	clearflag FLAG_DRAGON_GATE_OPEN
 	setvar VAR_DRAGON_GATE_ORB, 0
 Debug_EventScript_DragonGateEnd::
+	setvar VAR_DRAGON_GATE_LOCK_DAY, 0 @ V17: a wrong answer's lockout is lifted either way
 	releaseall
 	end
 
@@ -1224,10 +1225,14 @@ Debug_Text_DragonGateLock:
 	.string "DRAGON GATE: open. Lock it again?$"
 
 Debug_Route104ClearedState::
-	givemon SPECIES_MUDKIP, 14
-	givemon SPECIES_HOOTHOOT, 13
-	givemon SPECIES_SLAKOTH, 13
+	givemon SPECIES_TORCHIC, 15 @ V17 (Chase): this party for every start from here on
+	givemon SPECIES_RALTS, 15
+	givemon SPECIES_MACHOP, 15
+	givemon SPECIES_ELECTRIKE, 15
+	givemon SPECIES_BAGON, 15
+	givemon SPECIES_KRABBY, 15
 	call Debug_Petalburg_AfterScott
+	setvar VAR_STARTER_MON, 1 @ Fire slot: TORCHIC
 	setflag FLAG_PETALBURG_WOODS_SLAKOTH_GIVEN
 	setflag FLAG_SEEN_WOODS_FROZEN_TIME_TEXT
 	setvar VAR_0x8004, SPECIES_BRELOOM
@@ -1271,9 +1276,11 @@ Debug_EventScript_RustboroBadgeChallenge::
 
 Debug_RustboroBadgeChallengeState::
 	call Debug_Route104ClearedState
-	givemon SPECIES_TAILLOW, 14
-	givemon SPECIES_LOTAD, 14
-	givemon SPECIES_SHROOMISH, 14
+	setcaughtmon SPECIES_HOOTHOOT
+	setcaughtmon SPECIES_SLAKOTH
+	setcaughtmon SPECIES_TAILLOW
+	setcaughtmon SPECIES_LOTAD
+	setcaughtmon SPECIES_SHROOMISH
 	setcaughtmon SPECIES_POOCHYENA
 	setcaughtmon SPECIES_ZIGZAGOON
 	setcaughtmon SPECIES_WURMPLE
@@ -1301,7 +1308,7 @@ Debug_EventScript_Route116Tracks::
 	waitstate
 	end
 
-@ Scenes rows 82-83: after the tour with the NINCADA beaten and HM CUT in the BAG (SLAKOTH can learn it), on ROUTE 115
+@ Scenes rows 82-83: after the tour with the NINCADA beaten and HM CUT in the BAG (TORCHIC and KRABBY can learn it), on ROUTE 115
 @ just south of the CUT trees. The COLLECTOR's offer is reset, so run this again to see him again. He autosaves.
 Debug_EventScript_Route115::
 	call Debug_RustboroAfterTourState

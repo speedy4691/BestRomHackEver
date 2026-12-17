@@ -276,7 +276,7 @@
 #define VAR_EXP_EXTRACTOR_HI                             0x40FB // Core #62: EXP banked in the EXP EXTRACTOR (high 16 bits)
 #define VAR_REGISTERED_ITEM_L                            0x40FC // Core #64: item registered to L in the overworld (ITEM_NONE = none)
 #define VAR_REGISTERED_ITEM_R                            0x40FD // Core #64: item registered to R in the overworld (ITEM_NONE = none)
-#define VAR_UNUSED_0x40FE                                0x40FE // Unused Var
+#define VAR_DRAGON_GATE_LOCK_DAY                         0x40FE // Scenes row 84: real day (RTC day count) of the last wrong answer at the DRAGON GATE; locked for that day
 #define VAR_UNUSED_0x40FF                                0x40FF // Unused Var
 
 #define VARS_END                                         0x40FF

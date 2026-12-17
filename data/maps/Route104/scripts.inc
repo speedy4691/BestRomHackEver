@@ -40,6 +40,8 @@ Route104_EventScript_StartSailToDewford::
 
 Route104_OnTransition:
 	setvar VAR_TEMP_3, 1
+	setflag FLAG_HIDE_ROUTE_104_MR_BRINEY @ V17: he waits in SLATEPORT's harbor now, and so does his boat
+	setflag FLAG_HIDE_ROUTE_104_MR_BRINEY_BOAT
 	call Common_EventScript_SetupRivalGfxId
 	call Route104_EventScript_TrySetRivalPos
 	end
@@ -1269,6 +1271,8 @@ Route104_EventScript_MoonPedestal7::
 Route104_EventScript_MoonPedestal::
 	lockall
 	goto_if_set FLAG_DRAGON_GATE_OPEN, Route104_EventScript_MoonPedestalDone
+	specialvar VAR_RESULT, DragonGate_IsLockedToday
+	goto_if_eq VAR_RESULT, TRUE, Route104_EventScript_MoonPedestalLocked
 	msgbox Route104_Text_PlaceMoonOrb, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route104_EventScript_MoonPedestalEnd
 	closemessage
@@ -1276,8 +1280,14 @@ Route104_EventScript_MoonPedestal::
 	specialvar VAR_RESULT, DragonGate_PlaceOrb
 	delay 40
 	goto_if_eq VAR_RESULT, TRUE, Route104_EventScript_OpenDragonGate
-	msgbox Route104_Text_NothingHappened, MSGBOX_DEFAULT
+	playse SE_FAILURE
+	msgbox Route104_Text_WrongPedestal, MSGBOX_DEFAULT
 Route104_EventScript_MoonPedestalEnd::
+	releaseall
+	end
+
+Route104_EventScript_MoonPedestalLocked::
+	msgbox Route104_Text_PedestalLocked, MSGBOX_DEFAULT
 	releaseall
 	end
 
@@ -1312,8 +1322,16 @@ Route104_EventScript_StoneEarthEnd::
 	releaseall
 	end
 
+@ V17: the gate shows tonight's moon, so the player knows what to match.
 Route104_EventScript_DragonGate::
-	msgbox Route104_Text_DragonGate, MSGBOX_SIGN
+	lockall
+	msgbox Route104_Text_DragonGate, MSGBOX_DEFAULT
+	callnative DragonGate_ShowMoon
+	special DragonGate_BufferPhaseName
+	msgbox Route104_Text_DragonGateMoon, MSGBOX_DEFAULT
+	callnative DragonGate_HideMoon
+	closemessage
+	releaseall
 	end
 
 Route104_Text_DragonKeeper:
@@ -1338,8 +1356,14 @@ Route104_Text_PlaceMoonOrb:
 	.string "pedestal.\p"
 	.string "Place the MOON orb here?$"
 
-Route104_Text_NothingHappened:
-	.string "…Nothing happened.$"
+Route104_Text_WrongPedestal:
+	.string "…Nothing happened. The MOON orb went\n"
+	.string "dim.\p"
+	.string "Try again tomorrow night.$"
+
+Route104_Text_PedestalLocked:
+	.string "The MOON orb is dim.\p"
+	.string "Try again tomorrow night.$"
 
 Route104_Text_MoonOrbGlows:
 	.string "The stones are humming softly.$"
@@ -1360,3 +1384,7 @@ Route104_Text_OrbBesideEarth:
 Route104_Text_DragonGate:
 	.string "A heavy gate with a crescent moon on\n"
 	.string "it. There's no keyhole.$"
+
+Route104_Text_DragonGateMoon:
+	.string "Tonight's moon glows on the gate:\n"
+	.string "{STR_VAR_1}.$"

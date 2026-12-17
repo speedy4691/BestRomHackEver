@@ -651,6 +651,7 @@ gSpecials::
 	def_special UpdateBirchPhotoQuestCount
 	def_special Library_ReadBook
 	def_special DragonGate_PlaceOrb
+	def_special DragonGate_IsLockedToday
 	def_special PinkSlip_TakeRandomMon
 	def_special DragonGate_BufferPhaseName
 	def_special Library_ShowBulletin

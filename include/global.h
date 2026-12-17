@@ -290,6 +290,9 @@ struct SaveBlock3
     u16 bulletinDay;
     u16 bulletinMap[3];
     u16 bulletinSpecies[3];
+    // BestRomHackEver Scenes row 84 (7): the POKéMON the ROUTE 115 COLLECTOR took, one struct BoxPokemon (80 bytes, kept as
+    // words like companionMon; src/pink_slip.c). Species NONE = he took nothing. For the later FALLARBOR rematch.
+    u32 pinkSlipMon[20];
 #if APRICORN_TREE_COUNT > 0
     u8 apricornTrees[NUM_APRICORN_TREE_BYTES];
 #endif
