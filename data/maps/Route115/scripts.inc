@@ -145,8 +145,9 @@ Route115_Text_MeteorFallsSign:
 	.string "FALLARBOR TOWN THROUGH HERE$"
 
 @ ---------------------------------------------------------------- pink-slip COLLECTOR (Scenes row 83, src/pink_slip.c)
-@ Once, on the first step onto ROUTE 115. FLAG_PINK_SLIP_DONE is set and saved BEFORE he walks up, and the game is saved
-@ again when he leaves: resetting never gets the player a second try. He comes down x 22, then along y 78.
+@ Once, on the first step north of the two CUT trees in the ledge gap. FLAG_PINK_SLIP_DONE is set and saved BEFORE he walks up, and the game is saved
+@ again when he leaves: resetting never gets the player a second try. He comes down x 27; if the player is at
+@ x 26 he stops beside them, because there's an item right above.
 Route115_EventScript_PinkSlipTrigger::
 	goto_if_set FLAG_PINK_SLIP_DONE, Route115_EventScript_PinkSlipNothing
 	lockall
@@ -156,16 +157,8 @@ Route115_EventScript_PinkSlipTrigger::
 	addobject LOCALID_ROUTE115_COLLECTOR
 	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorComesDown
 	waitmovement 0
-	call_if_eq VAR_0x8008, 17, Route115_EventScript_CollectorTo17
-	call_if_eq VAR_0x8008, 18, Route115_EventScript_CollectorTo18
-	call_if_eq VAR_0x8008, 19, Route115_EventScript_CollectorTo19
-	call_if_eq VAR_0x8008, 20, Route115_EventScript_CollectorTo20
-	call_if_eq VAR_0x8008, 21, Route115_EventScript_CollectorTo21
-	call_if_eq VAR_0x8008, 23, Route115_EventScript_CollectorTo23
-	waitmovement 0
-	applymovement LOCALID_ROUTE115_COLLECTOR, Common_Movement_FaceDown
-	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
+	call_if_eq VAR_0x8008, 26, Route115_EventScript_CollectorStopsBeside
+	call_if_eq VAR_0x8008, 27, Route115_EventScript_CollectorStopsAbove
 	msgbox Route115_Text_PinkSlipOffer, MSGBOX_YESNO
 	goto_if_eq VAR_RESULT, NO, Route115_EventScript_PinkSlipNo
 	closemessage
@@ -254,13 +247,8 @@ Route115_EventScript_PinkSlipNo::
 	msgbox Route115_Text_PinkSlipNo, MSGBOX_DEFAULT
 Route115_EventScript_PinkSlipLeave::
 	closemessage
-	call_if_eq VAR_0x8008, 17, Route115_EventScript_CollectorFrom17
-	call_if_eq VAR_0x8008, 18, Route115_EventScript_CollectorFrom18
-	call_if_eq VAR_0x8008, 19, Route115_EventScript_CollectorFrom19
-	call_if_eq VAR_0x8008, 20, Route115_EventScript_CollectorFrom20
-	call_if_eq VAR_0x8008, 21, Route115_EventScript_CollectorFrom21
-	call_if_eq VAR_0x8008, 23, Route115_EventScript_CollectorFrom23
-	waitmovement 0
+	getplayerxy VAR_0x8008, VAR_0x8009
+	call_if_eq VAR_0x8008, 26, Route115_EventScript_CollectorLeavesSide
 	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorGoesUp
 	waitmovement 0
 	removeobject LOCALID_ROUTE115_COLLECTOR
@@ -280,52 +268,22 @@ Route115_EventScript_PinkSlipAutosave::
 	closemessage
 	return
 
-Route115_EventScript_CollectorTo17::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorLeft5
+Route115_EventScript_CollectorStopsBeside::
+	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorStepsBeside
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
 	return
 
-Route115_EventScript_CollectorFrom17::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorRight5
+Route115_EventScript_CollectorStopsAbove::
+	applymovement LOCALID_ROUTE115_COLLECTOR, Common_Movement_FaceDown
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
 	return
 
-Route115_EventScript_CollectorTo18::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorLeft4
-	return
-
-Route115_EventScript_CollectorFrom18::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorRight4
-	return
-
-Route115_EventScript_CollectorTo19::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorLeft3
-	return
-
-Route115_EventScript_CollectorFrom19::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorRight3
-	return
-
-Route115_EventScript_CollectorTo20::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorLeft2
-	return
-
-Route115_EventScript_CollectorFrom20::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorRight2
-	return
-
-Route115_EventScript_CollectorTo21::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorLeft1
-	return
-
-Route115_EventScript_CollectorFrom21::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorRight1
-	return
-
-Route115_EventScript_CollectorTo23::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorRight1
-	return
-
-Route115_EventScript_CollectorFrom23::
-	applymovement LOCALID_ROUTE115_COLLECTOR, Route115_Movement_CollectorLeft1
+Route115_EventScript_CollectorLeavesSide::
+	applymovement LOCALID_ROUTE115_COLLECTOR, Common_Movement_WalkUp
+	waitmovement 0
 	return
 
 Route115_Movement_CollectorComesDown:
@@ -344,28 +302,9 @@ Route115_Movement_CollectorGoesUp:
 	walk_up
 	step_end
 
-Route115_Movement_CollectorLeft5:
-	walk_left
-Route115_Movement_CollectorLeft4:
-	walk_left
-Route115_Movement_CollectorLeft3:
-	walk_left
-Route115_Movement_CollectorLeft2:
-	walk_left
-Route115_Movement_CollectorLeft1:
-	walk_left
-	step_end
-
-Route115_Movement_CollectorRight5:
-	walk_right
-Route115_Movement_CollectorRight4:
-	walk_right
-Route115_Movement_CollectorRight3:
-	walk_right
-Route115_Movement_CollectorRight2:
-	walk_right
-Route115_Movement_CollectorRight1:
-	walk_right
+Route115_Movement_CollectorStepsBeside:
+	walk_down
+	walk_in_place_faster_left
 	step_end
 
 @ Story dialogue 3819-3822. PinkSlipDefeat, Which, Confirm and NothingToTake aren't in the sheet (Claude drafts).

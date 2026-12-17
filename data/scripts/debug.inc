@@ -1301,8 +1301,8 @@ Debug_EventScript_Route116Tracks::
 	waitstate
 	end
 
-@ Scenes rows 82-83: after the tour with the NINCADA beaten and HM CUT in the BAG (SLAKOTH can learn it), just south of
-@ ROUTE 115. The COLLECTOR's offer is reset, so run this again to see him again. He autosaves.
+@ Scenes rows 82-83: after the tour with the NINCADA beaten and HM CUT in the BAG (SLAKOTH can learn it), on ROUTE 115
+@ just south of the CUT trees. The COLLECTOR's offer is reset, so run this again to see him again. He autosaves.
 Debug_EventScript_Route115::
 	call Debug_RustboroAfterTourState
 	setflag FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA
@@ -1313,7 +1313,7 @@ Debug_EventScript_Route115::
 	additem ITEM_HM_CUT
 	setflag FLAG_RECEIVED_HM_CUT
 	clearflag FLAG_PINK_SLIP_DONE
-	warp MAP_RUSTBORO_CITY, 11, 4
+	warp MAP_ROUTE115, 26, 71
 	waitstate
 	end
 
