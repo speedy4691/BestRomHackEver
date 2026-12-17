@@ -513,7 +513,7 @@
     },
     {
       "type": "hidden_item",
-      "x": 7,
+      "x": 5,
       "y": 66,
       "elevation": 3,
       "item": "ITEM_PROTEIN",

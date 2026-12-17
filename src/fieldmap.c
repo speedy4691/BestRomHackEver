@@ -759,7 +759,6 @@ bool8 CameraMove(s32 x, s32 y)
     }
     else
     {
-        Tides_BeforeMapTransition();
         SaveMapView();
         ClearMirageTowerPulseBlendEffect();
         old_x = gSaveBlock1Ptr->pos.x;

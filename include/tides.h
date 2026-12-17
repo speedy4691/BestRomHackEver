@@ -12,9 +12,9 @@ enum TideDebugMode
 };
 
 void Tides_OnMapLoad(bool32 fromSave);
-void Tides_BeforeMapTransition(void);
 void Tides_Update(void);
 bool32 Tides_IsPlayerOnFlats(void);
+bool32 Tides_IsUnderWater(s32 x, s32 y);
 void Tides_SetDebugMode(u32 mode);
 u16 Tides_BufferDebugInfo(void);
 

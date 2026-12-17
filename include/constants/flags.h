@@ -677,8 +677,8 @@
 #define FLAG_RUSTBORO_HORSEA_TRADE_DONE  0x26E // Scenes row 85: HORSEA for SLAKOTH (RustboroCity_House6)
 #define FLAG_RECEIVED_RUSTBORO_HYPER_POTION  0x26F // Scenes row 85: the trainer school dropout (RustboroCity_Flat3)
 #define FLAG_RECEIVED_TM_FALSE_SWIPE  0x270 // Scenes row 85: SCOTT in RUSTBORO; also hides him
-#define FLAG_UNUSED_0x271  0x271 // Unused Flag
-#define FLAG_UNUSED_0x272  0x272 // Unused Flag
+#define FLAG_HIDDEN_ITEM_ROUTE_104_STAR_PIECE  0x271 // Scenes row 88: on the second row of sand, spring tides only
+#define FLAG_HIDDEN_ITEM_ROUTE_104_BIG_PEARL  0x272 // Scenes row 88: on the second row of sand, spring tides only
 #define FLAG_UNUSED_0x273  0x273 // Unused Flag
 #define FLAG_UNUSED_0x274  0x274 // Unused Flag
 #define FLAG_UNUSED_0x275  0x275 // Unused Flag

@@ -6,6 +6,7 @@
 #include "event_object_movement.h"
 #include "metatile_behavior.h"
 #include "moon.h"
+#include "overworld.h"
 #include "rtc.h"
 #include "string_util.h"
 #include "tides.h"
@@ -14,40 +15,41 @@
 #include "constants/map_groups.h"
 #include "constants/metatile_behaviors.h"
 
-// Core #27 / Scenes row 87: tides.
-// A beach's normal map is HIGH tide. At low tide the sand grows by 1 or 2 rows into the sea. Nothing is stored per tile:
-// every tile of the beach is worked out from the normal map plus the number of exposed rows, so a new beach only needs
-// a rectangle in src/data/tide_beaches.h (and a table in wild_encounter_areas.h).
-// All timing numbers are in include/config/tides.h.
+// Core #27 / Scenes rows 87-88: tides.
+// A beach's normal map is HIGH tide. At low tide the sand grows by 1 or 2 rows into the sea. Which tiles change, and to what,
+// is worked out when the ROM is built (tools/tides/gen_tide_tiles.py); this file only picks the tide and copies those tiles
+// in, both on the beach's own map and where the beach shows at the edge of a connected map.
+// All timing numbers are in include/config/tides.h. Beaches are listed in src/data/tide_beaches.json.
+
+struct TideTile
+{
+    u8 x, y;
+    u16 blocks[TIDE_MAX_ROWS + 1]; // by exposed rows; 0 = the normal map
+};
 
 struct TideBeach
 {
     u16 map;
-    u8 left, top, right, bottom; // inclusive map coordinates
-    u16 wetMetatiles; // see src/data/tide_beaches.h
+    u16 count;
+    const struct TideTile *tiles;
 };
 
-#include "data/tide_beaches.h"
+#include "data/tide_tiles.h"
 
-#define HOLD_RADIUS TIDE_MAX_ROWS
-#define HOLD_SIZE   (HOLD_RADIUS * 2 + 1)
-#define HOLD_BIT(dx, dy) (1u << (((dy) + HOLD_RADIUS) * HOLD_SIZE + (dx) + HOLD_RADIUS))
-STATIC_ASSERT(HOLD_SIZE * HOLD_SIZE <= 32, TideHoldFitsInU32);
+#define TIDE_ELEVATION_SAND 3
 
 static const u16 sRowDepths[TIDE_MAX_ROWS] = TIDE_ROW_DEPTHS;
 
 EWRAM_DATA static u8 sRows = 0;             // rows currently drawn
 EWRAM_DATA static u8 sDebugMode = TIDE_DEBUG_OFF;
-EWRAM_DATA static bool8 sHolding = FALSE;   // a tile is being kept for the player (see HoldForPlayer)
+EWRAM_DATA static bool8 sBeachNearby = FALSE; // the current map or a connected one has a beach
 EWRAM_DATA static bool8 sNeedsRedraw = FALSE;
+EWRAM_DATA static bool8 sHolding = FALSE;   // the drawn tide waits for the player to step off (see GetRowsForPlayer)
 EWRAM_DATA static u8 sTimer = 0;
-EWRAM_DATA static s16 sHoldX = 0;
-EWRAM_DATA static s16 sHoldY = 0;
-EWRAM_DATA static u32 sHoldSand = 0;        // tiles around (sHoldX, sHoldY) that stay sand; 0 = none
 
-static const struct TideBeach *GetCurrentBeach(void)
+static const struct TideBeach *GetBeach(u32 mapGroup, u32 mapNum)
 {
-    u32 i, map = (gSaveBlock1Ptr->location.mapGroup << 8) | gSaveBlock1Ptr->location.mapNum;
+    u32 i, map = (mapGroup << 8) | mapNum;
 
     for (i = 0; i < ARRAY_COUNT(sTideBeaches); i++)
     {
@@ -55,6 +57,32 @@ static const struct TideBeach *GetCurrentBeach(void)
             return &sTideBeaches[i];
     }
     return NULL;
+}
+
+static const struct TideBeach *GetCurrentBeach(void)
+{
+    return GetBeach(gSaveBlock1Ptr->location.mapGroup, gSaveBlock1Ptr->location.mapNum);
+}
+
+// NULL = the tide doesn't change this tile of the current map.
+static const struct TideTile *GetTideTile(s32 x, s32 y)
+{
+    u32 i;
+    const struct TideBeach *beach = GetCurrentBeach();
+
+    if (beach == NULL)
+        return NULL;
+    for (i = 0; i < beach->count; i++)
+    {
+        if (beach->tiles[i].x == x && beach->tiles[i].y == y)
+            return &beach->tiles[i];
+    }
+    return NULL;
+}
+
+static bool32 IsSand(const struct TideTile *tile, u32 rows)
+{
+    return UNPACK_ELEVATION(tile->blocks[rows]) == TIDE_ELEVATION_SAND;
 }
 
 // ---------------------------------------------------------------- Timing
@@ -107,251 +135,82 @@ static u32 GetTideRows(void)
     return rows;
 }
 
-// ---------------------------------------------------------------- Which tiles are land
+// ---------------------------------------------------------------- Drawing
 
-static u32 GetBaseMetatile(s32 x, s32 y)
+// The tide to draw now. Never strands the player: while the real tide would put a walking player's tile under water (or a
+// surfing player's on land), the beach keeps the nearest tide that suits them until they step off.
+static u32 GetRowsForPlayer(bool32 surfing)
 {
-    const struct MapLayout *layout = gMapHeader.mapLayout;
+    const struct TideTile *tile = GetTideTile(gSaveBlock1Ptr->pos.x, gSaveBlock1Ptr->pos.y);
+    u32 rows = GetTideRows();
 
-    if (x < 0 || y < 0 || x >= layout->width || y >= layout->height)
-        return METATILE_TIDE_WATER;
-    return layout->map[y * layout->width + x] & MAPGRID_METATILE_ID_MASK;
-}
-
-static u32 GetBaseBehavior(s32 x, s32 y)
-{
-    return GetAttributeByMetatileIdAndMapLayout(GetBaseMetatile(x, y), METATILE_ATTRIBUTE_BEHAVIOR, gMapHeader.mapLayout->isFrlg);
-}
-
-static bool32 IsBaseWater(s32 x, s32 y)
-{
-    return GetBaseBehavior(x, y) == MB_OCEAN_WATER;
-}
-
-// Rocks standing in the sea count as sea. The sand never reaches them.
-static bool32 IsSeaRock(s32 x, s32 y)
-{
-    u32 i, metatile = GetBaseMetatile(x, y);
-
-    for (i = 0; i < ARRAY_COUNT(sSeaRockMetatiles); i++)
+    sHolding = FALSE;
+    if (tile == NULL || (surfing && !IsSand(tile, rows)) || (!surfing && IsSand(tile, rows)))
+        return rows;
+    sHolding = TRUE;
+    if (surfing)
     {
-        if (metatile >= sSeaRockMetatiles[i].first && metatile <= sSeaRockMetatiles[i].last)
-            return TRUE;
+        while (rows > 0 && IsSand(tile, rows))
+            rows--;
     }
-    return FALSE;
-}
-
-static bool32 IsInBeach(const struct TideBeach *beach, s32 x, s32 y)
-{
-    return x >= beach->left && x <= beach->right && y >= beach->top && y <= beach->bottom;
-}
-
-// A sea tile that is sand when `rows` rows are exposed.
-static bool32 IsExposed(const struct TideBeach *beach, s32 x, s32 y, s32 rows)
-{
-    s32 dx, dy;
-
-    if (rows == 0 || !IsInBeach(beach, x, y) || !IsBaseWater(x, y))
-        return FALSE;
-    if (IsSeaRock(x - 1, y) || IsSeaRock(x + 1, y) || IsSeaRock(x, y - 1) || IsSeaRock(x, y + 1))
-        return FALSE;
-    for (dy = -rows; dy <= rows; dy++)
+    else
     {
-        for (dx = -rows; dx <= rows; dx++)
-        {
-            if (GetBaseBehavior(x + dx, y + dy) == MB_SAND)
-                return TRUE;
-        }
+        while (rows < TIDE_MAX_ROWS && !IsSand(tile, rows))
+            rows++;
     }
-    return FALSE;
+    return rows;
 }
 
-static bool32 IsHeldSand(s32 x, s32 y)
-{
-    s32 dx = x - sHoldX, dy = y - sHoldY;
-
-    return sHoldSand != 0 && abs(dx) <= HOLD_RADIUS && abs(dy) <= HOLD_RADIUS && (sHoldSand & HOLD_BIT(dx, dy));
-}
-
-static bool32 IsLand(const struct TideBeach *beach, s32 x, s32 y)
-{
-    if (IsBaseWater(x, y))
-        return IsHeldSand(x, y) || IsExposed(beach, x, y, sRows);
-    return !IsSeaRock(x, y);
-}
-
-// The shoreline tile for (x, y), from the tiles around it. With 0 rows this gives back the normal map exactly.
-static u32 GetShoreMetatile(const struct TideBeach *beach, s32 x, s32 y, bool32 land)
-{
-    bool32 north = IsLand(beach, x, y - 1);
-    bool32 northEast = IsLand(beach, x + 1, y - 1);
-    bool32 northWest = IsLand(beach, x - 1, y - 1);
-
-    if (land)
-    {
-        if (north)
-            return METATILE_TIDE_SAND;
-        if (northEast)
-            return METATILE_TIDE_SAND_NW_CORNER;
-        return northWest ? METATILE_TIDE_SAND_NE_CORNER : METATILE_TIDE_SAND_N_EDGE;
-    }
-    if (IsLand(beach, x + 1, y))
-    {
-        if (north)
-            return METATILE_TIDE_WATER_LAND_N_E;
-        return northEast ? METATILE_TIDE_WATER_LAND_E : METATILE_TIDE_WATER_LAND_E_TOP;
-    }
-    if (IsLand(beach, x - 1, y))
-    {
-        if (north)
-            return METATILE_TIDE_WATER_LAND_N_W;
-        return northWest ? METATILE_TIDE_WATER_LAND_W : METATILE_TIDE_WATER_LAND_W_TOP;
-    }
-    if (north)
-        return METATILE_TIDE_WATER_LAND_N;
-    if (northEast)
-        return METATILE_TIDE_WATER_LAND_NE;
-    return northWest ? METATILE_TIDE_WATER_LAND_NW : METATILE_TIDE_WATER;
-}
-
-static bool32 IsUncovered(const struct TideBeach *beach, s32 x, s32 y)
-{
-    return IsBaseWater(x, y) && IsLand(beach, x, y);
-}
-
-static s32 FindMetatile(const u16 *list, u32 count, u32 metatile)
+// (left, top) is where the beach's map starts, in the current map's coordinates. Tiles outside the loaded area are skipped.
+static void DrawBeach(const struct TideBeach *beach, s32 left, s32 top)
 {
     u32 i;
 
-    for (i = 0; i < count; i++)
+    for (i = 0; i < beach->count; i++)
     {
-        if (list[i] == metatile)
-            return i;
+        const struct TideTile *tile = &beach->tiles[i];
+        MapGridSetMetatileEntryAt(left + tile->x + MAP_OFFSET, top + tile->y + MAP_OFFSET, tile->blocks[sRows]);
     }
-    return -1;
 }
 
-// Swaps a shoreline tile for its wet version where the tide uncovered the sand.
-static u32 GetWetMetatile(const struct TideBeach *beach, s32 x, s32 y, bool32 land, u32 shore)
+static void DrawBeaches(void)
 {
-    u32 base = GetBaseMetatile(x, y);
-    s32 i, dx, dy;
+    s32 i;
+    const struct MapConnections *connections = gMapHeader.connections;
+    const struct TideBeach *beach = GetCurrentBeach();
 
-    if (!land)
+    sBeachNearby = FALSE;
+    if (beach != NULL)
     {
-        i = FindMetatile(sWetShoreMetatiles, ARRAY_COUNT(sWetShoreMetatiles), shore);
-        if (i < 0)
-            return shore;
-        for (dy = -1; dy <= 1; dy++)
-        {
-            for (dx = -1; dx <= 1; dx++)
-            {
-                if (IsUncovered(beach, x + dx, y + dy))
-                    return beach->wetMetatiles + WET_SHORE + i;
-            }
-        }
-        return shore;
+        DrawBeach(beach, 0, 0);
+        sBeachNearby = TRUE;
     }
-    if (IsBaseWater(x, y))
+    if (connections == NULL)
+        return;
+    for (i = 0; i < connections->count; i++)
     {
-        i = FindMetatile(sWetShoreMetatiles, ARRAY_COUNT(sWetShoreMetatiles), base);
-        if (shore == METATILE_TIDE_SAND && i >= 0)
-            return beach->wetMetatiles + WET_DRY_EDGE + i;
-        return beach->wetMetatiles + WET_SAND + FindMetatile(sWetSandMetatiles, ARRAY_COUNT(sWetSandMetatiles), shore);
-    }
-    i = FindMetatile(sWetSandMetatiles, ARRAY_COUNT(sWetSandMetatiles), base);
-    if (shore == METATILE_TIDE_SAND && i > 0)
-        return beach->wetMetatiles + WET_DRY_N_EDGE + i - 1;
-    return shore;
-}
+        const struct MapConnection *connection = &connections->connections[i];
+        const struct MapLayout *layout;
 
-// ---------------------------------------------------------------- Never strand the player
-
-// The tide came in around a player standing on exposed sand: their tile and the shortest way back to dry sand stay sand.
-static void HoldPathForPlayer(const struct TideBeach *beach, s32 px, s32 py)
-{
-    static const s8 sSteps[][2] = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
-    u8 queue[HOLD_SIZE * HOLD_SIZE];
-    u8 from[HOLD_SIZE * HOLD_SIZE];
-    u32 head = 0, tail = 0, i, seen;
-    s32 x, y, dx, dy;
-
-    seen = HOLD_BIT(0, 0);
-    queue[tail++] = HOLD_RADIUS * HOLD_SIZE + HOLD_RADIUS;
-    while (head < tail)
-    {
-        u32 cell = queue[head++];
-        dx = (s32)(cell % HOLD_SIZE) - HOLD_RADIUS;
-        dy = (s32)(cell / HOLD_SIZE) - HOLD_RADIUS;
-        x = px + dx;
-        y = py + dy;
-
-        if (GetBaseBehavior(x, y) == MB_SAND || IsExposed(beach, x, y, sRows))
+        beach = GetBeach(connection->mapGroup, connection->mapNum);
+        if (beach == NULL)
+            continue;
+        sBeachNearby = TRUE;
+        layout = GetMapHeaderFromConnection(connection)->mapLayout;
+        switch (connection->direction)
         {
-            // Dry sand: hold every tile on the way back to the player.
-            sHoldSand = HOLD_BIT(0, 0);
-            while (cell != HOLD_RADIUS * HOLD_SIZE + HOLD_RADIUS)
-            {
-                sHoldSand |= 1u << cell;
-                cell = from[cell];
-            }
+        case CONNECTION_SOUTH:
+            DrawBeach(beach, connection->offset, gMapHeader.mapLayout->height);
             break;
-        }
-        for (i = 0; i < ARRAY_COUNT(sSteps); i++)
-        {
-            s32 nx = dx + sSteps[i][0], ny = dy + sSteps[i][1];
-            if (abs(nx) > HOLD_RADIUS || abs(ny) > HOLD_RADIUS || (seen & HOLD_BIT(nx, ny)))
-                continue;
-            if (GetBaseBehavior(px + nx, py + ny) != MB_SAND && !IsExposed(beach, px + nx, py + ny, TIDE_MAX_ROWS))
-                continue;
-            seen |= HOLD_BIT(nx, ny);
-            from[(ny + HOLD_RADIUS) * HOLD_SIZE + nx + HOLD_RADIUS] = cell;
-            queue[tail++] = (ny + HOLD_RADIUS) * HOLD_SIZE + nx + HOLD_RADIUS;
-        }
-    }
-    if (sHoldSand == 0)
-        sHoldSand = HOLD_BIT(0, 0);
-}
-
-static void ApplyTide(const struct TideBeach *beach, bool32 surfing, bool32 wetSand)
-{
-    s32 x, y;
-    s32 px = gSaveBlock1Ptr->pos.x, py = gSaveBlock1Ptr->pos.y;
-    bool32 keepWater = FALSE;
-
-    sRows = GetTideRows();
-    sHoldX = px;
-    sHoldY = py;
-    sHoldSand = 0;
-    if (IsInBeach(beach, px, py) && IsBaseWater(px, py))
-    {
-        if (surfing)
-            keepWater = IsExposed(beach, px, py, sRows); // the tide went out under a surfing player: same idea, the other way
-        else if (!IsExposed(beach, px, py, sRows) && IsExposed(beach, px, py, TIDE_MAX_ROWS))
-            HoldPathForPlayer(beach, px, py);
-    }
-    sHolding = keepWater || sHoldSand != 0;
-
-    for (y = beach->top; y <= beach->bottom; y++)
-    {
-        for (x = beach->left; x <= beach->right; x++)
-        {
-            bool32 land;
-            u32 entry;
-
-            if (!IsBaseWater(x, y) && GetBaseBehavior(x, y) != MB_SAND)
-                continue;
-            land = IsLand(beach, x, y);
-            if (keepWater && x == px && y == py)
-                entry = METATILE_TIDE_WATER | (TIDE_ELEVATION_WATER << MAPGRID_ELEVATION_SHIFT);
-            else
-            {
-                entry = GetShoreMetatile(beach, x, y, land);
-                if (wetSand && beach->wetMetatiles != 0)
-                    entry = GetWetMetatile(beach, x, y, land, entry);
-                entry |= (land ? TIDE_ELEVATION_SAND : TIDE_ELEVATION_WATER) << MAPGRID_ELEVATION_SHIFT;
-            }
-            MapGridSetMetatileEntryAt(x + MAP_OFFSET, y + MAP_OFFSET, entry);
+        case CONNECTION_NORTH:
+            DrawBeach(beach, connection->offset, -layout->height);
+            break;
+        case CONNECTION_WEST:
+            DrawBeach(beach, -layout->width, connection->offset);
+            break;
+        case CONNECTION_EAST:
+            DrawBeach(beach, gMapHeader.mapLayout->width, connection->offset);
+            break;
         }
     }
 }
@@ -361,53 +220,38 @@ static void ApplyTide(const struct TideBeach *beach, bool32 surfing, bool32 wetS
 // Called when a map's tiles are loaded (src/fieldmap.c).
 void Tides_OnMapLoad(bool32 fromSave)
 {
-    const struct TideBeach *beach = GetCurrentBeach();
     bool32 surfing;
+    u32 rows;
 
-    sHolding = FALSE;
-    sNeedsRedraw = FALSE;
-    if (beach == NULL)
-        return;
     // Continuing a save: the player's state isn't loaded yet, but the saved map around them shows what they stood on.
     if (fromSave)
         surfing = MapGridGetMetatileBehaviorAt(gSaveBlock1Ptr->pos.x + MAP_OFFSET, gSaveBlock1Ptr->pos.y + MAP_OFFSET) == MB_OCEAN_WATER;
     else
         surfing = TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) != 0;
-    ApplyTide(beach, surfing, TRUE);
-    sNeedsRedraw = TRUE; // walking in from a connected map doesn't redraw what's already on screen
-}
-
-// Called right before walking or surfing into a connected map (src/fieldmap.c). What's on screen stays, but is drawn with
-// the next map's secondary tileset, so the wet tiles go back to normal sand first.
-void Tides_BeforeMapTransition(void)
-{
-    const struct TideBeach *beach = GetCurrentBeach();
-
-    if (beach == NULL || beach->wetMetatiles == 0 || (sRows == 0 && !sHolding))
-        return;
-    ApplyTide(beach, TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) != 0, FALSE);
-    DrawWholeMapView();
+    rows = GetRowsForPlayer(surfing);
+    // Walking in from a connected map keeps what's already on screen, which may show an older tide.
+    sNeedsRedraw = (rows != sRows);
+    sRows = rows;
+    DrawBeaches();
 }
 
 // Called every overworld frame while the player has control (src/overworld.c).
 void Tides_Update(void)
 {
-    const struct TideBeach *beach;
-
-    if (gPlayerAvatar.tileTransitionState == T_TILE_TRANSITION)
+    if (!sBeachNearby || gPlayerAvatar.tileTransitionState == T_TILE_TRANSITION)
         return;
-    beach = GetCurrentBeach();
-    if (beach == NULL)
-        return;
-
-    if ((sHolding && (gSaveBlock1Ptr->pos.x != sHoldX || gSaveBlock1Ptr->pos.y != sHoldY))
-     || (++sTimer % TIDE_CHECK_FRAMES == 0 && GetTideRows() != sRows))
+    if (sHolding || ++sTimer % TIDE_CHECK_FRAMES == 0)
     {
-        ApplyTide(beach, TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) != 0, TRUE);
-        sNeedsRedraw = TRUE;
+        u32 rows = GetRowsForPlayer(TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING) != 0);
+        if (rows != sRows)
+        {
+            sRows = rows;
+            sNeedsRedraw = TRUE;
+        }
     }
     if (sNeedsRedraw)
     {
+        DrawBeaches();
         DrawWholeMapView();
         sNeedsRedraw = FALSE;
     }
@@ -416,11 +260,17 @@ void Tides_Update(void)
 // The player stands on sand that is sea at high tide: the TIDE FLATS encounter area.
 bool32 Tides_IsPlayerOnFlats(void)
 {
-    const struct TideBeach *beach = GetCurrentBeach();
-    s32 x = gSaveBlock1Ptr->pos.x, y = gSaveBlock1Ptr->pos.y;
+    const struct TideTile *tile = GetTideTile(gSaveBlock1Ptr->pos.x, gSaveBlock1Ptr->pos.y);
 
-    return beach != NULL && IsInBeach(beach, x, y) && IsBaseWater(x, y)
-        && MapGridGetMetatileBehaviorAt(x + MAP_OFFSET, y + MAP_OFFSET) == MB_SAND;
+    return tile != NULL && !IsSand(tile, 0) && IsSand(tile, sRows);
+}
+
+// A tile of the current map that a lower tide uncovers, but not this one. Items buried there can't be found yet.
+bool32 Tides_IsUnderWater(s32 x, s32 y)
+{
+    const struct TideTile *tile = GetTideTile(x, y);
+
+    return tile != NULL && IsSand(tile, TIDE_MAX_ROWS) && !IsSand(tile, sRows);
 }
 
 // ---------------------------------------------------------------- Debug (Time menu)

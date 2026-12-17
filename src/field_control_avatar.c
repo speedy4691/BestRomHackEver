@@ -49,6 +49,7 @@
 #include "route_lock.h"
 #include "gym_gate.h"
 #include "treasure_pickup.h"
+#include "tides.h"
 
 static EWRAM_DATA u8 sWildEncounterImmunitySteps = 0;
 static EWRAM_DATA u16 sPrevMetatileBehavior = 0;
@@ -496,7 +497,7 @@ static const u8 *GetInteractedBackgroundEventScript(struct MapPosition *position
     case 5:
     case 6:
     case BG_EVENT_HIDDEN_ITEM:
-        if (bgEvent->bgUnion.hiddenItem.underfoot == TRUE)
+        if (bgEvent->bgUnion.hiddenItem.underfoot == TRUE || Tides_IsUnderWater(bgEvent->x, bgEvent->y))
             return NULL;
         gSpecialVar_0x8004 = bgEvent->bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START;
         gSpecialVar_0x8005 = bgEvent->bgUnion.hiddenItem.item;

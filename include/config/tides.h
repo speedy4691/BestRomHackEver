@@ -1,7 +1,7 @@
 #ifndef GUARD_CONFIG_TIDES_H
 #define GUARD_CONFIG_TIDES_H
 
-// BestRomHackEver Scenes row 87: all tide numbers in one place (src/tides.c). Beaches are listed in src/data/tide_beaches.h.
+// BestRomHackEver Scenes row 87: all tide numbers in one place (src/tides.c). Beaches are listed in src/data/tide_beaches.json.
 //
 // The formula, from the console's real clock and the moon:
 //   height = cos(time since high tide / TIDE_PERIOD) * range
@@ -16,7 +16,7 @@
 #define TIDE_RANGE_SPRING      1000
 #define TIDE_RANGE_NEAP        500
 
-#define TIDE_MAX_ROWS          2
+#define TIDE_MAX_ROWS          2 // also MAX_ROWS in tools/tides/gen_tide_tiles.py
 // Row 1 shows at every low tide: about 5 h at spring tides, under 4 h at neap tides. Row 2 only shows near new and full
 // moon (within about 3 days): about 2 h a low tide at its best, less each day.
 #define TIDE_ROW_DEPTHS        { 300, 850 }
