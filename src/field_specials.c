@@ -1818,62 +1818,43 @@ static const u16 sElevatorWindowTiles_Descending[ELEVATOR_WINDOW_HEIGHT][ELEVATO
     },
 };
 
-void SetDeptStoreFloor(void)
+// LILYCOVE's and RUSTBORO's DEPARTMENT STOREs, 1F to rooftop.
+static const struct { u16 lilycove, rustboro; u8 floor; } sDeptStoreFloors[] =
 {
-    enum DeptStoreFloorNumber deptStoreFloor;
-    switch (gSaveBlock1Ptr->dynamicWarp.mapNum)
+    { MAP_LILYCOVE_CITY_DEPARTMENT_STORE_1F, MAP_RUSTBORO_CITY_DEPARTMENT_STORE, DEPT_STORE_FLOORNUM_1F },
+    { MAP_LILYCOVE_CITY_DEPARTMENT_STORE_2F, MAP_RUSTBORO_CITY_DEPARTMENT_STORE_2F, DEPT_STORE_FLOORNUM_2F },
+    { MAP_LILYCOVE_CITY_DEPARTMENT_STORE_3F, MAP_RUSTBORO_CITY_DEPARTMENT_STORE_3F, DEPT_STORE_FLOORNUM_3F },
+    { MAP_LILYCOVE_CITY_DEPARTMENT_STORE_4F, MAP_RUSTBORO_CITY_DEPARTMENT_STORE_4F, DEPT_STORE_FLOORNUM_4F },
+    { MAP_LILYCOVE_CITY_DEPARTMENT_STORE_5F, MAP_RUSTBORO_CITY_DEPARTMENT_STORE_5F, DEPT_STORE_FLOORNUM_5F },
+    { MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP, MAP_RUSTBORO_CITY_DEPARTMENT_STORE_ROOFTOP, DEPT_STORE_FLOORNUM_ROOFTOP },
+};
+
+// The floor the elevator's doors lead to: an index into sDeptStoreFloors, or its length.
+static u32 GetDeptStoreFloorIndex(void)
+{
+    u32 i, map = (gSaveBlock1Ptr->dynamicWarp.mapGroup << 8) | gSaveBlock1Ptr->dynamicWarp.mapNum;
+
+    for (i = 0; i < ARRAY_COUNT(sDeptStoreFloors); i++)
     {
-    case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_1F):
-        deptStoreFloor = DEPT_STORE_FLOORNUM_1F;
-        break;
-    case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_2F):
-        deptStoreFloor = DEPT_STORE_FLOORNUM_2F;
-        break;
-    case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_3F):
-        deptStoreFloor = DEPT_STORE_FLOORNUM_3F;
-        break;
-    case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_4F):
-        deptStoreFloor = DEPT_STORE_FLOORNUM_4F;
-        break;
-    case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_5F):
-        deptStoreFloor = DEPT_STORE_FLOORNUM_5F;
-        break;
-    case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP):
-        deptStoreFloor = DEPT_STORE_FLOORNUM_ROOFTOP;
-        break;
-    default:
-        deptStoreFloor = DEPT_STORE_FLOORNUM_1F;
-        break;
+        if (sDeptStoreFloors[i].lilycove == map || sDeptStoreFloors[i].rustboro == map)
+            break;
     }
-    VarSet(VAR_DEPT_STORE_FLOOR, deptStoreFloor);
+    return i;
 }
 
+void SetDeptStoreFloor(void)
+{
+    u32 i = GetDeptStoreFloorIndex();
+
+    VarSet(VAR_DEPT_STORE_FLOOR, i < ARRAY_COUNT(sDeptStoreFloors) ? sDeptStoreFloors[i].floor : DEPT_STORE_FLOORNUM_1F);
+}
+
+// The floor list goes from 5F (0) down to 1F (4).
 u16 GetDeptStoreDefaultFloorChoice(void)
 {
-    sLilycoveDeptStore_DefaultFloorChoice = 0;
+    u32 i = GetDeptStoreFloorIndex();
 
-    if (gSaveBlock1Ptr->dynamicWarp.mapGroup == MAP_GROUP(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_1F))
-    {
-        switch (gSaveBlock1Ptr->dynamicWarp.mapNum)
-        {
-        case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_5F):
-            sLilycoveDeptStore_DefaultFloorChoice = 0;
-            break;
-        case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_4F):
-            sLilycoveDeptStore_DefaultFloorChoice = 1;
-            break;
-        case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_3F):
-            sLilycoveDeptStore_DefaultFloorChoice = 2;
-            break;
-        case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_2F):
-            sLilycoveDeptStore_DefaultFloorChoice = 3;
-            break;
-        case MAP_NUM(MAP_LILYCOVE_CITY_DEPARTMENT_STORE_1F):
-            sLilycoveDeptStore_DefaultFloorChoice = 4;
-            break;
-        }
-    }
-
+    sLilycoveDeptStore_DefaultFloorChoice = i < 5 ? 4 - i : 0;
     return sLilycoveDeptStore_DefaultFloorChoice;
 }
 

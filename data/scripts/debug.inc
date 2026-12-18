@@ -1197,6 +1197,29 @@ Debug_EventScript_Route104Cleared::
 
 @ Scenes row 78: tonight's phase, then open the DRAGON GATE, or lock it again with the orb back by the EARTH.
 @ Re-enter ROUTE 104 if you're standing on it.
+Debug_EventScript_ShowTide::
+	lockall
+	specialvar VAR_RESULT, Tides_BufferDebugInfo
+	goto_if_ne VAR_RESULT, 0, Debug_EventScript_ShowTideForced
+	msgbox Debug_Text_ShowTide, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_ShowTideForced::
+	msgbox Debug_Text_ShowTideForced, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_ShowTide:
+	.string "Extra sand rows: {STR_VAR_1}\n"
+	.string "Strength: {STR_VAR_3}%\p"
+	.string "Next high tide in {STR_VAR_2}.$"
+
+Debug_Text_ShowTideForced:
+	.string "Extra sand rows: {STR_VAR_1} (forced)\n"
+	.string "Strength today: {STR_VAR_3}%\p"
+	.string "Next real high tide in {STR_VAR_2}.$"
+
 Debug_EventScript_DragonGate::
 	lockall
 	special DragonGate_BufferPhaseName

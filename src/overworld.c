@@ -79,6 +79,8 @@
 #include "wild_encounter_ow.h"
 #include "vs_seeker.h"
 #include "frontier_util.h"
+#include "photography.h"
+#include "tides.h"
 #include "constants/abilities.h"
 #include "constants/event_object_movement.h"
 #include "constants/event_objects.h"
@@ -1670,6 +1672,7 @@ static void DoCB1_Overworld(u16 newKeys, u16 heldKeys)
     CancelSignPostMessageBox(&inputStruct);
     if (!ArePlayerFieldControlsLocked())
     {
+        Tides_Update();
         if (ProcessPlayerFieldInput(&inputStruct) == 1)
         {
             LockPlayerFieldControls();
@@ -2143,6 +2146,7 @@ void CB2_ContinueSavedGame(void)
     if (gSaveFileStatus == SAVE_STATUS_ERROR)
         ResetWinStreaks();
 
+    CountPhotoGrades();
     LoadSaveblockMapHeader();
     ClearDiveAndHoleWarps();
     Companion_MigrateFromSave(); // BestRomHackEver Core #66: old saves move the treasure ZIGZAGOON to its slot

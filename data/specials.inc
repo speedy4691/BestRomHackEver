@@ -283,6 +283,7 @@ gSpecials::
 	def_special ResetTrickHouseNuggetFlag
 	def_special SetTrickHouseNuggetFlag
 	def_special ScriptMenu_CreatePCMultichoice, waitstate=1
+	def_special GetPCMenuChoice
 	def_special AccessHallOfFamePC, waitstate=1
 	def_special Special_ShowDiploma, waitstate=1
 	def_special CheckLeadMonCool
@@ -645,6 +646,7 @@ gSpecials::
 	def_special Companion_BufferName
 	def_special Notebook_BackfillNatures
 	def_special GetPhotographedSpeciesCountSpecial
+	def_special GetAmazingSpeciesCountSpecial
 	def_special GetRedEyedPhotoCount
 	def_special CheckSchoolBadgeGate
 	def_special ChooseSecondStarter
@@ -654,4 +656,5 @@ gSpecials::
 	def_special DragonGate_IsLockedToday
 	def_special PinkSlip_TakeRandomMon
 	def_special DragonGate_BufferPhaseName
+	def_special Tides_BufferDebugInfo
 	def_special Library_ShowBulletin

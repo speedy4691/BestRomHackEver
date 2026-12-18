@@ -43,3 +43,22 @@ RustboroCity_CuttersHouse_Text_DadHelpedClearLandOfTrees:
 	.string "He made his POKéMON use CUT to clear\n"
 	.string "the land of trees.$"
 
+@ RUSTBORO NPC pool (Scenes row 84 (13)).
+RustboroCity_CuttersHouse_EventScript_HouseNPC_15::
+	msgbox RustboroCity_CuttersHouse_Text_HouseNPC_15, MSGBOX_NPC
+	end
+
+RustboroCity_CuttersHouse_Text_HouseNPC_15:
+	.string "I used to forage BERRIES on ROUTE 116\n"
+	.string "before they cut the forest down.\p"
+	.string "Now the only BERRIES in town are in\n"
+	.string "that rich lady's garden.$"
+
+RustboroCity_CuttersHouse_EventScript_HouseNPC_17::
+	msgbox RustboroCity_CuttersHouse_Text_HouseNPC_17, MSGBOX_NPC
+	end
+
+RustboroCity_CuttersHouse_Text_HouseNPC_17:
+	.string "Six out of ten people in HOENN work for\n"
+	.string "DEVON CORP.\p"
+	.string "The other four just wish they did.$"

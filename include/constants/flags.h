@@ -673,15 +673,15 @@
 #define FLAG_DEFEATED_RUSTBORO_NINCADA       0x26A // Scenes row 82: the red-eyed NINCADA was beaten (with or without a photo); the DEVON EMPLOYEE leaves the ROUTE 115 exit
 #define FLAG_PINK_SLIP_DONE                  0x26B // Scenes row 83: the ROUTE 115 COLLECTOR has made his one offer
 #define FLAG_PINK_SLIP_BATTLE                0x26C // B_FLAG_NO_WHITEOUT: set only during the COLLECTOR's battle
-#define FLAG_UNUSED_0x26D  0x26D // Unused Flag
-#define FLAG_UNUSED_0x26E  0x26E // Unused Flag
-#define FLAG_UNUSED_0x26F  0x26F // Unused Flag
-#define FLAG_UNUSED_0x270  0x270 // Unused Flag
-#define FLAG_UNUSED_0x271  0x271 // Unused Flag
-#define FLAG_UNUSED_0x272  0x272 // Unused Flag
-#define FLAG_UNUSED_0x273  0x273 // Unused Flag
-#define FLAG_UNUSED_0x274  0x274 // Unused Flag
-#define FLAG_UNUSED_0x275  0x275 // Unused Flag
+#define FLAG_RECEIVED_RUSTBORO_RARE_CANDY  0x26D // Scenes row 85: the retired DEVON chemist (RustboroCity_House5)
+#define FLAG_RUSTBORO_HORSEA_TRADE_DONE  0x26E // Scenes row 85: HORSEA for SLAKOTH (RustboroCity_House6)
+#define FLAG_RECEIVED_RUSTBORO_HYPER_POTION  0x26F // Scenes row 85: the trainer school dropout (RustboroCity_Flat3)
+#define FLAG_RECEIVED_TM_FALSE_SWIPE  0x270 // Scenes row 85: SCOTT in RUSTBORO; also hides him
+#define FLAG_HIDDEN_ITEM_ROUTE_104_STAR_PIECE  0x271 // Scenes row 88: on the second row of sand, spring tides only
+#define FLAG_HIDDEN_ITEM_ROUTE_104_BIG_PEARL  0x272 // Scenes row 88: on the second row of sand, spring tides only
+#define FLAG_BIRCH_METEOR_FALLS_CALL  0x273 // Story dialogue 3864: BIRCH called at METEOR FALLS before DAD's talk
+#define FLAG_READ_MOM_MAIL_01  0x274 // Story dialogue 3867: MOM's first message on the PC
+#define FLAG_DAD_CALL_MOM_MAIL_01  0x275 // Story dialogue 3868: DAD called after MOM's first message
 #define FLAG_UNUSED_0x276  0x276 // Unused Flag
 #define FLAG_UNUSED_0x277  0x277 // Unused Flag
 #define FLAG_UNUSED_0x278  0x278 // Unused Flag

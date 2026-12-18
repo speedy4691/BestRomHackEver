@@ -56,6 +56,7 @@
 #include "tv.h"
 #include "pokemon_summary_screen.h"
 #include "wild_encounter.h"
+#include "tides.h"
 #include "constants/abilities.h"
 #include "constants/battle_ai.h"
 #include "constants/battle_frontier.h"
@@ -298,6 +299,7 @@ static void DebugAction_RouteLock(u8 taskId, const void *action);
 static void DebugAction_TimeMenu_ChangeTimeOfDay(u8 taskId);
 static void DebugAction_TimeMenu_ChangeWeekdays(u8 taskId);
 static void DebugAction_TimeMenu_SetMoonPhase(u8 taskId);
+static void DebugAction_TimeMenu_SetTide(u8 taskId);
 static void DebugAction_TimeMenu_RedoDailyEvents(u8 taskId);
 
 static void DebugAction_CreateFollowerNPC(u8 taskId);
@@ -434,6 +436,7 @@ extern const u8 Debug_EventScript_RedEyedMewtwo[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
 extern const u8 Debug_EventScript_DragonGate[];
+extern const u8 Debug_EventScript_ShowTide[];
 extern const u8 Debug_EventScript_Route116Tracks[];
 extern const u8 Debug_EventScript_Route115[];
 extern const u8 Debug_EventScript_HyperTrainRepairPoint[];
@@ -467,6 +470,7 @@ static const struct DebugSelection sPhotoViewfinderSelection;
 static const struct DebugSelection sPhotoSetGradeSelection;
 static const struct DebugSelection sPhotoClearGradeSelection;
 static void DebugAction_Photo_ClearAll(u8 taskId);
+static void DebugAction_Photo_Amazing15(u8 taskId);
 static const struct DebugSelection sTrainerFromMapSelection;
 static const struct DebugSelection sTrainer1Selection;
 static const struct DebugSelection sTrainer2Selection;
@@ -595,6 +599,16 @@ static const struct DebugMenuOption sDebugMenu_Actions_TimeMenu_MoonPhases[] =
     { NULL }
 };
 
+// Scenes row 87: indices match enum TideDebugMode.
+static const struct DebugMenuOption sDebugMenu_Actions_TimeMenu_Tides[] =
+{
+    [TIDE_DEBUG_OFF]        = { COMPOUND_STRING("Use real tide"),     DebugAction_TimeMenu_SetTide },
+    [TIDE_DEBUG_HIGH]       = { COMPOUND_STRING("Force high"),        DebugAction_TimeMenu_SetTide },
+    [TIDE_DEBUG_LOW_SPRING] = { COMPOUND_STRING("Force low: spring"), DebugAction_TimeMenu_SetTide },
+    [TIDE_DEBUG_LOW_NEAP]   = { COMPOUND_STRING("Force low: neap"),   DebugAction_TimeMenu_SetTide },
+    { NULL }
+};
+
 static const struct DebugMenuOption sDebugMenu_Actions_FollowerNPCMenu_Create[] =
 {
     [DEBUG_FNPC_BRENDAN] = { gFollowerNPCStringsTable[DEBUG_FNPC_BRENDAN], DebugAction_CreateFollowerNPC },
@@ -615,6 +629,8 @@ static const struct DebugMenuOption sDebugMenu_Actions_TimeMenu[] =
     { COMPOUND_STRING("Set weekday…"),      DebugAction_OpenSubMenuFakeRTC, sDebugMenu_Actions_TimeMenu_Weekdays },
     { COMPOUND_STRING("Set moon phase…"),   DebugAction_OpenSubMenu,        sDebugMenu_Actions_TimeMenu_MoonPhases },
     { COMPOUND_STRING("Moon + DRAGON GATE…"), DebugAction_ExecuteScript, Debug_EventScript_DragonGate },
+    { COMPOUND_STRING("Show tide…"),        DebugAction_ExecuteScript, Debug_EventScript_ShowTide },
+    { COMPOUND_STRING("Set tide…"),         DebugAction_OpenSubMenu,        sDebugMenu_Actions_TimeMenu_Tides },
     { COMPOUND_STRING("Redo daily events"), DebugAction_TimeMenu_RedoDailyEvents },
     { COMPOUND_STRING("Check wall clock…"), DebugAction_ExecuteScript, PlayersHouse_2F_EventScript_CheckWallClock },
     { COMPOUND_STRING("Set wall clock…"),   DebugAction_ExecuteScript, PlayersHouse_2F_EventScript_SetWallClock },
@@ -682,6 +698,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Photography[] =
     { COMPOUND_STRING("Set photo grade…"),   DebugAction_Selection_Init, &sPhotoSetGradeSelection },
     { COMPOUND_STRING("Clear photo grade…"), DebugAction_Selection_Init, &sPhotoClearGradeSelection },
     { COMPOUND_STRING("Clear all grades"),   DebugAction_Photo_ClearAll },
+    { COMPOUND_STRING("15 AMAZING grades"),  DebugAction_Photo_Amazing15 }, // SCOTT in RUSTBORO
     { NULL }
 };
 
@@ -3361,6 +3378,17 @@ static void DebugAction_Photo_ClearAll(u8 taskId)
     PlaySE(SE_SUCCESS);
 }
 
+static void DebugAction_Photo_Amazing15(u8 taskId)
+{
+    u32 i;
+
+    for (i = 0; i < 15; i++)
+        SetPhotoGrade(SPECIES_BULBASAUR + i, PHOTO_GRADE_AMAZING);
+    PlaySE(SE_SELECT);
+    Debug_DestroyMenu_Full(taskId);
+    UnlockPlayerFieldControls();
+}
+
 static void DebugSelectionStep_UpdatePhotoGrade(u8 taskId, u8 digits, u32 min, u32 max)
 {
     StringCopy(gStringVar1, COMPOUND_STRING("Photo grade:"));
@@ -3839,6 +3867,17 @@ static void DebugAction_TimeMenu_SetMoonPhase(u8 taskId)
     SetMoonPhaseOverride(input); // MOON_PHASE_COUNT ("Use real date") clears it
     Debug_DestroyMenu_Full(taskId);
     SetMainCallback2(CB2_LoadMap); // reload so the night tint updates right away
+}
+
+// No map reload: the beach changes under the player about a second later, like the real tide.
+static void DebugAction_TimeMenu_SetTide(u8 taskId)
+{
+    u32 input = ListMenu_ProcessInput(gTasks[taskId].tMenuTaskId);
+
+    Tides_SetDebugMode(input);
+    Debug_DestroyMenu_Full(taskId);
+    ScriptContext_Enable();
+    UnlockPlayerFieldControls();
 }
 
 static void DebugAction_RouteLock(u8 taskId, const void *action)

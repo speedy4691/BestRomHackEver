@@ -139,6 +139,11 @@ RustboroCity_Library_EventScript_Book_PICKUP::
 	goto RustboroCity_Library_EventScript_ReadBook
 	end
 
+RustboroCity_Library_EventScript_Book_TIDES::
+	setvar VAR_0x8004, LIBRARY_BOOK_TIDES
+	goto RustboroCity_Library_EventScript_ReadBook
+	end
+
 @ Library_ReadBook opens the book's text box, or returns FALSE if the book is checked out (its unlock flag
 @ isn't set yet).
 RustboroCity_Library_EventScript_Book_MOON::

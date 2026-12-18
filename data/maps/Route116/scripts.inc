@@ -125,13 +125,18 @@ Route116_EventScript_CheckTrackCleared::
 	closemessage
 	setflag FLAG_CLUE_ROUTE116_TRACKS
 	delay 20
-	applymovement LOCALID_ROUTE116_CREW, Common_Movement_FacePlayer
-	waitmovement 0
 	goto_if_set FLAG_HYPER_TRAIN_REPAIR_POINT, Route116_EventScript_InstantRepair
+	callnative Route116_CrewWalkUp @ src/route116_crew.c
+	waitmovement LOCALID_ROUTE116_CREW
+	waitmovement LOCALID_ROUTE116_EXECUTIVE
+	waitmovement LOCALID_ROUTE116_CREW_3
+	callnative Route116_FaceEmployee
+	waitmovement LOCALID_PLAYER
 	msgbox Route116_Text_CrewThanks, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_ROUTE116_EXECUTIVE, Common_Movement_WalkInPlaceFasterLeft
-	waitmovement 0
+	callnative Route116_ExecutiveFacesCrew
+	waitmovement LOCALID_PLAYER
+	waitmovement LOCALID_ROUTE116_EXECUTIVE
 	msgbox Route116_Text_CrewExecutive, MSGBOX_DEFAULT
 	closemessage
 	release
@@ -139,6 +144,8 @@ Route116_EventScript_CheckTrackCleared::
 
 @ The player may be standing in the gap (y 19-21), so they walk out before the track is drawn over it.
 Route116_EventScript_InstantRepair::
+	applymovement LOCALID_ROUTE116_CREW, Common_Movement_FacePlayer
+	waitmovement 0
 	msgbox Route116_Text_CrewFinishing, MSGBOX_DEFAULT
 	closemessage
 	getplayerxy VAR_0x8004, VAR_0x8005
@@ -190,7 +197,15 @@ Route116_EventScript_CrewEmployeeOpen::
 	end
 
 Route116_EventScript_CrewExecutive::
-	msgbox Route116_Text_CrewExecutive, MSGBOX_NPC
+	goto_if_set FLAG_ROUTE116_LOUDRED_CLEARED, Route116_EventScript_CrewExecutiveCleared
+	msgbox Route116_Text_CrewExecutiveNightmare, MSGBOX_NPC
+	end
+
+@ He keeps facing the crew, not the player.
+Route116_EventScript_CrewExecutiveCleared::
+	lock
+	msgbox Route116_Text_CrewExecutive, MSGBOX_DEFAULT
+	release
 	end
 
 Route116_EventScript_Bystander1::
@@ -244,9 +259,13 @@ Route116_Text_CrewCantGetNear:
 	.string "Can you do something about them?$"
 
 Route116_Text_CrewThanks:
-	.string "Thanks! Now we can start cleaning\n"
-	.string "this up.\p"
+	.string "Thanks! Now we can start cleaning this\n"
+	.string "up.\p"
 	.string "It's going to take a while, though.$"
+
+@ Story dialogue 3862.
+Route116_Text_CrewExecutiveNightmare:
+	.string "What a nightmare.$"
 
 Route116_Text_CrewExecutive:
 	.string "Every hour this line is down costs\n"

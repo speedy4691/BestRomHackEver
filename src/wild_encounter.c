@@ -29,6 +29,7 @@
 #include "battle_debug.h"
 #include "battle_pike.h"
 #include "battle_pyramid.h"
+#include "tides.h"
 #include "constants/abilities.h"
 #include "constants/game_stat.h"
 #include "constants/item.h"
@@ -455,6 +456,8 @@ const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDa
     for (i = 0; i < ARRAY_COUNT(sWildEncounterAreas); i++)
     {
         const struct WildEncounterArea *area = &sWildEncounterAreas[i];
+        if (area->tideFlats && !Tides_IsPlayerOnFlats())
+            continue;
         if (area->land != NULL && IsInWildArea(area, x, y))
             return GetAreaLandInfo(area);
     }
@@ -867,7 +870,7 @@ bool8 StandardWildEncounter(u16 curMetatileBehavior, u16 prevMetatileBehavior)
     }
     else
     {
-        if (MetatileBehavior_IsLandWildEncounter(curMetatileBehavior) == TRUE
+        if ((MetatileBehavior_IsLandWildEncounter(curMetatileBehavior) == TRUE || Tides_IsPlayerOnFlats())
          && !PetalburgWoods_IsPlayerOnAshenGrass()) // playtest 2026-12-04 #4: no encounters in ashen grass
         {
             const struct WildPokemonInfo *landMonsInfo;
@@ -1068,7 +1071,7 @@ bool8 SweetScentWildEncounter(void)
     }
     else
     {
-        if (MetatileBehavior_IsLandWildEncounter(MapGridGetMetatileBehaviorAt(x, y)) == TRUE
+        if ((MetatileBehavior_IsLandWildEncounter(MapGridGetMetatileBehaviorAt(x, y)) == TRUE || Tides_IsPlayerOnFlats())
          && !PetalburgWoods_IsPlayerOnAshenGrass())
         {
             const struct WildPokemonInfo *landMonsInfo;
@@ -1255,8 +1258,10 @@ bool8 IsWildLevelAllowedByRepel(u8 wildLevel)
 {
     u8 i;
 
-    // Infinite Repel (key item) works like a Repel with no step limit.
-    if (!REPEL_STEP_COUNT && !FlagGet(FLAG_INFINITE_REPEL))
+    // Infinite Repel (key item) keeps every random wild POKéMON away, whatever its level. Fishing doesn't ask here.
+    if (FlagGet(FLAG_INFINITE_REPEL))
+        return FALSE;
+    if (!REPEL_STEP_COUNT)
         return TRUE;
 
     for (i = 0; i < PARTY_SIZE; i++)

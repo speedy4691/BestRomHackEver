@@ -61,6 +61,7 @@ struct WildEncounterArea
     const struct WildPokemonInfo *land;
     const struct WildPokemonInfo *landNight; // NULL = land at every time of day
     const struct WildPokemonInfo *fishing;   // NULL = the map's normal fishing table
+    bool8 tideFlats; // TRUE = .land only counts on sand the tide has uncovered (src/tides.c)
 };
 
 const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDay timeOfDay);
