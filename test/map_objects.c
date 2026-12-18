@@ -6,6 +6,8 @@
 #include "constants/map_groups.h"
 #include "../src/data/map_group_count.h"
 
+extern const struct MapHeader *const *const gMapGroups[];
+
 // FireRed's sprites are left out of an Emerald build. An NPC that uses one is invisible or reboots the game.
 TEST("Every object on every map has a sprite in this build")
 {
@@ -13,6 +15,9 @@ TEST("Every object on every map has a sprite in this build")
 
     for (group = 0; group < MAP_GROUPS_COUNT; group++)
     {
+        // FireRed's map groups are empty slots in an Emerald build.
+        if (gMapGroups[group] == NULL)
+            continue;
         for (num = 0; num < MAP_GROUP_COUNT[group]; num++)
         {
             const struct MapEvents *events = Overworld_GetMapHeaderByGroupAndId(group, num)->events;
