@@ -510,6 +510,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarter::
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_TakeGoodCareOfIt, MSGBOX_DEFAULT
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_EVTalk, MSGBOX_DEFAULT
 	setflag FLAG_UNLOCKED_EV_VIEW
+	msgbox LittlerootTown_ProfessorBirchsLab_Text_RouteCompletion, MSGBOX_DEFAULT
+	setflag FLAG_ROUTE_COMPLETION_STARTED
 	special BufferNextGymGateSpecies
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_SecondStarterClosing, MSGBOX_DEFAULT
 	release
@@ -939,6 +941,17 @@ LittlerootTown_ProfessorBirchsLab_Text_EVTalk:
 	.string "So pick your battles, and don't let\n"
 	.string "anyone tell you EXP is all that\l"
 	.string "matters.$"
+
+@ Story dialogue 3869 (Core #70): sets FLAG_ROUTE_COMPLETION_STARTED, so the route AIDES appear.
+LittlerootTown_ProfessorBirchsLab_Text_RouteCompletion:
+	.string "PROF. BIRCH: Oh, and one more thing.\p"
+	.string "I've sent my AIDES out to every route\n"
+	.string "to keep track of which POKéMON live\l"
+	.string "where.\p"
+	.string "If you catch every kind of POKéMON on\n"
+	.string "a route, go talk to the AIDE there.\p"
+	.string "They'll have something to help with\n"
+	.string "your POKéMON's EVs.$"
 
 LittlerootTown_ProfessorBirchsLab_Text_MayGotPokedexTooTakeThese:
 	.string "MAY: Oh, wow, {PLAYER}{KUN}!\n"

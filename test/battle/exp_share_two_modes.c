@@ -83,4 +83,36 @@ WILD_BATTLE_TEST("EXP EXTRACTOR: the treasure ZIGZAGOON's EXP as the battler is 
     }
 }
 
+// Core #69: only the POKéMON that battled gains EVs; EXP SHARE recipients need FLAG_EXP_SHARE_EV_UPGRADE.
+// (CATERPIE gives 1 HP EV.)
+WILD_BATTLE_TEST("Core #69: EXP SHARE recipients gain EVs only with the EV upgrade", u32 hpEv)
+{
+    bool32 upgrade;
+
+    PARAMETRIZE { upgrade = FALSE; }
+    PARAMETRIZE { upgrade = TRUE; }
+
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Level(10); }
+        PLAYER(SPECIES_WYNAUT) { Level(10); }
+        OPPONENT(SPECIES_CATERPIE) { Level(10); HP(1); }
+        GIVE_PLAYER_ITEM(ITEM_EXP_SHARE, 1);
+        VarSet(VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_PARTY);
+        if (upgrade)
+            FlagSet(FLAG_EXP_SHARE_EV_UPGRADE);
+        else
+            FlagClear(FLAG_EXP_SHARE_EV_UPGRADE);
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); }
+    } THEN {
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_HP_EV), gSpeciesInfo[SPECIES_CATERPIE].evYield_HP);
+        if (upgrade)
+            EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_EV), gSpeciesInfo[SPECIES_CATERPIE].evYield_HP);
+        else
+            EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_EV), 0);
+        EXPECT_GT(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_EXP), ExpAtLevel(SPECIES_WYNAUT, 10));
+        FlagClear(FLAG_EXP_SHARE_EV_UPGRADE);
+    }
+}
+
 #endif // EXP_SHARE_TWO_MODES

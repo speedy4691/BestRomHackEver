@@ -3011,6 +3011,15 @@ void TrySpawnLightSprites(s16 camX, s16 camY)
     }
 }
 
+// BestRomHackEver Core #70: the route AIDES use FLAG_ROUTE_COMPLETION_STARTED the other way round: they only
+// appear once it's set (PROF. BIRCH's line). Every other object is hidden while its flag is set.
+static bool32 IsObjectEventTemplateHidden(const struct ObjectEventTemplate *template)
+{
+    if (template->flagId == FLAG_ROUTE_COMPLETION_STARTED)
+        return !FlagGet(FLAG_ROUTE_COMPLETION_STARTED);
+    return FlagGet(template->flagId);
+}
+
 void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
 {
     u8 i;
@@ -3036,7 +3045,7 @@ void TrySpawnObjectEvents(s16 cameraX, s16 cameraY)
             s16 npcX = template->x + MAP_OFFSET;
             s16 npcY = template->y + MAP_OFFSET;
 
-            if (top <= npcY && bottom >= npcY && left <= npcX && right >= npcX && !FlagGet(template->flagId))
+            if (top <= npcY && bottom >= npcY && left <= npcX && right >= npcX && !IsObjectEventTemplateHidden(template))
             {
                 if (template->graphicsId == OBJ_EVENT_GFX_LIGHT_SPRITE)
                     SpawnLightSprite(npcX, npcY, cameraX, cameraY, template->trainerRange_berryTreeId); // light sprite instead

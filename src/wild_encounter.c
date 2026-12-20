@@ -513,6 +513,67 @@ bool32 WildArea_MapHasSpecies(u8 mapGroup, u8 mapNum, enum Species species)
     return FALSE;
 }
 
+// Core #70: add each species of a table (by national dex number, skipping ones already in the list).
+static void AddTableDexNums(const struct WildPokemonInfo *info, u32 slots, u16 *dexNums, u32 *count, u32 max)
+{
+    u32 i, j;
+
+    if (info == NULL)
+        return;
+    for (i = 0; i < slots; i++)
+    {
+        u32 dexNum = SpeciesToNationalPokedexNum(info->wildPokemon[i].species);
+        if (dexNum == 0)
+            continue;
+        for (j = 0; j < *count && dexNums[j] != dexNum; j++)
+            ;
+        if (j == *count && *count < max)
+            dexNums[(*count)++] = dexNum;
+    }
+}
+
+// Core #70 (route completion): every kind of POKeMON in a map's wild tables, as national dex numbers without
+// duplicates: grass at every time of day, surfing, rock smash, every rod, headbutt trees and the map's encounter
+// areas (Core #59, tide flats included). ALTERING CAVE counts only its current set. Swarms, red-eyed, static and
+// gift POKeMON aren't in these tables, so they never count. Returns how many were written to dexNums.
+u32 WildEncounter_GetMapDexNums(u8 mapGroup, u8 mapNum, u16 *dexNums, u32 max)
+{
+    u32 i, t, count = 0;
+    bool32 alteringCave = (mapGroup == MAP_GROUP(MAP_ALTERING_CAVE) && mapNum == MAP_NUM(MAP_ALTERING_CAVE));
+
+    for (i = 0; gWildMonHeaders[i].mapGroup != MAP_GROUP(MAP_UNDEFINED); i++)
+    {
+        const struct WildPokemonHeader *header = &gWildMonHeaders[i];
+        if (header->mapGroup != mapGroup || header->mapNum != mapNum)
+            continue;
+        if (alteringCave)
+        {
+            u32 set = VarGet(VAR_ALTERING_CAVE_WILD_SET);
+            header = &gWildMonHeaders[i + (set < NUM_ALTERING_CAVE_TABLES ? set : 0)];
+        }
+        for (t = 0; t < TIMES_OF_DAY_COUNT; t++)
+        {
+            const struct WildEncounterTypes *types = &header->encounterTypes[t];
+            AddTableDexNums(types->landMonsInfo, NUM_LAND_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+            AddTableDexNums(types->waterMonsInfo, NUM_WATER_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+            AddTableDexNums(types->rockSmashMonsInfo, NUM_ROCK_SMASH_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+            AddTableDexNums(types->fishingMonsInfo, NUM_FISHING_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+            AddTableDexNums(types->headbuttMonsInfo, NUM_HEADBUTT_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+        }
+        break; // one header per map (ALTERING CAVE: the active set was picked above)
+    }
+    for (i = 0; i < ARRAY_COUNT(sWildEncounterAreas); i++)
+    {
+        const struct WildEncounterArea *area = &sWildEncounterAreas[i];
+        if (area->mapGroup != mapGroup || area->mapNum != mapNum)
+            continue;
+        AddTableDexNums(area->land, NUM_LAND_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+        AddTableDexNums(area->landNight, NUM_LAND_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+        AddTableDexNums(area->fishing, NUM_FISHING_MONS_ENCOUNTER_SLOTS, dexNums, &count, max);
+    }
+    return count;
+}
+
 u16 GetCurrentMapWildMonHeaderId(void)
 {
     u16 i;
