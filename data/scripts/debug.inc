@@ -1394,6 +1394,7 @@ Debug_EventScript_AfterSecondStarter::
 	givemon SPECIES_TREECKO, 15
 	setflag FLAG_RECEIVED_SECOND_STARTER
 	setflag FLAG_UNLOCKED_EV_VIEW
+	setflag FLAG_ROUTE_COMPLETION_STARTED @ Story dialogue 3869 plays in the same visit
 	clearflag FLAG_DAD_MOM_TALK_DONE
 	warp MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB, 6, 10
 	waitstate
@@ -1420,6 +1421,46 @@ Debug_EventScript_UnlockEvView::
 Debug_Text_EvViewUnlocked:
 	.string "EVs now show on the SUMMARY screen\n"
 	.string "and in the POKéDEX.$"
+
+@ Scenes 91 (Core #68-#70).
+Debug_EventScript_UnlockEvPopup::
+	setflag FLAG_UNLOCKED_EV_POPUP
+	msgbox Debug_Text_EvPopupUnlocked, MSGBOX_DEFAULT
+	release
+	end
+
+Debug_Text_EvPopupUnlocked:
+	.string "The EXP pop-up now shows EVs gained.$"
+
+Debug_EventScript_ExpShareEvUpgrade::
+	setflag FLAG_EXP_SHARE_EV_UPGRADE
+	msgbox Debug_Text_ExpShareEvUpgrade, MSGBOX_DEFAULT
+	release
+	end
+
+Debug_Text_ExpShareEvUpgrade:
+	.string "EXP SHARE recipients now gain EVs\n"
+	.string "(not at the level cap).$"
+
+Debug_EventScript_StartRouteCompletion::
+	setflag FLAG_ROUTE_COMPLETION_STARTED
+	msgbox Debug_Text_RouteCompletionStarted, MSGBOX_DEFAULT
+	release
+	end
+
+Debug_Text_RouteCompletionStarted:
+	.string "Route AIDES are out. Leave this map\n"
+	.string "and come back to see this map's AIDE.$"
+
+Debug_EventScript_RouteCatchAll::
+	special RouteCompletion_DebugCatchAll
+	msgbox Debug_Text_RouteCatchAll, MSGBOX_DEFAULT
+	release
+	end
+
+Debug_Text_RouteCatchAll:
+	.string "Every species on this map is now\n"
+	.string "marked as caught.$"
 
 Debug_Opening_SetRespawnMale:
 	setrespawn HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F

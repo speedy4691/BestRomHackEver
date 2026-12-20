@@ -432,6 +432,10 @@ extern const u8 Debug_EventScript_RustboroAfterTour[];
 extern const u8 Debug_EventScript_AfterSecondStarter[];
 extern const u8 Debug_EventScript_GiveExpExtractor[];
 extern const u8 Debug_EventScript_UnlockEvView[];
+extern const u8 Debug_EventScript_UnlockEvPopup[];
+extern const u8 Debug_EventScript_ExpShareEvUpgrade[];
+extern const u8 Debug_EventScript_StartRouteCompletion[];
+extern const u8 Debug_EventScript_RouteCatchAll[];
 extern const u8 Debug_EventScript_RedEyedMewtwo[];
 extern const u8 Debug_EventScript_PrintTimeOfDay[];
 extern const u8 Debug_EventScript_TellTheTime[];
@@ -691,6 +695,17 @@ static const struct DebugMenuOption sDebugMenu_Actions_RouteLock[] =
     { NULL }
 };
 
+// BestRomHackEver Scenes 91 (Core #68-#70): EV view, EXP pop-up EVs, EXP SHARE EV upgrade, route completion.
+static const struct DebugMenuOption sDebugMenu_Actions_ExpEvRoutes[] =
+{
+    { COMPOUND_STRING("Unlock EV view"),            DebugAction_ExecuteScript, Debug_EventScript_UnlockEvView },
+    { COMPOUND_STRING("Unlock EV pop-up"),          DebugAction_ExecuteScript, Debug_EventScript_UnlockEvPopup },
+    { COMPOUND_STRING("EXP SHARE EV upgrade"),      DebugAction_ExecuteScript, Debug_EventScript_ExpShareEvUpgrade },
+    { COMPOUND_STRING("Start route completion"),    DebugAction_ExecuteScript, Debug_EventScript_StartRouteCompletion },
+    { COMPOUND_STRING("Catch all on this map"),     DebugAction_ExecuteScript, Debug_EventScript_RouteCatchAll },
+    { NULL }
+};
+
 // BestRomHackEver Photography prototype (src/photography.c).
 static const struct DebugMenuOption sDebugMenu_Actions_Photography[] =
 {
@@ -716,7 +731,7 @@ static const struct DebugMenuOption sDebugMenu_Actions_Utilities[] =
     { COMPOUND_STRING("Start at opening…"),         DebugAction_OpenSubMenu, sDebugMenu_Actions_OpeningStart },
     { COMPOUND_STRING("Red-eyed Mewtwo battle"),    DebugAction_ExecuteScript, Debug_EventScript_RedEyedMewtwo },
     { COMPOUND_STRING("Give EXP BANK"),        DebugAction_ExecuteScript, Debug_EventScript_GiveExpExtractor },
-    { COMPOUND_STRING("Unlock EV view"),            DebugAction_ExecuteScript, Debug_EventScript_UnlockEvView },
+    { COMPOUND_STRING("EXP, EVs, routes…"),         DebugAction_OpenSubMenu, sDebugMenu_Actions_ExpEvRoutes },
     { COMPOUND_STRING("Photography…"),              DebugAction_OpenSubMenu, sDebugMenu_Actions_Photography },
     { COMPOUND_STRING("Berry Functions…"),          DebugAction_OpenSubMenu, sDebugMenu_Actions_BerryFunctions },
     { COMPOUND_STRING("EWRAM Counters…"),           DebugAction_ExecuteScript, Debug_EventScript_EWRAMCounters },
