@@ -640,7 +640,7 @@ gSpecials::
 	def_special StickerManGetBragFlags
 	def_special CheckAddCoins
 	def_special BufferCurrentLevelCap
-	def_special BufferNextGymGateSpecies
+	def_special CheckBirchMeteorFallsCall
 	def_special GiveTreasureZigzagoon
 	def_special Companion_Nickname
 	def_special Companion_BufferName

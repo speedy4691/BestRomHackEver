@@ -76,20 +76,12 @@ u16 CheckSchoolBadgeGate(void)
     return caught >= sGymGates[0].speciesNeeded;
 }
 
-// Special: puts the species count needed for the next badge not yet won in {STR_VAR_2} (BIRCH after the 2nd
-// starter, Story dialogue 3800).
-void BufferNextGymGateSpecies(void)
+// Special (BIRCH's call on first entering METEOR FALLS, Story dialogue 3889): VAR_RESULT = TRUE if fewer species
+// are caught than the badge 2 gate needs; {STR_VAR_1} = caught so far. The call's text says "25" itself.
+u16 CheckBirchMeteorFallsCall(void)
 {
-    u32 i;
-    u32 needed = 0;
+    u32 caught = GetNationalPokedexCount(FLAG_GET_CAUGHT);
 
-    for (i = 0; i < ARRAY_COUNT(sGymGates); i++)
-    {
-        if (!FlagGet(sGymGates[i].badgeFlag))
-        {
-            needed = sGymGates[i].speciesNeeded;
-            break;
-        }
-    }
-    ConvertIntToDecimalStringN(gStringVar2, needed, STR_CONV_MODE_LEFT_ALIGN, 4);
+    ConvertIntToDecimalStringN(gStringVar1, caught, STR_CONV_MODE_LEFT_ALIGN, 4);
+    return caught < sGymGates[1].speciesNeeded;
 }
