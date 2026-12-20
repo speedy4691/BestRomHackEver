@@ -6,6 +6,7 @@
 #include "wild_encounter.h"
 #include "config/catch_exp.h"
 #include "config/wild_exp.h"
+#include "config/exp_share.h"
 #include "photography.h"
 #include "treasure_pickup.h"
 #include "battle.h"
@@ -2142,6 +2143,19 @@ static enum BattlerId GetBattlerFromPlayerPartyId(u32 partyId)
     return MAX_BATTLERS_COUNT;
 }
 
+// BestRomHackEver Core #69: may this party slot gain EVs from the POKéMON just defeated or caught?
+// Not at the level cap (the EVs are lost), and EXP SHARE recipients (not sent in) only with the EXP SHARE EV upgrade.
+// Vitamins and other EV items don't come through here, so they still work at the cap.
+static bool32 CanGainBattleEVs(u32 partyId, bool32 wasSentOut)
+{
+    if (B_EXP_CAP_TYPE != EXP_CAP_NONE
+     && GetMonData(&gParties[B_TRAINER_PLAYER][partyId], MON_DATA_LEVEL) >= GetCurrentLevelCap())
+        return FALSE;
+    if (!wasSentOut && EXP_SHARE_TWO_MODES && !FlagGet(FLAG_EXP_SHARE_EV_UPGRADE))
+        return FALSE;
+    return TRUE;
+}
+
 // BestRomHackEver Core #62: the EXP this party slot would get from this KO before any level cap (Cmd_getexp).
 static u32 GetUncappedExpReward(u32 partyId, bool32 twoModeShare, u32 twoModeReward, bool32 wasSentOut, enum HoldEffect holdEffect)
 {
@@ -2342,7 +2356,7 @@ static void Cmd_getexp(void)
                     ExpExtractor_AddPending(GetUncappedExpReward(*expMonId, twoModeShare, twoModeReward, wasSentOut, holdEffect));
                 gBattleScripting.getexpState = 5;
                 gBattleStruct->battlerExpReward = 0;
-                if (B_MAX_LEVEL_EV_GAINS >= GEN_5)
+                if (B_MAX_LEVEL_EV_GAINS >= GEN_5 && CanGainBattleEVs(*expMonId, wasSentOut))
                     MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
             }
             else
@@ -2427,7 +2441,8 @@ static void Cmd_getexp(void)
                         gBattleStruct->teamGotExpMsgPrinted = TRUE;
                     }
 
-                    MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
+                    if (CanGainBattleEVs(*expMonId, wasSentOut))
+                        MonGainEVs(&gParties[B_TRAINER_PLAYER][*expMonId], faintedSpecies);
                 }
                 gBattleScripting.getexpState++;
             }
