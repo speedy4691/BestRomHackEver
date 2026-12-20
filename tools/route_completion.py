@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """BestRomHackEver Feature Plan Core #70: route completion AIDES.
 
-Run from the repo root:  python3 tools/route_completion.py [--report report.md]
+Run from the repo root:  python3 tools/route_completion.py [--report report.md] [--move]
 
 For every Hoenn map with wild POKeMON (src/data/wild_encounters.json, plus the Core #59 encounter areas) it:
   1. keeps a row in src/data/route_completion.h: the map and its vitamin (reward flag = the row number, so rows are
      never reordered or removed; new maps are added at the end),
-  2. adds a BIRCH's AIDE object to the map's map.json (if the map has none yet), near the main entrance,
+  2. adds a BIRCH's AIDE object to the map's map.json (if the map has none yet), at the END of the map,
   3. prints (or writes with --report) a Markdown table: map, number of species (Y), vitamin, AIDE position.
-An AIDE already in a map.json (script RouteCompletion_EventScript_Aide) is never moved, so positions can be
-changed by hand in Porymap. A row's vitamin is only picked when the row is first added; edit it by hand after.
+An AIDE already in a map.json (script RouteCompletion_EventScript_Aide) is only moved with --move, so positions can
+be changed by hand in Porymap. A row's vitamin is only picked when the row is first added; edit it by hand after.
 
 Vitamin rule (Core #70 d): the stat with the highest total EV yield across the map's species; any tie -> HP UP.
-AIDE placement: near the main entrance (routes: the edge towards the town/route you usually arrive from, see
-ROUTE_FROM; towns/cities: the POKeMON CENTER door; caves and buildings: warp 0), on plain ground next to a wall or
-tree, at least 3 steps in, and never where it would cut a path in two. If there is no ground nearby the AIDE
-stands in the water as a SWIMMER.
+AIDE placement (playtest V25): by the exit the player leaves through last in story order (ROUTE_TO), else the exit
+farthest from the entrance (ROUTE_FROM edge, the POKeMON CENTER door or warp 0), else the far end of the map. On plain
+ground next to a wall or tree, 3+ steps from the exit, and never where it would cut a path in two. If there is no
+ground nearby the AIDE stands in the water as a SWIMMER.
 The species counted in game come from WildEncounter_GetMapDexNums (src/wild_encounter.c); keep the two in step.
 """
 import argparse
@@ -51,6 +51,37 @@ ROUTE_FROM = {
     'MAP_SAFARI_ZONE_NORTH': 'MAP_SAFARI_ZONE_SOUTH', 'MAP_SAFARI_ZONE_SOUTHWEST': 'MAP_SAFARI_ZONE_SOUTH',
     'MAP_SAFARI_ZONE_SOUTHEAST': 'MAP_SAFARI_ZONE_SOUTH', 'MAP_SAFARI_ZONE_NORTHWEST': 'MAP_SAFARI_ZONE_SOUTHWEST',
     'MAP_SAFARI_ZONE_NORTHEAST': 'MAP_SAFARI_ZONE_SOUTHEAST',
+    'MAP_METEOR_FALLS_1F_1R': 'MAP_ROUTE115',
+}
+# Playtest V25: the AIDE stands at the END of the map, by the exit the player leaves through last in story order
+# (a connection or a warp to this map). This hack's order: RUSTBORO -> ROUTE 115 -> METEOR FALLS -> ROUTE 114 ->
+# FALLARBOR (badge 2). A map not listed here uses the exit farthest (in steps) from its entrance; a map with only one
+# exit uses the spot farthest from it.
+ROUTE_TO = {
+    'MAP_ROUTE101': 'MAP_OLDALE_TOWN', 'MAP_ROUTE102': 'MAP_PETALBURG_CITY', 'MAP_ROUTE103': 'MAP_ROUTE110',
+    'MAP_ROUTE104': 'MAP_RUSTBORO_CITY', 'MAP_ROUTE105': 'MAP_ROUTE106', 'MAP_ROUTE106': 'MAP_GRANITE_CAVE_1F',
+    'MAP_ROUTE107': 'MAP_ROUTE108', 'MAP_ROUTE108': 'MAP_ROUTE109', 'MAP_ROUTE109': 'MAP_SLATEPORT_CITY',
+    'MAP_ROUTE110': 'MAP_MAUVILLE_CITY', 'MAP_ROUTE111': 'MAP_ROUTE112', 'MAP_ROUTE112': 'MAP_FIERY_PATH',
+    'MAP_ROUTE113': 'MAP_FALLARBOR_TOWN', 'MAP_ROUTE114': 'MAP_FALLARBOR_TOWN',
+    'MAP_ROUTE115': 'MAP_METEOR_FALLS_1F_1R', 'MAP_ROUTE117': 'MAP_VERDANTURF_TOWN', 'MAP_ROUTE118': 'MAP_ROUTE119',
+    'MAP_ROUTE119': 'MAP_FORTREE_CITY', 'MAP_ROUTE120': 'MAP_ROUTE121', 'MAP_ROUTE121': 'MAP_LILYCOVE_CITY',
+    'MAP_ROUTE122': 'MAP_MT_PYRE_1F', 'MAP_ROUTE123': 'MAP_ROUTE122', 'MAP_ROUTE124': 'MAP_MOSSDEEP_CITY',
+    'MAP_ROUTE125': 'MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM', 'MAP_ROUTE127': 'MAP_ROUTE128',
+    'MAP_ROUTE128': 'MAP_EVER_GRANDE_CITY', 'MAP_ROUTE129': 'MAP_ROUTE130', 'MAP_ROUTE130': 'MAP_ROUTE131',
+    'MAP_ROUTE131': 'MAP_SKY_PILLAR_ENTRANCE', 'MAP_ROUTE132': 'MAP_ROUTE133', 'MAP_ROUTE133': 'MAP_ROUTE134',
+    'MAP_ROUTE134': 'MAP_SLATEPORT_CITY',
+    'MAP_GRANITE_CAVE_1F': 'MAP_GRANITE_CAVE_STEVENS_ROOM', 'MAP_MT_PYRE_1F': 'MAP_MT_PYRE_EXTERIOR',
+    # Floors: towards the next floor.
+    'MAP_GRANITE_CAVE_B1F': 'MAP_GRANITE_CAVE_B2F', 'MAP_MT_PYRE_4F': 'MAP_MT_PYRE_5F',
+    'MAP_MT_PYRE_5F': 'MAP_MT_PYRE_6F', 'MAP_MIRAGE_TOWER_2F': 'MAP_MIRAGE_TOWER_3F',
+    'MAP_METEOR_FALLS_B1F_1R': 'MAP_METEOR_FALLS_B1F_2R', 'MAP_MAGMA_HIDEOUT_2F_1R': 'MAP_MAGMA_HIDEOUT_3F_1R',
+    'MAP_MAGMA_HIDEOUT_3F_1R': 'MAP_MAGMA_HIDEOUT_4F', 'MAP_VICTORY_ROAD_B1F': 'MAP_VICTORY_ROAD_B2F',
+    'MAP_SKY_PILLAR_1F': 'MAP_SKY_PILLAR_2F', 'MAP_SKY_PILLAR_3F': 'MAP_SKY_PILLAR_4F',
+    'MAP_SKY_PILLAR_5F': 'MAP_SKY_PILLAR_TOP',
+    'MAP_METEOR_FALLS_1F_1R': 'MAP_ROUTE114', 'MAP_UNDERWATER_ROUTE126': 'MAP_UNDERWATER_SOOTOPOLIS_CITY',
+    'MAP_PETALBURG_CITY': 'MAP_ROUTE104', 'MAP_DEWFORD_TOWN': 'MAP_ROUTE107', 'MAP_SLATEPORT_CITY': 'MAP_ROUTE110',
+    'MAP_LILYCOVE_CITY': 'MAP_ROUTE124', 'MAP_MOSSDEEP_CITY': 'MAP_ROUTE127', 'MAP_PACIFIDLOG_TOWN': 'MAP_ROUTE132',
+    'MAP_EVER_GRANDE_CITY': 'MAP_EVER_GRANDE_CITY_POKEMON_LEAGUE_1F', 'MAP_SOOTOPOLIS_CITY': 'MAP_CAVE_OF_ORIGIN_ENTRANCE',
 }
 
 
@@ -162,7 +193,7 @@ class Tiles:
         return struct.unpack('<%dH' % (len(data) // 2), data)
 
 
-def place_aide(mapc, j, tiles):
+def place_aide(mapc, j, tiles, maps):
     lay = tiles.layouts[j['layout']]
     w, h = lay['width'], lay['height']
     blocks = struct.unpack('<%dH' % (w * h), open(lay['blockdata_filepath'], 'rb').read()[:w * h * 2])
@@ -181,7 +212,42 @@ def place_aide(mapc, j, tiles):
     warps = [(o['x'], o['y']) for o in j.get('warp_events') or []]
     near_warp = {(x + dx, y + dy) for (x, y) in warps for dx in (-1, 0, 1) for dy in (-1, 0, 1, 2)}
 
-    # Main entrance.
+    def bfs(origin):
+        start = min(((x, y) for y in range(h) for x in range(w) if passable(x, y)),
+                    key=lambda p: abs(p[0] - origin[0]) + abs(p[1] - origin[1]), default=None)
+        dist = {}
+        if start:
+            dist[start] = 0
+            q = deque([start])
+            while q:
+                x, y = q.popleft()
+                for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if p not in dist and passable(*p):
+                        dist[p] = dist[(x, y)] + 1
+                        q.append(p)
+        return dist
+
+    # Every exit: (destination map, the tile on this map where it is).
+    exits = []
+    for c in j.get('connections') or []:
+        if c['direction'] not in ('up', 'down', 'left', 'right') or c['map'] not in maps:
+            continue
+        nl = tiles.layouts[json.load(open(maps[c['map']][1]))['layout']]
+        off = int(c['offset'])
+        if c['direction'] in ('up', 'down'):
+            y = 0 if c['direction'] == 'up' else h - 1
+            edge = [(x, y) for x in range(max(0, off), min(w, off + nl['width'])) if passable(x, y)]
+        else:
+            x = 0 if c['direction'] == 'left' else w - 1
+            edge = [(x, y) for y in range(max(0, off), min(h, off + nl['height'])) if passable(x, y)]
+        land = [p for p in edge if info(*p)[0] not in WATER]  # an edge that is half land, half sea: the land part
+        edge = land or edge
+        if edge:
+            exits.append((c['map'], edge[len(edge) // 2]))
+    for wv in j.get('warp_events') or []:
+        exits.append((wv['dest_map'], (wv['x'], wv['y'])))
+
+    # Main entrance (only used to find the far exit).
     entrance, why = None, ''
     conns = j.get('connections') or []
     if j.get('map_type') in ('MAP_TYPE_CITY', 'MAP_TYPE_TOWN'):
@@ -208,20 +274,32 @@ def place_aide(mapc, j, tiles):
     if entrance is None:
         entrance, why = (w // 2, h // 2), 'map centre (no warps or connections)'
 
-    # Steps from the entrance over passable tiles.
-    ex, ey = entrance
-    start = min(((x, y) for y in range(h) for x in range(w) if passable(x, y)),
-                key=lambda p: abs(p[0] - ex) + abs(p[1] - ey), default=None)
-    dist = {}
-    if start:
-        dist[start] = 0
-        q = deque([start])
-        while q:
-            x, y = q.popleft()
-            for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if p not in dist and passable(*p):
-                    dist[p] = dist[(x, y)] + 1
-                    q.append(p)
+    # The end of the map: the story-order exit (ROUTE_TO), else the exit farthest from the entrance, else (one exit
+    # only) the spot farthest from the entrance.
+    from_entrance = bfs(entrance)
+
+    def steps_from_entrance(p):
+        near = min(from_entrance, key=lambda q: abs(q[0] - p[0]) + abs(q[1] - p[1]), default=None)
+        return from_entrance.get(near, 0) + abs(near[0] - p[0]) + abs(near[1] - p[1]) if near else 0
+
+    target = ROUTE_TO.get(mapc)
+    cands = [e for e in exits if e[0] == target] if target else []
+    if not cands and not target:
+        cands = [e for e in exits if steps_from_entrance(e[1]) > 6]
+    if cands:
+        dest, anchor = max(cands, key=lambda e: steps_from_entrance(e[1]))
+        why = 'exit to ' + dest
+    elif from_entrance:
+        anchor = max(from_entrance, key=from_entrance.get)
+        why = 'far end (one exit only)'
+    else:
+        anchor = entrance
+    if target and not cands:
+        why += ' (story exit %s not found)' % target
+
+    # Steps from the end over passable tiles.
+    ex, ey = anchor
+    dist = bfs(anchor)
 
     def cuts_path(x, y):
         n4 = [p for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if passable(*p)]
@@ -268,10 +346,10 @@ def place_aide(mapc, j, tiles):
         if spot:
             break
     if not spot:
-        return None, entrance, why
+        return None, anchor, why
     _, x, y = spot
     behavior, _, elev = info(x, y)
-    return dict(x=x, y=y, elevation=elev, water=behavior in WATER), entrance, why
+    return dict(x=x, y=y, elevation=elev, water=behavior in WATER), anchor, why
 
 
 def read_table():
@@ -299,6 +377,7 @@ def write_table(rows, counts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--report', help='write the Markdown map list here')
+    ap.add_argument('--move', action='store_true', help='re-place AIDES that are already on a map (loses hand edits)')
     args = ap.parse_args()
 
     maps = load_maps()
@@ -323,8 +402,14 @@ def main():
         objs = j.get('object_events') or []
         aide = next((o for o in objs if o.get('script') == AIDE_SCRIPT), None)
         why = 'kept (already placed)'
+        index = len(objs)
+        if aide is not None and args.move:
+            index = objs.index(aide)  # keep its local ID
+            objs.remove(aide)
+            j['object_events'] = objs
+            aide = None
         if aide is None:
-            spot, entrance, why = place_aide(mapc, j, tiles)
+            spot, anchor, why = place_aide(mapc, j, tiles, maps)
             if spot is None:
                 report.append('| %d | %s | %s | %s | none found | %s |' % (i, mapc, counts.get(mapc, '?'), item, why))
                 continue
@@ -341,7 +426,7 @@ def main():
                 'script': AIDE_SCRIPT,
                 'flag': AIDE_FLAG,
             }
-            objs.append(aide)
+            objs.insert(index, aide)
             j['object_events'] = objs
             open(path, 'w', encoding='utf-8').write(json.dumps(j, indent=2, ensure_ascii=False) + '\n')
             why = 'near ' + why
