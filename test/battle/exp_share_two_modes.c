@@ -2,6 +2,7 @@
 #include "test/battle.h"
 #include "event_data.h"
 #include "exp_extractor.h"
+#include "companion.h"
 #include "config/exp_share.h"
 
 // BestRomHackEver Feature Plan Core #44 / #62: the two-mode EXP. SHARE in PARTY mode splits the shared half across
@@ -112,6 +113,44 @@ WILD_BATTLE_TEST("Core #69: EXP SHARE recipients gain EVs only with the EV upgra
             EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_HP_EV), 0);
         EXPECT_GT(GetMonData(&gParties[B_TRAINER_PLAYER][1], MON_DATA_EXP), ExpAtLevel(SPECIES_WYNAUT, 10));
         FlagClear(FLAG_EXP_SHARE_EV_UPGRADE);
+    }
+}
+
+// Playtest V25 (5): why the EXP BANK got 7 while each other party POKeMON got 3. Lv 5 POOCHYENA: 56 * 5 / 5 = 56
+// EXP (the test build has no x1.5 wild boost). PARTY mode: the battler's half is 28, the shared half is 28, split into
+// 4 shares of 7 (3 party POKeMON + the COMPANION, Core #66 e). The COMPANION's 7 is banked as it is (raw share,
+// playtest 2026-12-06). A party POKeMON's 7 goes through the level scaling (Gen 5+ B_SCALED_EXP), like all EXP:
+// Lv 15 vs a Lv 5 foe gives 7 * 0.36 = 2, +1 = 3. The battler's 28 scales the same way to 11. Nobody is at a cap.
+WILD_BATTLE_TEST("EXP EXTRACTOR: the COMPANION's PARTY share is banked unscaled; party shares are level-scaled")
+{
+    GIVEN {
+        PLAYER(SPECIES_WOBBUFFET) { Level(15); }
+        PLAYER(SPECIES_WYNAUT) { Level(15); }
+        PLAYER(SPECIES_WYNAUT) { Level(15); }
+        PLAYER(SPECIES_WYNAUT) { Level(15); }
+        OPPONENT(SPECIES_POOCHYENA) { Level(5); HP(1); }
+        GIVE_PLAYER_ITEM(ITEM_EXP_SHARE, 1);
+        GIVE_PLAYER_ITEM(ITEM_EXP_EXTRACTOR, 1);
+        VarSet(VAR_EXP_SHARE_MODE, EXP_SHARE_MODE_PARTY);
+        ExpExtractor_SetBank(0);
+        {
+            struct Pokemon companion;
+            CreateMon(&companion, SPECIES_ZIGZAGOON, 5, 0, OTID_STRUCT_PLAYER_ID);
+            Companion_Set(&companion);
+        }
+    } WHEN {
+        TURN { MOVE(player, MOVE_SCRATCH); }
+    } THEN {
+        u32 i;
+        EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][0], MON_DATA_EXP) - ExpAtLevel(SPECIES_WOBBUFFET, 15), 11);
+        for (i = 1; i < 4; i++)
+            EXPECT_EQ(GetMonData(&gParties[B_TRAINER_PLAYER][i], MON_DATA_EXP) - ExpAtLevel(SPECIES_WYNAUT, 15), 3);
+        EXPECT_EQ(ExpExtractor_GetBank(), 7);
+        {
+            struct Pokemon empty;
+            ZeroMonData(&empty);
+            Companion_Set(&empty);
+        }
     }
 }
 
