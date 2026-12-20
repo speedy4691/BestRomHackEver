@@ -658,3 +658,6 @@ gSpecials::
 	def_special DragonGate_BufferPhaseName
 	def_special Tides_BufferDebugInfo
 	def_special Library_ShowBulletin
+	def_special RouteCompletion_GetStatus
+	def_special RouteCompletion_ClaimReward
+	def_special RouteCompletion_DebugCatchAll

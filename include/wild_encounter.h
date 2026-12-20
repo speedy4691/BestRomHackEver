@@ -66,6 +66,7 @@ struct WildEncounterArea
 
 const struct WildPokemonInfo *GetCurrentLandMonsInfo(u32 headerId, enum TimeOfDay timeOfDay);
 bool32 WildArea_MapHasSpecies(u8 mapGroup, u8 mapNum, enum Species species);
+u32 WildEncounter_GetMapDexNums(u8 mapGroup, u8 mapNum, u16 *dexNums, u32 max); // Core #70
 extern const struct WildPokemon gWildFeebas;
 extern bool8 gIsFishingEncounter;
 extern bool8 gIsSurfingEncounter;
