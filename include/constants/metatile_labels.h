@@ -583,6 +583,9 @@
 // gTileset_Rustboro
 #define METATILE_Rustboro_Door_Gray  0x21F
 #define METATILE_Rustboro_Door_Tan   0x22F
+#define METATILE_Rustboro_DragonGate_Pedestal 0x3B3
+#define METATILE_Rustboro_DragonGate_PedestalMoon 0x3B4
+#define METATILE_Rustboro_DragonGate_Closed 0x3B7
 
 // gTileset_SSAnne
 #define METATILE_SSAnne_Door  0x281

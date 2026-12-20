@@ -48,6 +48,7 @@
 #include "sound.h"
 #include "strings.h"
 #include "string_util.h"
+#include "tides.h"
 #include "task.h"
 #include "text.h"
 #include "tv.h"
@@ -472,19 +473,12 @@ void ItemUseOutOfBattle_ExpExtractor(u8 taskId)
 
 void ItemUseOutOfBattle_Bike(u8 taskId)
 {
-    static const u8 sText_DetectorIsOn[] = _("Switch off the METAL DETECTOR\nbefore riding a BIKE.{PAUSE_UNTIL_PRESS}");
     s16 *data = gTasks[taskId].data;
     s16 coordsY;
     s16 coordsX;
     u8 behavior;
     PlayerGetDestCoords(&coordsX, &coordsY);
     behavior = MapGridGetMetatileBehaviorAt(coordsX, coordsY);
-    // Core #60: walk only while the METAL DETECTOR is on (getting OFF a bike is always allowed).
-    if (FlagGet(FLAG_METAL_DETECTOR_ON) && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
-    {
-        DisplayCannotUseItemMessage(taskId, tUsingRegisteredKeyItem, sText_DetectorIsOn);
-        return;
-    }
     if (FlagGet(FLAG_SYS_CYCLING_ROAD) == TRUE || MetatileBehavior_IsVerticalRail(behavior) == TRUE || MetatileBehavior_IsHorizontalRail(behavior) == TRUE || MetatileBehavior_IsIsolatedVerticalRail(behavior) == TRUE || MetatileBehavior_IsIsolatedHorizontalRail(behavior) == TRUE)
     {
         DisplayCannotDismountBikeMessage(taskId, tUsingRegisteredKeyItem);
@@ -565,30 +559,53 @@ static void ItemUseOnFieldCB_Rod(u8 taskId)
 }
 
 // BestRomHackEver Core #60: the METAL DETECTOR (ITEM_DOWSING_MACHINE renamed) switches ON/OFF from the BAG or SELECT.
-// While it's on the player can only walk (no running, no bike), and every step checks the tiles N/S/E/W of the player
-// and the one under them for a hidden item (MetalDetector_TryAlert, run from TryStartStepBasedScript).
+// While it's on the player can't run, and every step checks the tiles N/S/E/W of the player and the one under them for
+// a hidden item (MetalDetector_TryAlert, run from TryStartStepBasedScript). V17: switching it on while riding gets the
+// player off the bike first; getting on a bike switches it off (GetOnOffBike).
+static const u8 sText_DetectorOn[] = _("The METAL DETECTOR is on.\pYou can't run while using it.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_DetectorOff[] = _("The METAL DETECTOR is off.{PAUSE_UNTIL_PRESS}");
+
+static void ItemUseOnFieldCB_MetalDetectorOffBike(u8 taskId)
+{
+    GetOnOffBike(gPlayerAvatar.flags & PLAYER_AVATAR_FLAG_BIKE);
+    FollowerNPC_HandleBike();
+    FlagSet(FLAG_METAL_DETECTOR_ON);
+    PlaySE(SE_ITEMFINDER);
+    DisplayItemMessageOnField(taskId, sText_DetectorOn, Task_CloseCantUseKeyItemMessage);
+}
+
 void ItemUseOutOfBattle_MetalDetector(u8 taskId)
 {
-    static const u8 sText_On[] = _("The METAL DETECTOR is on.\pYou can't run or ride a BIKE\nwhile using it.{PAUSE_UNTIL_PRESS}");
-    static const u8 sText_Off[] = _("The METAL DETECTOR is off.{PAUSE_UNTIL_PRESS}");
-    static const u8 sText_OnBike[] = _("Get off the BIKE before switching\non the METAL DETECTOR.{PAUSE_UNTIL_PRESS}");
     const u8 *text;
 
-    if (!FlagGet(FLAG_METAL_DETECTOR_ON) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_MACH_BIKE | PLAYER_AVATAR_FLAG_ACRO_BIKE))
+    if (!FlagGet(FLAG_METAL_DETECTOR_ON) && TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE))
     {
-        DisplayCannotUseItemMessage(taskId, gTasks[taskId].tUsingRegisteredKeyItem, sText_OnBike);
+        s16 x, y;
+        u8 behavior;
+
+        PlayerGetDestCoords(&x, &y);
+        behavior = MapGridGetMetatileBehaviorAt(x, y);
+        // Places where the bike itself can't be put away (CYCLING ROAD, rails).
+        if (FlagGet(FLAG_SYS_CYCLING_ROAD) || MetatileBehavior_IsVerticalRail(behavior) || MetatileBehavior_IsHorizontalRail(behavior)
+         || MetatileBehavior_IsIsolatedVerticalRail(behavior) || MetatileBehavior_IsIsolatedHorizontalRail(behavior))
+        {
+            DisplayCannotDismountBikeMessage(taskId, gTasks[taskId].tUsingRegisteredKeyItem);
+            return;
+        }
+        sItemUseOnFieldCB = ItemUseOnFieldCB_MetalDetectorOffBike;
+        SetUpItemUseOnFieldCallback(taskId);
         return;
     }
     FlagToggle(FLAG_METAL_DETECTOR_ON);
     if (FlagGet(FLAG_METAL_DETECTOR_ON))
     {
         PlaySE(SE_ITEMFINDER);
-        text = sText_On;
+        text = sText_DetectorOn;
     }
     else
     {
         PlaySE(SE_PC_OFF);
-        text = sText_Off;
+        text = sText_DetectorOff;
     }
 
     if (!gTasks[taskId].data[2]) // to account for pressing select in the overworld
@@ -687,7 +704,8 @@ bool8 ItemfinderCheckForHiddenItems(const struct MapEvents *events, u8 taskId)
     for (i = 0; i < events->bgEventCount; i++)
     {
         // Check if there are any hidden items on the current map that haven't been picked up
-        if (events->bgEvents[i].kind == BG_EVENT_HIDDEN_ITEM && !FlagGet(events->bgEvents[i].bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START))
+        if (events->bgEvents[i].kind == BG_EVENT_HIDDEN_ITEM && !FlagGet(events->bgEvents[i].bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START)
+         && !Tides_IsUnderWater(events->bgEvents[i].x, events->bgEvents[i].y))
         {
             distanceX = events->bgEvents[i].x + MAP_OFFSET - playerX;
             distanceY = events->bgEvents[i].y + MAP_OFFSET - playerY;
@@ -716,6 +734,8 @@ static bool8 IsHiddenItemPresentAtCoords(const struct MapEvents *events, s16 x, 
     {
         if (bgEvent[i].kind == BG_EVENT_HIDDEN_ITEM && x == bgEvent[i].x && y == bgEvent[i].y) // hidden item and coordinates matches x and y passed?
         {
+            if (events == gMapHeader.events && Tides_IsUnderWater(x, y))
+                return FALSE;
             if (!FlagGet(bgEvent[i].bgUnion.hiddenItem.hiddenItemId + FLAG_HIDDEN_ITEMS_START))
                 return TRUE;
             else

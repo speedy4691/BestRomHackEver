@@ -237,4 +237,12 @@ enum
 };
 
 
+// Lines of the POKéMON CENTER PC's menu (CreatePCMultichoice, data/scripts/pc.inc).
+#define PC_MENU_STORAGE      0
+#define PC_MENU_PLAYERS_PC   1
+#define PC_MENU_HALL_OF_FAME 2
+#define PC_MENU_MESSAGES     3
+#define PC_MENU_LOG_OFF      4
+#define PC_MENU_COUNT        5
+
 #endif //GUARD_SCRIPT_MENU_CONSTANTS_H

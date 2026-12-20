@@ -14,13 +14,29 @@ EventScript_PCMainMenu::
 	goto EventScript_AccessPC
 	end
 
+@ The menu's lines depend on the story (HALL OF FAME, MESSAGES), so the line picked is turned into a PC_MENU_* first.
 EventScript_AccessPC::
+	specialvar VAR_RESULT, GetPCMenuChoice
 	switch VAR_RESULT
-	case 0, EventScript_AccessPokemonStorage
-	case 1, EventScript_AccessPlayersPC
-	case 2, EventScript_AccessHallOfFame
-	case 3, EventScript_TurnOffPC
-	case MULTI_B_PRESSED, EventScript_TurnOffPC
+	case PC_MENU_STORAGE, EventScript_AccessPokemonStorage
+	case PC_MENU_PLAYERS_PC, EventScript_AccessPlayersPC
+	case PC_MENU_HALL_OF_FAME, EventScript_AccessHallOfFame
+	case PC_MENU_MESSAGES, EventScript_AccessPCMessages
+	case PC_MENU_LOG_OFF, EventScript_TurnOffPC
+	end
+
+@ Scenes row 89 (src/pc_messages.c).
+EventScript_AccessPCMessages::
+	playse SE_PC_LOGIN
+	message Text_WhichPCMessage
+	waitmessage
+	callnative PCMessages_BuildList
+	dynmultistack 0, 0, FALSE, 6, FALSE, 0, DYN_MULTICHOICE_CB_NONE
+	goto_if_eq VAR_RESULT, MULTI_B_PRESSED, EventScript_PCMainMenu
+	callnative PCMessages_Show
+	waitmessage
+	waitbuttonpress
+	goto EventScript_AccessPCMessages
 	end
 
 EventScript_AccessPlayersPC::
@@ -59,6 +75,7 @@ EventScript_TurnOffPC::
 	setvar VAR_0x8004, PC_LOCATION_OTHER
 	playse SE_PC_OFF
 	special DoPCTurnOffEffect
+	callnative PCMessages_RunAfterScript
 	releaseall
 	end
 
@@ -83,3 +100,6 @@ Text_PCExpDrainWarning:
 	.string "will lose the EXP it has built up\l"
 	.string "toward its next level.\p"
 	.string "Is that okay?$"
+
+Text_WhichPCMessage:
+	.string "Which message would you like to read?$"

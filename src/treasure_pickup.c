@@ -49,13 +49,25 @@ static enum Item GetTreasureItem(void)
     return item;
 }
 
+// Only spaces the rolls out, so it isn't saved; it starts over after a reset.
+static EWRAM_DATA u16 sPickupStepCounter = 0;
+static EWRAM_DATA u8 sPickupWalkedSteps = 0; // walked (not run) since the companion's last roll
+
+// V17: walking raises the companion's chances (TREASURE_PICKUP_WALK_MULTIPLIER).
+static bool32 RollCompanionPickup(u32 permille)
+{
+    u32 weight = TREASURE_PICKUP_STEP_INTERVAL + sPickupWalkedSteps * (TREASURE_PICKUP_WALK_MULTIPLIER - 1);
+
+    return Random() % (1000 * TREASURE_PICKUP_STEP_INTERVAL) < permille * weight;
+}
+
 // Core #66: the companion's two separate rolls (config/pickup.h). The type-boosting item wins if both hit.
 static enum Item GetCompanionPickupItem(void)
 {
     struct Pokemon *mon = Companion_GetMon();
     enum Item typeItem = GetTreasureItem();
-    bool32 typeHit = typeItem != ITEM_NONE && Random() % 1000 < TREASURE_PICKUP_CHANCE_PERMILLE;
-    bool32 generalHit = Random() % 1000 < TREASURE_PICKUP_GENERAL_PERMILLE;
+    bool32 typeHit = typeItem != ITEM_NONE && RollCompanionPickup(TREASURE_PICKUP_CHANCE_PERMILLE);
+    bool32 generalHit = RollCompanionPickup(TREASURE_PICKUP_GENERAL_PERMILLE);
 
     if (typeHit)
         return typeItem;
@@ -63,9 +75,6 @@ static enum Item GetCompanionPickupItem(void)
         return GetPickupTableItem(GetMonData(mon, MON_DATA_LEVEL));
     return ITEM_NONE;
 }
-
-// Only spaces the rolls out, so it isn't saved; it starts over after a reset.
-static EWRAM_DATA u16 sPickupStepCounter = 0;
 
 // Returns TRUE if it started a script (the companion found something).
 bool8 Pickup_OnStep(void)
@@ -75,6 +84,8 @@ bool8 Pickup_OnStep(void)
 
     if (InBattlePyramid() || InBattlePike())
         return FALSE;
+    if (TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_ON_FOOT) && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_DASH))
+        sPickupWalkedSteps++;
     if (++sPickupStepCounter >= TREASURE_PICKUP_STEP_INTERVAL * PICKUP_STEP_INTERVAL)
         sPickupStepCounter = 0;
     treasureRoll = (sPickupStepCounter % TREASURE_PICKUP_STEP_INTERVAL) == 0;
@@ -108,8 +119,16 @@ bool8 Pickup_OnStep(void)
 
     // Core #66: the companion never holds items, so it's never blocked; what it finds goes straight to the BAG.
     // V15: no rolls on a bike (the companion isn't out, and fast steps would farm items).
-    if (treasureRoll && Companion_Exists() && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE))
-        return Companion_TryFindItemOnStep(GetCompanionPickupItem());
+    if (treasureRoll)
+    {
+        enum Item item = ITEM_NONE;
+
+        if (Companion_Exists() && !TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE))
+            item = GetCompanionPickupItem();
+        sPickupWalkedSteps = 0;
+        if (item != ITEM_NONE)
+            return Companion_TryFindItemOnStep(item);
+    }
     return FALSE;
 }
 

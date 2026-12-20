@@ -1,0 +1,7 @@
+{
+  "_comment": "Beaches with tides (src/tides.c). To add one: a line here with the part of the map whose shoreline moves (inclusive), and a .tideFlats line in src/data/wild_encounter_areas.h for what lives on the exposed sand. The map must use gTileset_General. Leave the edges short of docks and stairs.",
+  "beaches": [
+    { "map": "Route104", "left": 8, "top": 55, "right": 30, "bottom": 78, "_note": "the SOUTH beach, from just below the dock" },
+    { "map": "Route115", "left": 2, "top": 58, "right": 20, "bottom": 77, "stays_sea": [[11, 73], [11, 74]], "_note": "the beach by RUSTBORO. The sea at y 55-57 keeps it apart from the beaches north of the CUT trees" }
+  ]
+}

@@ -10,15 +10,7 @@ VerdanturfTown_OnTransition:
 VerdanturfTown_EventScript_Twin::
 	lock
 	faceplayer
-	goto_if_set FLAG_RUSTURF_TUNNEL_OPENED, VerdanturfTown_EventScript_TwinTunnelOpen
-	msgbox VerdanturfTown_Text_ManTryingToDigTunnel, MSGBOX_DEFAULT
-	applymovement LOCALID_VERDANTURF_TWIN, Common_Movement_FaceOriginalDirection
-	waitmovement 0
-	release
-	end
-
-VerdanturfTown_EventScript_TwinTunnelOpen::
-	msgbox VerdanturfTown_Text_ManDugTunnelForLove, MSGBOX_DEFAULT
+	msgbox VerdanturfTown_Text_TrainInTheMountain, MSGBOX_DEFAULT
 	applymovement LOCALID_VERDANTURF_TWIN, Common_Movement_FaceOriginalDirection
 	waitmovement 0
 	release
@@ -35,13 +27,7 @@ VerdanturfTown_EventScript_Camper::
 VerdanturfTown_EventScript_Boy::
 	lock
 	faceplayer
-	goto_if_set FLAG_RUSTURF_TUNNEL_OPENED, VerdanturfTown_EventScript_BoyTunnelOpen
-	msgbox VerdanturfTown_Text_GuyTryingToBustThroughCave, MSGBOX_DEFAULT
-	release
-	end
-
-VerdanturfTown_EventScript_BoyTunnelOpen::
-	msgbox VerdanturfTown_Text_EasyToGetToRustboroNow, MSGBOX_DEFAULT
+	msgbox VerdanturfTown_Text_TrainSkipsTown, MSGBOX_DEFAULT
 	release
 	end
 
@@ -57,25 +43,10 @@ VerdanturfTown_EventScript_BattleTentSign::
 	msgbox VerdanturfTown_Text_BattleTentSign, MSGBOX_SIGN
 	end
 
-VerdanturfTown_EventScript_RusturfTunnelSign::
-	msgbox VerdanturfTown_Text_RusturfTunnelSign, MSGBOX_SIGN
-	end
-
-VerdanturfTown_Text_ManTryingToDigTunnel:
-	.string "My papa told me.\p"
-	.string "He says this tunnel is full of\n"
-	.string "timid POKéMON.\p"
-	.string "They get all scared of loud noise and\n"
-	.string "make a big uproar.\p"
-	.string "So they had to stop the big tunnel\n"
-	.string "project.\p"
-	.string "But there's one man. He's trying to dig\n"
-	.string "the tunnel by himself!$"
-
-VerdanturfTown_Text_ManDugTunnelForLove:
-	.string "There was a man who dug a tunnel for\n"
-	.string "a lady he loved.\p"
-	.string "I don't really get it, but hey!$"
+VerdanturfTown_Text_TrainInTheMountain:
+	.string "The hyper train goes right through the\n"
+	.string "mountain!\p"
+	.string "Sometimes I can hear it rumble.$"
 
 VerdanturfTown_Text_AirCleanHere:
 	.string "The way the winds blow, volcanic ash\n"
@@ -90,20 +61,10 @@ VerdanturfTown_Text_MakeBattleTentDebut:
 	.string "So I decided to make my BATTLE TENT\n"
 	.string "debut in this town.$"
 
-VerdanturfTown_Text_GuyTryingToBustThroughCave:
-	.string "Did you see the cave next to the\n"
-	.string "POKéMON MART?\p"
-	.string "There's a guy in there who's trying to\n"
-	.string "bust up boulders so he can bust out\l"
-	.string "through to the other side.\p"
-	.string "It'd be great if we could go through…\n"
-	.string "It'll make it easy to visit RUSTBORO.$"
-
-VerdanturfTown_Text_EasyToGetToRustboroNow:
-	.string "That cave next to the POKéMON MART\n"
-	.string "is now a tunnel to the other side.\p"
-	.string "It's great--it's easy to go shop for\n"
-	.string "new DEVON products in RUSTBORO now.$"
+VerdanturfTown_Text_TrainSkipsTown:
+	.string "The hyper train between RUSTBORO and\n"
+	.string "MAUVILLE doesn't stop here.\p"
+	.string "It'd be great if it did…$"
 
 VerdanturfTown_Text_TownSign:
 	.string "VERDANTURF TOWN\p"
@@ -116,10 +77,4 @@ VerdanturfTown_Text_WandasHouse:
 VerdanturfTown_Text_BattleTentSign:
 	.string "BATTLE TENT VERDANTURF SITE\n"
 	.string "“Feast Your Eyes on Battles!”$"
-
-VerdanturfTown_Text_RusturfTunnelSign:
-	.string "RUSTURF TUNNEL\n"
-	.string "“Linking RUSTBORO and VERDANTURF\p"
-	.string "“The tunnel project has been\n"
-	.string "canceled.”$"
 

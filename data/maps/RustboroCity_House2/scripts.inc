@@ -19,3 +19,24 @@ RustboroCity_House2_Text_RoxanneKnowsALot:
 	.string "a lot about POKéMON.\p"
 	.string "She's really strong, too!$"
 
+@ RUSTBORO NPC pool (Scenes row 84 (13)).
+RustboroCity_House2_EventScript_HouseNPC_03::
+	msgbox RustboroCity_House2_Text_HouseNPC_03, MSGBOX_NPC
+	end
+
+RustboroCity_House2_Text_HouseNPC_03:
+	.string "My son applied to the trainer school\n"
+	.string "three times.\p"
+	.string "Turns out talent isn't enough. You need\n"
+	.string "a parent with a DEVON CORP badge.$"
+
+RustboroCity_House2_EventScript_HouseNPC_10::
+	msgbox RustboroCity_House2_Text_HouseNPC_10, MSGBOX_NPC
+	end
+
+RustboroCity_House2_Text_HouseNPC_10:
+	.string "My daughter wants to be a GYM LEADER\n"
+	.string "someday.\p"
+	.string "I told her to study hard and get into\n"
+	.string "the trainer school. That's the only way\l"
+	.string "now.$"

@@ -1,5 +1,6 @@
 #include "global.h"
 #include "bike.h"
+#include "event_data.h"
 #include "event_object_movement.h"
 #include "field_player_avatar.h"
 #include "fieldmap.h"
@@ -1298,6 +1299,7 @@ void GetOnOffBike(u8 transitionFlags)
     else
     {
         EndORASDowsing();
+        FlagClear(FLAG_METAL_DETECTOR_ON); // Core #60, V17: getting on a bike switches it off
         SetPlayerAvatarTransitionFlags(transitionFlags);
         Overworld_SetSavedMusic(IS_FRLG ? MUS_RG_CYCLING : MUS_CYCLING);
         Overworld_ChangeMusicTo(IS_FRLG ? MUS_RG_CYCLING : MUS_CYCLING);

@@ -35,3 +35,22 @@ RustboroCity_House3_Text_NamingPikachuPekachu:
 RustboroCity_House3_Text_Pekachu:
 	.string "PEKACHU: Peka!$"
 
+@ RUSTBORO NPC pool (Scenes row 84 (13)).
+RustboroCity_House3_EventScript_HouseNPC_18::
+	msgbox RustboroCity_House3_Text_HouseNPC_18, MSGBOX_NPC
+	end
+
+RustboroCity_House3_Text_HouseNPC_18:
+	.string "My grandmother says CELEBI watches\n"
+	.string "over PETALBURG WOODS.\p"
+	.string "I've never seen it, but the BERRIES\n"
+	.string "from there are the best.$"
+
+RustboroCity_House3_EventScript_HouseNPC_21::
+	msgbox RustboroCity_House3_Text_HouseNPC_21, MSGBOX_NPC
+	end
+
+RustboroCity_House3_Text_HouseNPC_21:
+	.string "The LIBRARY is the only old building\n"
+	.string "left in town.\p"
+	.string "I hope they never tear it down.$"

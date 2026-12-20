@@ -14,12 +14,15 @@
 // Core #42 / #66: the treasure ZIGZAGOON from the PETALBURG GYM aide (the COMPANION). Always by steps, and what it
 // finds goes straight to the BAG. Every TREASURE_PICKUP_STEP_INTERVAL steps it makes TWO separate rolls:
 // - TYPE-BOOSTING items (the lists below; which one depends on the weather first, then the map; anywhere not
-//   listed: no roll). Average: 1 per (interval * 1000 / chance) = 5,000 steps (playtest 2026-12-04 #2: was 1%,
+//   listed: no roll). Average: 1 per (interval * 1000 / chance) = 5,000 steps running, 2,500 walking (playtest 2026-12-04 #2: was 1%,
 //   cut by 5; future aides sell upgrades).
 // - GENERAL items: anywhere, one roll on the vanilla Pickup table for its level (like normal Pickup).
-//   Average: 1 per 1,000 steps (Core #66, Claude's starting value).
+//   Average: 1 per 2,000 steps running, 1 per 1,000 walking (Core #66, V17).
 // If both roll on the same check, it finds the type-boosting item.
 #define TREASURE_PICKUP_STEP_INTERVAL     10 // Steps between rolls.
+// V17: the two chances below are for running. Each step WALKED since the last roll counts this many times, so 10
+// walked steps double the chance and 5 walked + 5 run give 1.5x. Surfing counts as running; nothing on a bike.
+#define TREASURE_PICKUP_WALK_MULTIPLIER   2
 #define TREASURE_PICKUP_CHANCE_PERMILLE   2  // Type-boosting chance per roll, in tenths of a percent (2 = 0.2%).
 #define TREASURE_PICKUP_GENERAL_PERMILLE  5  // General-item chance per roll, in tenths of a percent (5 = 0.5%; V14, was 1%).
 

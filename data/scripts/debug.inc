@@ -1185,21 +1185,77 @@ Debug_EventScript_PetalburgWoodsGrunt::
 	waitstate
 	end
 
-@ ROUTE 104 cleared: ROUTE 104 North, just below the RUSTBORO CITY edge. Party around Lv 14; every key item so far
+@ ROUTE 104 cleared: by the DRAGON GATE on ROUTE 104 North, just below the RUSTBORO CITY edge. Party: TORCHIC, RALTS, MACHOP, ELECTRIKE, BAGON, KRABBY, all Lv. 15; every key item so far
 @ (EXP. SHARE, COMPANION ZIGZAGOON, METAL DETECTOR, WAILMER PAIL, BERRY POUCH, SUPER ROD).
 @ WOODS arc done (SLAKOTH offered, BRELOOM photographed and beaten, MAGMA GRUNT beaten, MEWTWO seen, all 4 clues),
 @ ROUTE 104 and WOODS trainers beaten. The CELEBI statue is NOT solved.
 Debug_EventScript_Route104Cleared::
 	call Debug_Route104ClearedState
-	warp MAP_ROUTE104, 20, 3
+	warp MAP_ROUTE104, 23, 4
 	waitstate
 	end
 
+@ Scenes row 78: tonight's phase, then open the DRAGON GATE, or lock it again with the orb back by the EARTH.
+@ Re-enter ROUTE 104 if you're standing on it.
+Debug_EventScript_ShowTide::
+	lockall
+	specialvar VAR_RESULT, Tides_BufferDebugInfo
+	goto_if_ne VAR_RESULT, 0, Debug_EventScript_ShowTideForced
+	msgbox Debug_Text_ShowTide, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_EventScript_ShowTideForced::
+	msgbox Debug_Text_ShowTideForced, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_ShowTide:
+	.string "Extra sand rows: {STR_VAR_1}\n"
+	.string "Strength: {STR_VAR_3}%\p"
+	.string "Next high tide in {STR_VAR_2}.$"
+
+Debug_Text_ShowTideForced:
+	.string "Extra sand rows: {STR_VAR_1} (forced)\n"
+	.string "Strength today: {STR_VAR_3}%\p"
+	.string "Next real high tide in {STR_VAR_2}.$"
+
+Debug_EventScript_DragonGate::
+	lockall
+	special DragonGate_BufferPhaseName
+	goto_if_set FLAG_DRAGON_GATE_OPEN, Debug_EventScript_DragonGateLock
+	msgbox Debug_Text_DragonGateOpen, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Debug_EventScript_DragonGateEnd
+	setflag FLAG_DRAGON_GATE_OPEN
+	goto Debug_EventScript_DragonGateEnd
+
+Debug_EventScript_DragonGateLock::
+	msgbox Debug_Text_DragonGateLock, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Debug_EventScript_DragonGateEnd
+	clearflag FLAG_DRAGON_GATE_OPEN
+	setvar VAR_DRAGON_GATE_ORB, 0
+Debug_EventScript_DragonGateEnd::
+	setvar VAR_DRAGON_GATE_LOCK_DAY, 0 @ V17: a wrong answer's lockout is lifted either way
+	releaseall
+	end
+
+Debug_Text_DragonGateOpen:
+	.string "Tonight: {STR_VAR_1}.\n"
+	.string "DRAGON GATE: closed. Open it?$"
+
+Debug_Text_DragonGateLock:
+	.string "Tonight: {STR_VAR_1}.\n"
+	.string "DRAGON GATE: open. Lock it again?$"
+
 Debug_Route104ClearedState::
-	givemon SPECIES_MUDKIP, 14
-	givemon SPECIES_HOOTHOOT, 13
-	givemon SPECIES_SLAKOTH, 13
+	givemon SPECIES_TORCHIC, 15 @ V17 (Chase): this party for every start from here on
+	givemon SPECIES_RALTS, 15
+	givemon SPECIES_MACHOP, 15
+	givemon SPECIES_ELECTRIKE, 15
+	givemon SPECIES_BAGON, 15
+	givemon SPECIES_KRABBY, 15
 	call Debug_Petalburg_AfterScott
+	setvar VAR_STARTER_MON, 1 @ Fire slot: TORCHIC
 	setflag FLAG_PETALBURG_WOODS_SLAKOTH_GIVEN
 	setflag FLAG_SEEN_WOODS_FROZEN_TIME_TEXT
 	setvar VAR_0x8004, SPECIES_BRELOOM
@@ -1243,9 +1299,11 @@ Debug_EventScript_RustboroBadgeChallenge::
 
 Debug_RustboroBadgeChallengeState::
 	call Debug_Route104ClearedState
-	givemon SPECIES_TAILLOW, 14
-	givemon SPECIES_LOTAD, 14
-	givemon SPECIES_SHROOMISH, 14
+	setcaughtmon SPECIES_HOOTHOOT
+	setcaughtmon SPECIES_SLAKOTH
+	setcaughtmon SPECIES_TAILLOW
+	setcaughtmon SPECIES_LOTAD
+	setcaughtmon SPECIES_SHROOMISH
 	setcaughtmon SPECIES_POOCHYENA
 	setcaughtmon SPECIES_ZIGZAGOON
 	setcaughtmon SPECIES_WURMPLE
@@ -1265,6 +1323,43 @@ Debug_EventScript_RustboroAfterTour::
 	warp MAP_RUSTBORO_CITY, 24, 22
 	waitstate
 	end
+
+@ Scenes row 80: same state as after the tour, next to the smashed track.
+Debug_EventScript_Route116Tracks::
+	call Debug_RustboroAfterTourState
+	warp MAP_ROUTE116, 31, 28
+	waitstate
+	end
+
+@ Scenes rows 82-83: after the tour with the NINCADA beaten and HM CUT in the BAG (TORCHIC and KRABBY can learn it), on ROUTE 115
+@ just south of the CUT trees. The COLLECTOR's offer is reset, so run this again to see him again. He autosaves.
+Debug_EventScript_Route115::
+	call Debug_RustboroAfterTourState
+	setflag FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA
+	setflag FLAG_HIDE_RUSTBORO_NINCADA
+	setflag FLAG_CLUE_RUSTBORO_NINCADA
+	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
+	special UpdateBirchPhotoQuestCount
+	additem ITEM_HM_CUT
+	setflag FLAG_RECEIVED_HM_CUT
+	clearflag FLAG_PINK_SLIP_DONE
+	warp MAP_ROUTE115, 26, 71
+	waitstate
+	end
+
+@ What the later story scene will call (the trigger isn't decided yet).
+Debug_EventScript_HyperTrainRepairPoint::
+	lockall
+	call Common_EventScript_HyperTrainRepairPoint
+	msgbox Debug_Text_HyperTrainRepairPoint, MSGBOX_DEFAULT
+	releaseall
+	end
+
+Debug_Text_HyperTrainRepairPoint:
+	.string "Phase 2 set. ROUTE 116 cleared before:\n"
+	.string "the line is open now.\p"
+	.string "Not cleared: the crew finishes right\n"
+	.string "after the fight.$"
 
 Debug_RustboroAfterTourState::
 	call Debug_RustboroBadgeChallengeState

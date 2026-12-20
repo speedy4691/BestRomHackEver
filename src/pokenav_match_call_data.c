@@ -246,7 +246,8 @@ static const struct MatchCallStructNPC sMomMatchCallHeader =
     .desc = COMPOUND_STRING("CALM & KIND"),
     .name = COMPOUND_STRING("DAD"), // Opening: Dad registers at home (Littleroot_Dad_PokenavRegister)
     .textData = (const match_call_text_data_t[]) {
-        { MatchCall_Text_Dad, ALWAYS_AVAILABLE, NO_FLAG_TO_SET }, // Story dialogue MatchCall_Dad: same line at every story point
+        { MatchCall_Text_Dad, ALWAYS_AVAILABLE, NO_FLAG_TO_SET }, // Story dialogue MatchCall_Dad: the default line
+        { MatchCall_Text_DadAfterMomMail, FLAG_DAD_CALL_MOM_MAIL_01, NO_FLAG_TO_SET }, // Story dialogue 3874
         MATCH_CALL_TEXT_END
     }
 };
@@ -260,7 +261,6 @@ static const struct MatchCallStructNPC sStevenMatchCallHeader =
     .name = COMPOUND_STRING("STEVEN"),
     .textData = (const match_call_text_data_t[]) {
         { MatchCall_Text_Steven1, ALWAYS_AVAILABLE,                    NO_FLAG_TO_SET },
-        { MatchCall_Text_Steven2, FLAG_RUSTURF_TUNNEL_OPENED,          NO_FLAG_TO_SET },
         { MatchCall_Text_Steven3, FLAG_RECEIVED_RED_OR_BLUE_ORB,       NO_FLAG_TO_SET },
         { MatchCall_Text_Steven4, FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE, NO_FLAG_TO_SET },
         { MatchCall_Text_Steven5, FLAG_DEFEATED_MOSSDEEP_GYM,          NO_FLAG_TO_SET },
@@ -335,7 +335,6 @@ static const struct MatchCallWally sWallyMatchCallHeader =
     .desc = COMPOUND_STRING("{PKMN} LOVER"),
     .textData = (const match_call_text_data_t[]) {
         { MatchCall_Text_Wally1, ALWAYS_AVAILABLE,                    NO_FLAG_TO_SET },
-        { MatchCall_Text_Wally2, FLAG_RUSTURF_TUNNEL_OPENED,          NO_FLAG_TO_SET },
         { MatchCall_Text_Wally3, FLAG_DEFEATED_LAVARIDGE_GYM,         NO_FLAG_TO_SET },
         { MatchCall_Text_Wally4, FLAG_RECEIVED_CASTFORM,              NO_FLAG_TO_SET },
         { MatchCall_Text_Wally5, FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT, NO_FLAG_TO_SET },

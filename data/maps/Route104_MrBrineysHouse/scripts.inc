@@ -2,14 +2,11 @@ Route104_MrBrineysHouse_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, Route104_MrBrineysHouse_OnTransition
 	.byte 0
 
-@ V14: from the start of the game, all the player ever sees here is MR. BRINEY chasing PEEKO round the house
-@ (they're no longer hidden at new game, and the PEEKO rescue that brought them home is gone). No boat rides for
-@ now: the vanilla sailing scripts below are unreachable until a paid ride to DEWFORD is added later.
+@ V17: the cottage is empty. MR. BRINEY waits in SLATEPORT's harbor (SlateportCity_Harbor); PEEKO went with him.
 Route104_MrBrineysHouse_OnTransition:
 	setflag FLAG_LANDMARK_MR_BRINEY_HOUSE
-	clearflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY @ saves from before V14 still have these set
-	clearflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
-	call Route104_MrBrineysHouse_EventScript_SetBrineyPeekoPos
+	setflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY
+	setflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
 	call_if_set FLAG_RECEIVED_POKENAV, Route104_MrBrineysHouse_EventScript_HideRustboroRival
 	end
 

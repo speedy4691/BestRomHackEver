@@ -27,6 +27,7 @@ u16 GetRegionStarterPokemon(u32 region, u32 slot);
 u32 GetStarterRegion(void);
 const u8 *GetStarterRegionName(u32 region);
 u32 GetRivalStarterSlot(u32 playerSlot);
+bool32 IsStarterLineSpecies(u32 species);
 u16 GetRivalStarterPokemon(void);
 void SwapRivalStarterLineForRegion(struct Pokemon *party, u32 monsCount);
 void SetMonToRivalStarter(struct Pokemon *mon);

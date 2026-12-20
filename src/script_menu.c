@@ -7,6 +7,7 @@
 #include "menu.h"
 #include "palette.h"
 #include "script.h"
+#include "pc_messages.h"
 #include "script_menu.h"
 #include "sound.h"
 #include "string_util.h"
@@ -730,62 +731,53 @@ bool16 ScriptMenu_CreatePCMultichoice(void)
     }
 }
 
+EWRAM_DATA static u8 sPCMenuChoices[PC_MENU_COUNT] = {0};
+
 static void CreatePCMultichoice(void)
 {
-    u8 x = 8;
-    u32 pixelWidth = 0;
-    u8 width;
-    u8 numChoices;
+    const u8 *names[PC_MENU_COUNT];
+    u8 playersPC[32];
+    u32 i, count = 0, pixelWidth = 0;
     u8 windowId;
-    int i;
 
-    for (i = 0; i < ARRAY_COUNT(sPCNameStrings); i++)
-    {
-        pixelWidth = DisplayTextAndGetWidth(sPCNameStrings[i], pixelWidth);
-    }
-
+    names[count] = FlagGet(FLAG_SYS_PC_LANETTE) ? (IS_FRLG ? gText_BillsPc : gText_LanettesPC) : gText_SomeonesPC;
+    sPCMenuChoices[count++] = PC_MENU_STORAGE;
+    StringExpandPlaceholders(playersPC, gText_PlayersPC);
+    names[count] = playersPC;
+    sPCMenuChoices[count++] = PC_MENU_PLAYERS_PC;
     if (FlagGet(FLAG_SYS_GAME_CLEAR))
     {
-        pixelWidth = DisplayTextAndGetWidth(gText_HallOfFame, pixelWidth);
+        names[count] = gText_HallOfFame;
+        sPCMenuChoices[count++] = PC_MENU_HALL_OF_FAME;
     }
-
-    width = ConvertPixelWidthToTileWidth(pixelWidth);
-
-    // Include Hall of Fame option if player is champion
-    if (FlagGet(FLAG_SYS_GAME_CLEAR))
+    if (PCMessages_HasAny()) // Scenes row 89
     {
-        numChoices = 4;
-        windowId = CreateWindowFromRect(0, 0, width, 8);
-        SetStandardWindowBorderStyle(windowId, FALSE);
-        AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_HallOfFame, x, 33, TEXT_SKIP_DRAW, NULL);
-        AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_LogOff, x, 49, TEXT_SKIP_DRAW, NULL);
+        names[count] = PCMessages_HasUnread() ? COMPOUND_STRING("MESSAGES (NEW)") : COMPOUND_STRING("MESSAGES");
+        sPCMenuChoices[count++] = PC_MENU_MESSAGES;
     }
-    else
-    {
-        numChoices = 3;
-        windowId = CreateWindowFromRect(0, 0, width, 6);
-        SetStandardWindowBorderStyle(windowId, FALSE);
-        AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_LogOff, x, 33, TEXT_SKIP_DRAW, NULL);
-    }
+    names[count] = gText_LogOff;
+    sPCMenuChoices[count++] = PC_MENU_LOG_OFF;
 
-    // Change PC name if player has met Lanette
-    if (FlagGet(FLAG_SYS_PC_LANETTE))
+    for (i = 0; i < count; i++)
+        pixelWidth = DisplayTextAndGetWidth(names[i], pixelWidth);
+    windowId = CreateWindowFromRect(0, 0, ConvertPixelWidthToTileWidth(pixelWidth), count * 2);
+    SetStandardWindowBorderStyle(windowId, FALSE);
+    for (i = 0; i < count; i++)
     {
-        if (IS_FRLG)
-            AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_BillsPc, x, 1, TEXT_SKIP_DRAW, NULL);
+        if (names[i] == playersPC)
+            PrintPlayerNameOnWindow(windowId, names[i], 8, i * 16 + 1);
         else
-            AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_LanettesPC, x, 1, TEXT_SKIP_DRAW, NULL);
+            AddTextPrinterParameterized(windowId, FONT_NORMAL, names[i], 8, i * 16 + 1, TEXT_SKIP_DRAW, NULL);
     }
-    else
-    {
-        AddTextPrinterParameterized(windowId, FONT_NORMAL, gText_SomeonesPC, x, 1, TEXT_SKIP_DRAW, NULL);
-    }
-
-    StringExpandPlaceholders(gStringVar4, gText_PlayersPC);
-    PrintPlayerNameOnWindow(windowId, gStringVar4, x, 17);
-    InitMenuInUpperLeftCornerNormal(windowId, numChoices, 0);
+    InitMenuInUpperLeftCornerNormal(windowId, count, 0);
     CopyWindowToVram(windowId, COPYWIN_FULL);
-    InitMultichoiceCheckWrap(FALSE, numChoices, windowId, MULTI_PC);
+    InitMultichoiceCheckWrap(FALSE, count, windowId, MULTI_PC);
+}
+
+// specialvar: the PC_MENU_* behind the line the player picked.
+u16 GetPCMenuChoice(void)
+{
+    return gSpecialVar_Result < PC_MENU_COUNT ? sPCMenuChoices[gSpecialVar_Result] : PC_MENU_LOG_OFF;
 }
 
 void ScriptMenu_DisplayPCStartupPrompt(void)

@@ -275,7 +275,7 @@ gStdScripts_End::
 	.include "data/maps/RustboroCity_Flat1_1F/scripts.inc"
 	.include "data/maps/RustboroCity_Flat1_2F/scripts.inc"
 	.include "data/maps/RustboroCity_House1/scripts.inc"
-	.include "data/maps/RustboroCity_CuttersHouse/scripts.inc"
+	.include "data/maps/RustboroCity_House7/scripts.inc"
 	.include "data/maps/RustboroCity_House2/scripts.inc"
 	.include "data/maps/RustboroCity_Flat2_1F/scripts.inc"
 	.include "data/maps/RustboroCity_Flat2_2F/scripts.inc"
@@ -286,8 +286,22 @@ gStdScripts_End::
 	.include "data/maps/RustboroCity_DevonCorp_Servers/scripts.inc"
 	.include "data/maps/RustboroCity_DevonCorp_Control/scripts.inc"
 	.include "data/maps/RustboroCity_Library/scripts.inc"
+	.include "data/maps/RustboroCity_OldHouse/scripts.inc"
+	.include "data/maps/RustboroCity_House4/scripts.inc"
+	.include "data/maps/RustboroCity_House5/scripts.inc"
+	.include "data/maps/RustboroCity_House6/scripts.inc"
+	.include "data/maps/RustboroCity_Flat3/scripts.inc"
 	.include "data/maps/RustboroCity_ContestHall/scripts.inc"
 	.include "data/maps/RustboroCity_DepartmentStore/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_2F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_3F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_4F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStore_5F/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStoreRooftop/scripts.inc"
+	.include "data/maps/RustboroCity_DepartmentStoreElevator/scripts.inc"
+	.include "data/maps/RustboroCity_OldHouse_2F/scripts.inc"
+	.include "data/maps/RustboroCity_Flat3_2F/scripts.inc"
+	.include "data/maps/RustboroCity_Flat3_3F/scripts.inc"
 	.include "data/maps/FortreeCity_House1/scripts.inc"
 	.include "data/maps/FortreeCity_Gym/scripts.inc"
 	.include "data/maps/FortreeCity_PokemonCenter_1F/scripts.inc"
@@ -373,14 +387,13 @@ gStdScripts_End::
 	.include "data/maps/Route114_FossilManiacsHouse/scripts.inc"
 	.include "data/maps/Route114_FossilManiacsTunnel/scripts.inc"
 	.include "data/maps/Route114_LanettesHouse/scripts.inc"
-	.include "data/maps/Route116_TunnelersRestHouse/scripts.inc"
+	.include "data/maps/Route116_LumberjacksHouse/scripts.inc"
 	.include "data/maps/Route117_PokemonDayCare/scripts.inc"
 	.include "data/maps/Route121_SafariZoneEntrance/scripts.inc"
 	.include "data/maps/MeteorFalls_1F_1R/scripts.inc"
 	.include "data/maps/MeteorFalls_1F_2R/scripts.inc"
 	.include "data/maps/MeteorFalls_B1F_1R/scripts.inc"
 	.include "data/maps/MeteorFalls_B1F_2R/scripts.inc"
-	.include "data/maps/RusturfTunnel/scripts.inc"
 	.include "data/maps/Underwater_SootopolisCity/scripts.inc"
 	.include "data/maps/DesertRuins/scripts.inc"
 	.include "data/maps/GraniteCave_1F/scripts.inc"
@@ -1174,6 +1187,7 @@ EventScript_SetBrineyLocation_Route109::
 	.include "data/scripts/obtain_item.inc"
 	.include "data/scripts/record_mix.inc"
 	.include "data/scripts/pc.inc"
+	.include "data/scripts/pc_messages.inc"
 	.include "data/scripts/move_relearner.inc"
 
 @ scripts/notices.inc? signs.inc? See comment about text/notices.inc
@@ -1305,15 +1319,6 @@ EventScript_HideMrBriney::
 	setflag FLAG_HIDE_BRINEYS_HOUSE_MR_BRINEY
 	setflag FLAG_HIDE_BRINEYS_HOUSE_PEEKO
 	setvar VAR_BRINEY_LOCATION, 0
-	return
-
-RusturfTunnel_EventScript_SetRusturfTunnelOpen::
-	removeobject LOCALID_RUSTURF_TUNNEL_WANDAS_BF
-	removeobject LOCALID_RUSTURF_TUNNEL_WANDA
-	clearflag FLAG_HIDE_VERDANTURF_TOWN_WANDAS_HOUSE_WANDAS_BOYFRIEND
-	clearflag FLAG_HIDE_VERDANTURF_TOWN_WANDAS_HOUSE_WANDA
-	setvar VAR_RUSTURF_TUNNEL_STATE, 6
-	setflag FLAG_RUSTURF_TUNNEL_OPENED
 	return
 
 EventScript_UnusedBoardFerry::

@@ -518,18 +518,18 @@
 #define FLAG_ENABLE_TATE_AND_LIZA_MATCH_CALL 0x1D8
 #define FLAG_ENABLE_JUAN_MATCH_CALL          0x1D9
 
-#define FLAG_UNUSED_0x1DA                    0x1DA // Unused Flag
+#define FLAG_DRAGON_GATE_OPEN                0x1DA // Scenes row 78: the ROUTE 104 moon puzzle is solved; the DRAGON GATE stays open
 
 #define FLAG_SHOWN_MYSTIC_TICKET             0x1DB
 #define FLAG_DEFEATED_HO_OH                  0x1DC
 #define FLAG_DEFEATED_LUGIA                  0x1DD
 
-#define FLAG_UNUSED_0x1DE                    0x1DE // Unused Flag
-#define FLAG_UNUSED_0x1DF                    0x1DF // Unused Flag
-#define FLAG_UNUSED_0x1E0                    0x1E0 // Unused Flag
-#define FLAG_UNUSED_0x1E1                    0x1E1 // Unused Flag
-#define FLAG_UNUSED_0x1E2                    0x1E2 // Unused Flag
-#define FLAG_UNUSED_0x1E3                    0x1E3 // Unused Flag
+#define FLAG_ROUTE116_LOUDRED_CLEARED        0x1DE // Scenes row 80: the red-eyed WHISMUR x2 and LOUDRED on ROUTE 116 are beaten
+#define FLAG_HYPER_TRAIN_MAUVILLE_OPEN       0x1DF // Scenes row 80: the track is fixed, the hyper train line to MAUVILLE runs again
+#define FLAG_CLUE_ROUTE116_TRACKS            0x1E0 // NOTEBOOK clue
+#define FLAG_HYPER_TRAIN_REPAIR_POINT        0x1E1 // PLACEHOLDER (phase 2): set by a later story scene through Common_EventScript_HyperTrainRepairPoint
+#define FLAG_HIDE_ROUTE116_WHISMUR_1         0x1E2
+#define FLAG_HIDE_ROUTE116_WHISMUR_2         0x1E3
 
 // Mystery Gift Flags (Unknown)
 #define FLAG_MYSTERY_GIFT_DONE               0x1E4
@@ -669,22 +669,22 @@
 #define FLAG_HIDDEN_ITEM_OLDALE_TOWN_HOUSE2_LEMONADE         (FLAG_HIDDEN_ITEMS_START + 0x72) // 0x266, Items on maps row 368
 #define FLAG_HIDDEN_ITEM_ROUTE_104_MR_BRINEYS_HOUSE_BIG_PEARL (FLAG_HIDDEN_ITEMS_START + 0x73) // 0x267, Items on maps row 369
 #define FLAG_HIDDEN_ITEM_ROUTE_115_PROTEIN 0x268 // V15: buried in the southern beach's sand
-#define FLAG_UNUSED_0x269  0x269 // Unused Flag
-#define FLAG_UNUSED_0x26A  0x26A // Unused Flag
-#define FLAG_UNUSED_0x26B  0x26B // Unused Flag
-#define FLAG_UNUSED_0x26C  0x26C // Unused Flag
-#define FLAG_UNUSED_0x26D  0x26D // Unused Flag
-#define FLAG_UNUSED_0x26E  0x26E // Unused Flag
-#define FLAG_UNUSED_0x26F  0x26F // Unused Flag
-#define FLAG_UNUSED_0x270  0x270 // Unused Flag
-#define FLAG_UNUSED_0x271  0x271 // Unused Flag
-#define FLAG_UNUSED_0x272  0x272 // Unused Flag
-#define FLAG_UNUSED_0x273  0x273 // Unused Flag
-#define FLAG_UNUSED_0x274  0x274 // Unused Flag
-#define FLAG_UNUSED_0x275  0x275 // Unused Flag
-#define FLAG_UNUSED_0x276  0x276 // Unused Flag
-#define FLAG_UNUSED_0x277  0x277 // Unused Flag
-#define FLAG_UNUSED_0x278  0x278 // Unused Flag
+#define FLAG_HIDE_ROUTE116_LOUDRED           0x269
+#define FLAG_DEFEATED_RUSTBORO_NINCADA       0x26A // Scenes row 82: the red-eyed NINCADA was beaten (with or without a photo); the DEVON EMPLOYEE leaves the ROUTE 115 exit
+#define FLAG_PINK_SLIP_DONE                  0x26B // Scenes row 83: the ROUTE 115 COLLECTOR has made his one offer
+#define FLAG_PINK_SLIP_BATTLE                0x26C // B_FLAG_NO_WHITEOUT: set only during the COLLECTOR's battle
+#define FLAG_RECEIVED_RUSTBORO_RARE_CANDY  0x26D // Scenes row 85: the retired DEVON chemist (RustboroCity_House5)
+#define FLAG_RUSTBORO_HORSEA_TRADE_DONE  0x26E // Scenes row 85: HORSEA for SLAKOTH (RustboroCity_House6)
+#define FLAG_RECEIVED_RUSTBORO_HYPER_POTION  0x26F // Scenes row 85: the trainer school dropout (RustboroCity_Flat3)
+#define FLAG_RECEIVED_TM_FALSE_SWIPE  0x270 // Scenes row 85: SCOTT in RUSTBORO; also hides him
+#define FLAG_HIDDEN_ITEM_ROUTE_104_STAR_PIECE  0x271 // Scenes row 88: on the second row of sand, spring tides only
+#define FLAG_HIDDEN_ITEM_ROUTE_104_BIG_PEARL  0x272 // Scenes row 88: on the second row of sand, spring tides only
+#define FLAG_BIRCH_METEOR_FALLS_CALL  0x273 // Story dialogue 3864: BIRCH called at METEOR FALLS before DAD's talk
+#define FLAG_READ_MOM_MAIL_01  0x274 // Story dialogue 3867: MOM's first message on the PC
+#define FLAG_DAD_CALL_MOM_MAIL_01  0x275 // Story dialogue 3868: DAD called after MOM's first message
+#define FLAG_RUSTBORO_FLAT3_TRADE_A_DONE  0x276 // Scenes row 92: ODDISH for SHROOMISH (RustboroCity_Flat3_2F)
+#define FLAG_RUSTBORO_FLAT3_TRADE_B_DONE  0x277 // Scenes row 92: PSYDUCK for WINGULL (RustboroCity_Flat3_3F)
+#define FLAG_ITEM_RUSTBORO_FLAT3_PP_UP  0x278 // Scenes row 92: item ball, RustboroCity_Flat3_3F
 #define FLAG_UNUSED_0x279  0x279 // Unused Flag
 #define FLAG_UNUSED_0x27A  0x27A // Unused Flag
 #define FLAG_UNUSED_0x27B  0x27B // Unused Flag

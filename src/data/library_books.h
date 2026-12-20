@@ -27,7 +27,7 @@ static const struct LibraryBook sLibraryBooks[LIBRARY_BOOK_COUNT] =
     {
         .listName = COMPOUND_STRING("EVs"),
         .title = COMPOUND_STRING("EVs"),
-        .text = COMPOUND_STRING("EVs\pEvery POKéMON you beat leaves\nsomething behind. These are called EVs.\pBeat a fast POKéMON, and yours gets a\nlittle faster.\pEach stat can only hold so many, and a\nPOKéMON can only hold so many in total.\pTwo POKéMON at the same level can be\nvery different, depending on who\lthey've battled."),
+        .text = COMPOUND_STRING("EVs\pEvery POKéMON you beat leaves\nsomething behind. These are called EVs.\pBeat a fast POKéMON, and yours gets a\nlittle faster. Each POKéMON gives EVs in\lthe stat it's best known for.\pA single stat can hold up to 252 EVs,\nand a POKéMON can hold 510 EVs in total,\lacross all its stats.\pOnce it hits 510, it can't learn any\nmore, so choose carefully which stats\lto train.\pEvery 4 EVs in a stat adds 1 point to\nthat stat at Lv. 100 (a little less at\llower levels).\pTwo POKéMON at the same level can be\nvery different, depending on who\lthey've battled."),
         .unlockFlag = FLAG_UNLOCKED_EV_VIEW,
     },
     [LIBRARY_BOOK_CAMERA] =
@@ -126,6 +126,27 @@ static const struct LibraryBook sLibraryBooks[LIBRARY_BOOK_COUNT] =
         .listName = COMPOUND_STRING("BILL'S PC"),
         .title = COMPOUND_STRING("BILL'S PC AND RARE CANDY"),
         .text = COMPOUND_STRING("BILL'S PC AND RARE CANDY\pBILL's PC lets every TRAINER store\nPOKéMON for free.\pIn return, stored POKéMON give up the\nEXP they've built up toward their next\llevel.\pDEVON CORP turns that EXP into RARE\nCANDIES.\pMost TRAINERS call it the best deal in\nHOENN."),
+        .unlockFlag = 0,
+    },
+    [LIBRARY_BOOK_MOON] =
+    {
+        .listName = COMPOUND_STRING("MOON PHASES"),
+        .title = COMPOUND_STRING("THE MOON AND ITS PHASES"),
+        .text = COMPOUND_STRING("THE MOON AND ITS PHASES\pThe moon doesn't make its own light. We\nonly see the half the sun lights up.\pHow much of that half we see depends on\nwhere the moon is in its orbit around\lthe earth.\pWhen the moon is between the earth and\nthe sun, its lit side faces away from\lus: a NEW MOON.\pWhen the earth is between the sun and\nthe moon, we see the whole lit side: a\lFULL MOON.\pWhen the moon is a quarter of the way\naround, at a right angle, we see half:\la FIRST or LAST QUARTER.\pIn between, we see a CRESCENT (less\nthan half) or GIBBOUS (more than half).\pThe moon goes around the earth about\nonce a month, so the phase changes a\llittle every night.\pYour START menu shows tonight's phase."),
+        .unlockFlag = 0,
+    },
+    [LIBRARY_BOOK_PICKUP] =
+    {
+        .listName = COMPOUND_STRING("PICKUP"),
+        .title = COMPOUND_STRING("THE PICKUP NOSE"),
+        .text = COMPOUND_STRING("THE PICKUP NOSE\pSome POKéMON, like a ZIGZAGOON with the\nPICKUP ability, sniff out items as you\ltravel.\pEvery 10 steps, it has a small chance of\nfinding something.\pRegular items: about 1 every 1,000\nsteps while walking, or 1 every 2,000\lsteps while running.\pType-boosting items (they power up one\ntype of move) are rarer: about 1 every\l2,500 steps walking. They only turn up\lin certain places and weather.\pWalking doubles your chances, because\nit has time to sniff around.\pIt won't find anything while you're on a\nbike.\pAnything it finds goes straight into\nyour BAG. If that pocket is full, the\litem is lost."),
+        .unlockFlag = 0,
+    },
+    [LIBRARY_BOOK_TIDES] =
+    {
+        .listName = COMPOUND_STRING("TIDES"),
+        .title = COMPOUND_STRING("TIDES"),
+        .text = COMPOUND_STRING("TIDES\pThe sea rises and falls twice a day.\nThese are the tides.\pThe moon's pull moves the water. As the\nearth turns, each beach passes through\lthe high water twice a day.\pHigh and low tide come about 50 minutes\nlater each day, because the moon keeps\lmoving along its orbit.\pAt NEW and FULL moon, the sun and moon\npull in a line. Tides are strongest:\lSPRING TIDES (nothing to do with the\lseason).\pAt the quarter moons, they pull at right\nangles. Tides are weakest: NEAP TIDES.\pSome POKéMON only come out onto the\nsand at low tide.$"),
         .unlockFlag = 0,
     },
 };

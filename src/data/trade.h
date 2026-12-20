@@ -1211,7 +1211,57 @@ static const struct InGameTrade sIngameTrades[] =
         .otGender = MALE,
         .sheen = 10,
         .requestedSpecies = SPECIES_PONYTA
-    }
+    },
+    [INGAME_TRADE_RUSTBORO_HORSEA] =
+    {
+        .nickname = _("SEASOR"),
+        .species = SPECIES_HORSEA,
+        .ivs = {5, 4, 4, 4, 5, 4},
+        .abilityNum = 0,
+        .otId = 46286,
+        .conditions = {5, 5, 5, 5, 30},
+        .personality = 0x7F,
+        .heldItem = ITEM_NONE,
+        .mailNum = 255,
+        .otName = _("MABEL"),
+        .otGender = FEMALE,
+        .sheen = 10,
+        .requestedSpecies = SPECIES_SLAKOTH
+    },
+    [INGAME_TRADE_RUSTBORO_ODDISH] =
+    {
+        .nickname = _("RADISH"),
+        .species = SPECIES_ODDISH,
+        .ivs = {5, 5, 4, 4, 5, 5},
+        .abilityNum = 0,
+        .otId = 51723,
+        .conditions = {5, 5, 30, 5, 5},
+        .personality = 0x8C,
+        .heldItem = ITEM_NONE,
+        .mailNum = 255,
+        .otName = _("FERN"),
+        .otGender = FEMALE,
+        .sheen = 10,
+        .requestedSpecies = SPECIES_SHROOMISH,
+        .level = 10,
+    },
+    [INGAME_TRADE_RUSTBORO_PSYDUCK] =
+    {
+        .nickname = _("MIGRAINE"),
+        .species = SPECIES_PSYDUCK,
+        .ivs = {5, 4, 5, 4, 5, 4},
+        .abilityNum = 0,
+        .otId = 30418,
+        .conditions = {5, 5, 5, 30, 5},
+        .personality = 0x3B,
+        .heldItem = ITEM_NONE,
+        .mailNum = 255,
+        .otName = _("DALE"),
+        .otGender = MALE,
+        .sheen = 10,
+        .requestedSpecies = SPECIES_WINGULL,
+        .level = 10,
+    },
 };
 
 static const u16 sIngameTradeMail[][MAIL_WORDS_COUNT + 1] =

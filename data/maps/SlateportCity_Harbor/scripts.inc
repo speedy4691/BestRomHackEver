@@ -154,6 +154,15 @@ SlateportCity_Harbor_Movement_PlayerWalkUp:
 	walk_up
 	step_end
 
+@ V17 (Scenes row 84): MR. BRINEY moved here from ROUTE 104. Placeholder: no boat rides yet (script TBD).
+SlateportCity_Harbor_EventScript_Briney::
+	msgbox SlateportCity_Harbor_Text_Briney, MSGBOX_NPC
+	end
+
+SlateportCity_Harbor_Text_Briney:
+	.string "MR. BRINEY: Ahoy!\p"
+	.string "My boat isn't ready to sail yet.$"
+
 SlateportCity_Harbor_EventScript_FerryAttendant::
 	lock
 	faceplayer

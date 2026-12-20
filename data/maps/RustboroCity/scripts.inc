@@ -2,8 +2,7 @@
 @ Trainer school court (RUSTBORO_02-05): the fenced court is only reachable through the school's back door
 @ (the red door in its north wall, warp 13). MAY/BRENDAN (on deck) walks up and battles the player on entry, then WALLY, then ROXANNE gives the STONE BADGE if 15+
 @ species are caught. BILL then walks the player to DEVON CORP HQ (VAR_RUSTBORO_SCHOOL_STATE 2) for the tour
-@ (RustboroCity_DevonCorp_* maps). North gate (RUSTBORO_12): a DEVON GUARD blocks ROUTE 115 until the tour is
-@ done; then the red-eyed NINCADA (QUEST_BIRCH_PHOTOS 3/3) jumps in place at DEVON CORP HQ's north-west corner (19,8).
+@ (RustboroCity_DevonCorp_* maps). After the tour the red-eyed NINCADA (QUEST_BIRCH_PHOTOS 3/3) jumps in place at DEVON CORP HQ's north-west corner (19,8).
 RustboroCity_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, RustboroCity_OnTransition
 	map_script MAP_SCRIPT_ON_FRAME_TABLE, RustboroCity_OnFrame
@@ -16,6 +15,8 @@ RustboroCity_MapScripts::
 RustboroCity_OnTransition:
 	setflag FLAG_VISITED_RUSTBORO_CITY
 	call Common_EventScript_SetupRivalGfxId
+	call RustboroCity_EventScript_SetNincadaBlocker
+	call RustboroCity_EventScript_SetRareBerries
 	call_if_ne VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_HideBill
 	call_if_eq VAR_RUSTBORO_SCHOOL_STATE, 2, RustboroCity_EventScript_SetBillWalkPos
 	call_if_eq VAR_RUSTBORO_SCHOOL_STATE, 0, RustboroCity_EventScript_CheckCourtEntry
@@ -152,18 +153,13 @@ RustboroCity_EventScript_RoxanneAfterBadge::
 	release
 	end
 
-@ What beating the RUSTBORO GYM used to set, plus the temporary story trigger that MR. STONE's scene (now
-@ deleted) used to fire: WANDA and her boyfriend move into RUSTURF TUNNEL. (V14: the MR. BRINEY boat trigger
-@ is gone; he just chases PEEKO in his house.) Also used by the debug start "RB after DEVON tour".
+@ What beating the RUSTBORO GYM used to set. Also used by the debug start "RB after DEVON tour".
 RustboroCity_EventScript_SetBadgeState::
 	setflag FLAG_DEFEATED_RUSTBORO_GYM
 	setflag FLAG_BADGE01_GET
 	setvar VAR_RUSTBORO_CITY_STATE, 1
 	addvar VAR_PETALBURG_GYM_STATE, 1
 	call_if_eq VAR_PETALBURG_GYM_STATE, 6, Common_EventScript_ReadyPetalburgGymForBattle
-	setflag FLAG_HIDE_ROUTE_116_WANDAS_BOYFRIEND
-	clearflag FLAG_HIDE_RUSTURF_TUNNEL_WANDAS_BOYFRIEND
-	clearflag FLAG_HIDE_RUSTURF_TUNNEL_WANDA
 	return
 
 @ After beating him WALLY steps out of line, away from the player, so the player can reach ROXANNE's stage.
@@ -332,27 +328,80 @@ RustboroCity_Movement_WalkUp15:
 	walk_up
 	step_end
 
-@ ---------------------------------------------------------------- north gate (RUSTBORO_12)
-RustboroCity_EventScript_GateGuard::
-	msgbox RustboroCity_Text_ClosedForTesting, MSGBOX_NPC
+@ ---------------------------------------------------------------- exit to ROUTE 115 (Scenes row 82 (3))
+@ Open until the DEVON tour. Then a DEVON EMPLOYEE turns the player back until the red-eyed NINCADA is beaten.
+@ V17: after that he stays, but no longer blocks.
+RustboroCity_EventScript_SetNincadaBlocker::
+	setflag FLAG_TEMP_12
+	goto_if_unset FLAG_DEVON_TOUR_DONE, Common_EventScript_NopReturn
+	call_if_set FLAG_HIDE_RUSTBORO_NINCADA, RustboroCity_EventScript_SetNincadaDefeated @ saves from before this flag
+	clearflag FLAG_TEMP_12
+	return
+
+RustboroCity_EventScript_SetNincadaDefeated::
+	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
+	return
+
+RustboroCity_EventScript_NincadaBlocker::
+	goto_if_set FLAG_DEFEATED_RUSTBORO_NINCADA, RustboroCity_EventScript_NincadaBlockerThanks
+	msgbox RustboroCity_Text_NincadaRanPast, MSGBOX_NPC
 	end
 
-RustboroCity_EventScript_NorthGateTrigger::
-	goto_if_set FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+RustboroCity_EventScript_NincadaBlockerThanks::
+	msgbox RustboroCity_Text_NincadaBlockerThanks, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_NincadaBlockerTrigger::
+	goto_if_unset FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+	goto_if_set FLAG_DEFEATED_RUSTBORO_NINCADA, RustboroCity_EventScript_NorthGateOpen
 	lockall
-	applymovement LOCALID_RUSTBORO_GATE_GUARD, Common_Movement_FacePlayer
+	applymovement LOCALID_RUSTBORO_NINCADA_BLOCKER, Common_Movement_FacePlayer
 	waitmovement 0
-	msgbox RustboroCity_Text_ClosedForTesting, MSGBOX_DEFAULT
+	msgbox RustboroCity_Text_NincadaRanPast, MSGBOX_DEFAULT
 	closemessage
 	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
 	waitmovement 0
-	applymovement LOCALID_RUSTBORO_GATE_GUARD, Common_Movement_FaceDown
+	applymovement LOCALID_RUSTBORO_NINCADA_BLOCKER, Common_Movement_FaceDown
 	waitmovement 0
 	releaseall
 	end
 
+@ Story dialogue 3816.
+RustboroCity_Text_NincadaRanPast:
+	.string "DEVON EMPLOYEE: Holy crap, that\n"
+	.string "NINCADA just ran right past me toward\l"
+	.string "HQ! Help!$"
+
+@ Story dialogue 3823.
+RustboroCity_Text_NincadaBlockerThanks:
+	.string "DEVON EMPLOYEE: Thanks! I was\n"
+	.string "terrified.$"
+
 RustboroCity_EventScript_NorthGateOpen::
 	end
+
+@ Scenes row 80: a guard on the road to ROUTE 116 (he fills one lane, the trigger is the other).
+RustboroCity_EventScript_EastGuard::
+	msgbox RustboroCity_Text_Route116Closed, MSGBOX_NPC
+	end
+
+RustboroCity_EventScript_EastExitTrigger::
+	goto_if_set FLAG_DEVON_TOUR_DONE, RustboroCity_EventScript_NorthGateOpen
+	lockall
+	applymovement LOCALID_RUSTBORO_EAST_GUARD, Common_Movement_FacePlayer
+	waitmovement 0
+	msgbox RustboroCity_Text_Route116Closed, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, Common_Movement_WalkLeft
+	waitmovement 0
+	applymovement LOCALID_RUSTBORO_EAST_GUARD, Common_Movement_FaceLeft
+	waitmovement 0
+	releaseall
+	end
+
+RustboroCity_Text_Route116Closed:
+	.string "Sorry, ROUTE 116 is closed for track\n"
+	.string "maintenance.$"
 
 @ QUEST_BIRCH_PHOTOS 3/3. Lv. 13 with two "late" moves: METAL CLAW (NINCADA learn it at Lv. 25) and DIG
 @ (Lv. 40 / TM). Won with a photo: the sprite goes, then the NOTEBOOK note, then BIRCH's call (3792).
@@ -371,6 +420,7 @@ RustboroCity_EventScript_RedEyedNincada::
 	dowildbattle
 	specialvar VAR_RESULT, GetBattleOutcome
 	goto_if_ne VAR_RESULT, B_OUTCOME_WON, RustboroCity_EventScript_RedEyedNincadaStays
+	setflag FLAG_DEFEATED_RUSTBORO_NINCADA
 	goto_if_unset FLAG_PHOTOGRAPHED_RUSTBORO_NINCADA, RustboroCity_EventScript_RedEyedNincadaStays
 	setflag FLAG_HIDE_RUSTBORO_NINCADA
 	removeobject LOCALID_RUSTBORO_NINCADA
@@ -394,13 +444,6 @@ RustboroCity_EventScript_GymDoor::
 	msgbox RustboroCity_Text_GymLocked, MSGBOX_SIGN
 	end
 
-RustboroCity_EventScript_FatMan::
-	lock
-	faceplayer
-	msgbox RustboroCity_Text_WeShortenItToDevon, MSGBOX_DEFAULT
-	release
-	end
-
 RustboroCity_EventScript_DevonEmployee2::
 	lock
 	faceplayer
@@ -412,23 +455,15 @@ RustboroCity_EventScript_Woman::
 	msgbox RustboroCity_Text_GymLeaderIsntEasyWithFire, MSGBOX_NPC
 	end
 
+@ Story dialogue 3880: near the executives' neighborhood. One line, no GYM BADGE variant.
 RustboroCity_EventScript_Man1::
-	lock
-	faceplayer
-	goto_if_set FLAG_BADGE01_GET, RustboroCity_EventScript_Man1HaveBadge
-	msgbox RustboroCity_Text_HaveYouChallengedGym, MSGBOX_DEFAULT
-	release
-	end
-
-RustboroCity_EventScript_Man1HaveBadge::
-	msgbox RustboroCity_Text_HeyThatsRustborosGymBadge, MSGBOX_DEFAULT
-	release
+	msgbox RustboroCity_Text_ExecNeighborhood, MSGBOX_NPC
 	end
 
 RustboroCity_EventScript_Boy2::
 	lock
 	faceplayer
-	msgbox RustboroCity_Text_MrBrineyWalksInTheTunnel, MSGBOX_DEFAULT
+	msgbox RustboroCity_Text_MrBrineyChasesPeeko, MSGBOX_DEFAULT
 	release
 	end
 
@@ -440,8 +475,8 @@ RustboroCity_EventScript_NinjaBoy::
 	msgbox RustboroCity_Text_CatchRarePokemonIfIGoToSchool, MSGBOX_SIGN
 	end
 
-RustboroCity_EventScript_TunnelSign::
-	msgbox RustboroCity_Text_TunnelNearingCompletion, MSGBOX_SIGN
+RustboroCity_EventScript_Route116Sign::
+	msgbox RustboroCity_Text_Route116Sign, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_DevonCorpSign::
@@ -464,8 +499,17 @@ RustboroCity_EventScript_TrainersSchoolSign::
 	msgbox RustboroCity_Text_TrainersSchoolSign, MSGBOX_SIGN
 	end
 
-RustboroCity_EventScript_CuttersHouseSign::
-	msgbox RustboroCity_Text_CuttersHouse, MSGBOX_SIGN
+@ V17: the DEVON owners' neighborhood.
+RustboroCity_EventScript_OaksHouseSign::
+	msgbox RustboroCity_Text_OaksHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_EventScript_BillsHouseSign::
+	msgbox RustboroCity_Text_BillsHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_EventScript_UnknownHouseSign::
+	msgbox RustboroCity_Text_UnknownHouseSign, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_LittleBoy::
@@ -611,10 +655,6 @@ RustboroCity_Text_BillWalkToHQ:
 	.string "made right here in RUSTBORO.$"
 
 @ Access gates (RUSTBORO_12), VINNY-style push-back.
-RustboroCity_Text_ClosedForTesting:
-	.string "DEVON GUARD: Sorry, this area is\n"
-	.string "closed for testing.$"
-
 @ Story dialogue 3792.
 RustboroCity_Text_BirchNincadaCall:
 	.string "… … … … … …\n"
@@ -639,23 +679,12 @@ RustboroCity_Text_GymSign:
 RustboroCity_Text_GymLocked:
 	.string "It's locked.$"
 
-RustboroCity_Text_WeShortenItToDevon:
-	.string "The DEVON CORPORATION…\n"
-	.string "We all just shorten it to DEVON.\p"
-	.string "That company makes all sorts of\n"
-	.string "convenient products.$"
-
-RustboroCity_Text_HaveYouChallengedGym:
-	.string "Have you taken the POKéMON GYM\n"
-	.string "challenge?\p"
-	.string "When you get that shiny GYM BADGE\n"
-	.string "in hand, I guess TRAINERS begin to\l"
-	.string "realize what is required of them.$"
-
-RustboroCity_Text_HeyThatsRustborosGymBadge:
-	.string "Hey, that's RUSTBORO's GYM BADGE!\p"
-	.string "Out of all the POKéMON GYM BADGES,\n"
-	.string "RUSTBORO's is the coolest, I'd say.$"
+RustboroCity_Text_ExecNeighborhood:
+	.string "See the big houses past the gate?\n"
+	.string "That's where the DEVON CORP\l"
+	.string "executives live.\p"
+	.string "I deliver their groceries. They never\n"
+	.string "say thank you.$"
 
 RustboroCity_Text_YoureNewAroundHere:
 	.string "Oh? Who might you be?\n"
@@ -670,11 +699,10 @@ RustboroCity_Text_GymLeaderIsntEasyWithFire:
 	.string "FIRE-type POKéMON don't match up\n"
 	.string "well against ROCK-type POKéMON…$"
 
-RustboroCity_Text_MrBrineyWalksInTheTunnel:
+RustboroCity_Text_MrBrineyChasesPeeko:
 	.string "The old sailor MR. BRINEY lives in\n"
 	.string "a cottage by the sea.\p"
-	.string "He goes for walks in the tunnel every\n"
-	.string "so often.$"
+	.string "He's always chasing after his PEEKO.$"
 
 RustboroCity_Text_WowYouHavePokemon:
 	.string "Wow, you have POKéMON with you, too.\p"
@@ -701,12 +729,9 @@ RustboroCity_Text_TradePokemonGrowFast:
 	.string "But if you don't have certain GYM\n"
 	.string "BADGES, it may not obey you…$"
 
-RustboroCity_Text_TunnelNearingCompletion:
-	.string "“Timesaving tunnel nearing\n"
-	.string "completion!”\p"
-	.string "…Is what it says on the sign, but\n"
-	.string "there's also a big “X” splashed\l"
-	.string "across it in red paint…$"
+RustboroCity_Text_Route116Sign:
+	.string "ROUTE 116\n"
+	.string "Hyper train line to MAUVILLE$"
 
 RustboroCity_Text_DevonCorpSign:
 	.string "DEVON CORPORATION\p"
@@ -718,17 +743,22 @@ RustboroCity_Text_DepartmentStoreSign:
 	.string "“Everything a TRAINER needs!”$"
 
 RustboroCity_Text_CitySign:
-	.string "RUSTBORO CITY\p"
-	.string "“The city probing the integration of\n"
-	.string "nature and science.”$"
+	.string "RUSTBORO CITY\n"
+	.string "Powered by DEVON CORP.$"
 
 RustboroCity_Text_TrainersSchoolSign:
 	.string "POKéMON TRAINER'S SCHOOL\p"
 	.string "“We'll teach you anything about\n"
 	.string "POKéMON!”$"
 
-RustboroCity_Text_CuttersHouse:
-	.string "CUTTER'S HOUSE$"
+RustboroCity_Text_OaksHouseSign:
+	.string "OAK's HOUSE$"
+
+RustboroCity_Text_BillsHouseSign:
+	.string "BILL's HOUSE$"
+
+RustboroCity_Text_UnknownHouseSign:
+	.string "???'s HOUSE$"
 
 RustboroCity_Text_YouCanHave2On2Battle:
 	.string "Did you know this?\p"
@@ -739,4 +769,321 @@ RustboroCity_Text_YouCanHave2On2Battle:
 	.string "they'll both challenge you.\p"
 	.string "Don't you think it'd be cool if you\n"
 	.string "could beat two TRAINERS by yourself?$"
+
+@ ---------------------------------------------------------------- OAK's WIFE's BERRY patch (Scenes row 82 (5))
+@ For show: the plants can only be reached from the path north of them (y 14), and every one runs this script.
+RustboroCity_EventScript_SetRareBerries::
+	setflag FLAG_TEMP_13 @ OAK's WIFE is indoors
+	setberrytree BERRY_TREE_RUSTBORO_LIECHI, BERRY_ID_LIECHI, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_GANLON, BERRY_ID_GANLON, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_SALAC, BERRY_ID_SALAC, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_PETAYA, BERRY_ID_PETAYA, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_APICOT, BERRY_ID_APICOT, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_LANSAT, BERRY_ID_LANSAT, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_STARF, BERRY_ID_STARF, BERRY_STAGE_BERRIES
+	setberrytree BERRY_TREE_RUSTBORO_ENIGMA, BERRY_ID_ENIGMA, BERRY_STAGE_BERRIES
+	return
+
+@ She walks from the manor door (32,13) to the tile above the player, then goes back in.
+RustboroCity_EventScript_RareBerry::
+	lockall
+	getplayerxy VAR_0x8004, VAR_0x8005
+	playse SE_DOOR
+	addobject LOCALID_RUSTBORO_OAKS_WIFE
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, Common_Movement_ExclamationMark
+	waitmovement 0
+	call_if_eq VAR_0x8004, 33, RustboroCity_EventScript_WifeRuns1
+	call_if_eq VAR_0x8004, 34, RustboroCity_EventScript_WifeRuns2
+	call_if_eq VAR_0x8004, 35, RustboroCity_EventScript_WifeRuns3
+	call_if_eq VAR_0x8004, 36, RustboroCity_EventScript_WifeRuns4
+	call_if_eq VAR_0x8004, 37, RustboroCity_EventScript_WifeRuns5
+	call_if_eq VAR_0x8004, 38, RustboroCity_EventScript_WifeRuns6
+	call_if_eq VAR_0x8004, 39, RustboroCity_EventScript_WifeRuns7
+	call_if_eq VAR_0x8004, 40, RustboroCity_EventScript_WifeRuns8
+	waitmovement 0
+	applymovement LOCALID_PLAYER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	msgbox RustboroCity_Text_OaksWife, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_PLAYER, RustboroCity_Movement_ShooedAway
+	waitmovement 0
+	call_if_eq VAR_0x8004, 33, RustboroCity_EventScript_WifeReturns1
+	call_if_eq VAR_0x8004, 34, RustboroCity_EventScript_WifeReturns2
+	call_if_eq VAR_0x8004, 35, RustboroCity_EventScript_WifeReturns3
+	call_if_eq VAR_0x8004, 36, RustboroCity_EventScript_WifeReturns4
+	call_if_eq VAR_0x8004, 37, RustboroCity_EventScript_WifeReturns5
+	call_if_eq VAR_0x8004, 38, RustboroCity_EventScript_WifeReturns6
+	call_if_eq VAR_0x8004, 39, RustboroCity_EventScript_WifeReturns7
+	call_if_eq VAR_0x8004, 40, RustboroCity_EventScript_WifeReturns8
+	waitmovement 0
+	playse SE_DOOR
+	removeobject LOCALID_RUSTBORO_OAKS_WIFE
+	releaseall
+	end
+
+RustboroCity_EventScript_WifeRuns1::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun1
+	return
+
+RustboroCity_EventScript_WifeReturns1::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn1
+	return
+
+RustboroCity_EventScript_WifeRuns2::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun2
+	return
+
+RustboroCity_EventScript_WifeReturns2::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn2
+	return
+
+RustboroCity_EventScript_WifeRuns3::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun3
+	return
+
+RustboroCity_EventScript_WifeReturns3::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn3
+	return
+
+RustboroCity_EventScript_WifeRuns4::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun4
+	return
+
+RustboroCity_EventScript_WifeReturns4::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn4
+	return
+
+RustboroCity_EventScript_WifeRuns5::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun5
+	return
+
+RustboroCity_EventScript_WifeReturns5::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn5
+	return
+
+RustboroCity_EventScript_WifeRuns6::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun6
+	return
+
+RustboroCity_EventScript_WifeReturns6::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn6
+	return
+
+RustboroCity_EventScript_WifeRuns7::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun7
+	return
+
+RustboroCity_EventScript_WifeReturns7::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn7
+	return
+
+RustboroCity_EventScript_WifeRuns8::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeRun8
+	return
+
+RustboroCity_EventScript_WifeReturns8::
+	applymovement LOCALID_RUSTBORO_OAKS_WIFE, RustboroCity_Movement_WifeReturn8
+	return
+
+RustboroCity_Movement_WifeRun8:
+	walk_right
+RustboroCity_Movement_WifeRun7:
+	walk_right
+RustboroCity_Movement_WifeRun6:
+	walk_right
+RustboroCity_Movement_WifeRun5:
+	walk_right
+RustboroCity_Movement_WifeRun4:
+	walk_right
+RustboroCity_Movement_WifeRun3:
+	walk_right
+RustboroCity_Movement_WifeRun2:
+	walk_right
+RustboroCity_Movement_WifeRun1:
+	walk_right
+	walk_in_place_faster_down
+	step_end
+
+RustboroCity_Movement_WifeReturn8:
+	walk_left
+RustboroCity_Movement_WifeReturn7:
+	walk_left
+RustboroCity_Movement_WifeReturn6:
+	walk_left
+RustboroCity_Movement_WifeReturn5:
+	walk_left
+RustboroCity_Movement_WifeReturn4:
+	walk_left
+RustboroCity_Movement_WifeReturn3:
+	walk_left
+RustboroCity_Movement_WifeReturn2:
+	walk_left
+RustboroCity_Movement_WifeReturn1:
+	walk_left
+	walk_in_place_faster_up
+	step_end
+
+RustboroCity_Movement_ShooedAway:
+	walk_left
+	step_end
+
+RustboroCity_EventScript_EnviousNeighbor::
+	msgbox RustboroCity_Text_EnviousNeighbor, MSGBOX_NPC
+	end
+
+@ Story dialogue 3817-3818.
+RustboroCity_Text_OaksWife:
+	.string "OAK's WIFE: Excuse me!\n"
+	.string "Those are NOT for you!\p"
+	.string "Do you know how rare those BERRIES\n"
+	.string "are?\p"
+	.string "Shoo! Go on!$"
+
+RustboroCity_Text_EnviousNeighbor:
+	.string "Have you seen the BERRIES in that\n"
+	.string "garden?\p"
+	.string "I've never even heard of half of them.\p"
+	.string "Must be nice being married to a DEVON\n"
+	.string "CORP executive…$"
+
+@ ---------------------------------------------------------------- Scenes rows 85-86: NPCs, shop, SCOTT, engineers' houses
+@ Story dialogue 3851-3852.
+RustboroCity_EventScript_TourGuide1::
+	msgbox RustboroCity_Text_TourGuide1, MSGBOX_NPC
+	end
+
+RustboroCity_Text_TourGuide1:
+	.string "TOUR GUIDE: Welcome to RUSTBORO, the\n"
+	.string "city of tomorrow!\p"
+	.string "Our hyper train will connect you to all\n"
+	.string "of HOENN, free of charge.\p"
+	.string "And the DEVON CORP trainer school\n"
+	.string "turns out the finest TRAINERS in the\l"
+	.string "region.$"
+
+RustboroCity_EventScript_TourGuide2::
+	msgbox RustboroCity_Text_TourGuide2, MSGBOX_NPC
+	end
+
+RustboroCity_Text_TourGuide2:
+	.string "TOUR GUIDE: Don't miss the LIBRARY. It's\n"
+	.string "the oldest building in town!\p"
+	.string "North of DEVON CORP HQ is where the\n"
+	.string "company's leadership lives. Lovely\l"
+	.string "gardens.\p"
+	.string "Look, but don't touch!$"
+
+@ Story dialogue 3859. Only the player's old house is open.
+RustboroCity_EventScript_OldHouseSign::
+	msgbox RustboroCity_Text_OldHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_OldHouseSign:
+	.string "LEAD SOFTWARE ENGINEER$"
+
+RustboroCity_EventScript_PCOperationsHouseSign::
+	msgbox RustboroCity_Text_PCOperationsHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_PCOperationsHouseSign:
+	.string "HEAD OF PC OPERATIONS$"
+
+RustboroCity_EventScript_ChiefEngineerHouseSign::
+	msgbox RustboroCity_Text_ChiefEngineerHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_ChiefEngineerHouseSign:
+	.string "HYPER TRAIN CHIEF ENGINEER$"
+
+RustboroCity_EventScript_AdmissionsHouseSign::
+	msgbox RustboroCity_Text_AdmissionsHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_AdmissionsHouseSign:
+	.string "DIRECTOR OF TRAINER SCHOOL\nADMISSIONS$"
+
+RustboroCity_EventScript_LockedHouse::
+	msgbox RustboroCity_Text_GymLocked, MSGBOX_SIGN
+	end
+
+@ Story dialogue 3854. The price (RARE CANDY only here) is in src/shop.c, sMapItemPrices.
+RustboroCity_EventScript_DevonCandySeller::
+	lock
+	faceplayer
+	msgbox RustboroCity_Text_DevonCandySeller, MSGBOX_DEFAULT
+	closemessage
+	pokemart RustboroCity_Pokemart_DevonCandySeller
+	release
+	end
+
+	.align 2
+RustboroCity_Pokemart_DevonCandySeller:
+	.2byte ITEM_RARE_CANDY
+	pokemartlistend
+
+RustboroCity_Text_DevonCandySeller:
+	.string "RARE CANDIES, fresh from the factory!\p"
+	.string "The MART adds its own markup. Buy from\n"
+	.string "me, and I'll cut you a deal.$"
+
+@ Story dialogue 3856-3857: the TM for 15 species with an AMAZING photo grade. His hide flag is the gift flag.
+RustboroCity_EventScript_Scott::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, GetAmazingSpeciesCountSpecial
+	goto_if_ge VAR_RESULT, 15, RustboroCity_EventScript_ScottGivesTM
+	buffernumberstring STR_VAR_1, VAR_RESULT
+	msgbox RustboroCity_Text_ScottAsk, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_ScottGivesTM::
+	msgbox RustboroCity_Text_ScottAmazing, MSGBOX_DEFAULT
+	giveitem ITEM_TM_FALSE_SWIPE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_RECEIVED_TM_FALSE_SWIPE
+	msgbox RustboroCity_Text_ScottExplain, MSGBOX_DEFAULT
+	closemessage
+	@ He leaves east along the road; a player standing east of him is walked around.
+	call_if_eq VAR_FACING, DIR_WEST, RustboroCity_EventScript_ScottStepAround
+	applymovement LOCALID_RUSTBORO_SCOTT, RustboroCity_Movement_ScottLeaves
+	waitmovement 0
+	removeobject LOCALID_RUSTBORO_SCOTT
+	release
+	end
+
+RustboroCity_EventScript_ScottStepAround::
+	applymovement LOCALID_RUSTBORO_SCOTT, Common_Movement_WalkDown
+	waitmovement 0
+	return
+
+RustboroCity_Movement_ScottLeaves:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+RustboroCity_Text_ScottAsk:
+	.string "SCOTT: Fancy seeing you here, {PLAYER}!\p"
+	.string "Get AMAZING pictures of 15 different\n"
+	.string "kinds of POKéMON, and I'll have\l"
+	.string "something special for you.\p"
+	.string "You've got {STR_VAR_1} so far.$"
+
+RustboroCity_Text_ScottAmazing:
+	.string "SCOTT: 15 AMAZING pictures! I knew you\n"
+	.string "had it in you.\p"
+	.string "Here, this'll help you catch the ones\n"
+	.string "you want without knocking them out.$"
+
+RustboroCity_Text_ScottExplain:
+	.string "FALSE SWIPE always leaves the foe with\n"
+	.string "at least 1 HP.\p"
+	.string "See you around, {PLAYER}!$"
 

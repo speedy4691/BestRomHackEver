@@ -2022,6 +2022,10 @@ MatchCall_Text_Dad::
 	.string "from her.\p"
 	.string "Anyway, take care out there!$"
 
+@ Story dialogue 3874: after DAD's call about MOM's first message (FLAG_DAD_CALL_MOM_MAIL_01).
+MatchCall_Text_DadAfterMomMail::
+	.string "DAD: Still looking for those plants...$"
+
 @ BestRomHackEver Story dialogue MatchCall_Steve (row 3708): calling STEVE repeats his CAMERA run-up info.
 MatchCall_Text_Steve::
 	.string "STEVE: Hey, {PLAYER}!\p"
@@ -2397,9 +2401,9 @@ MatchCall_Text_May3::
 
 MatchCall_Text_May4::
 	.string "MAY: {PLAYER}{KUN}?\p"
-	.string "RUSTURF TUNNEL…\n"
-	.string "They named it that because it\l"
-	.string "joins RUSTBORO and VERDANTURF.$"
+	.string "The hyper train on ROUTE 116…\n"
+	.string "It goes all the way from RUSTBORO\l"
+	.string "to MAUVILLE.$"
 
 MatchCall_Text_May5::
 	.string "MAY: {PLAYER}{KUN}, how are you?\p"
@@ -2523,9 +2527,9 @@ MatchCall_Text_Brendan3::
 
 MatchCall_Text_Brendan4::
 	.string "BRENDAN: This voice… {PLAYER}?\p"
-	.string "They gave RUSTURF TUNNEL its name\n"
-	.string "because it joins RUSTBORO and\l"
-	.string "VERDANTURF.\p"
+	.string "The hyper train on ROUTE 116 goes\n"
+	.string "all the way from RUSTBORO to\l"
+	.string "MAUVILLE.\p"
 	.string "Did you know that?$"
 
 MatchCall_Text_Brendan5::
@@ -2624,11 +2628,6 @@ MatchCall_Text_Wally1::
 	.string "more physically fit.\p"
 	.string "I hope I can become a TRAINER like\n"
 	.string "you soon, {PLAYER}!$"
-
-MatchCall_Text_Wally2::
-	.string "WALLY: {PLAYER}, hello!\p"
-	.string "After RUSTURF TUNNEL went\n"
-	.string "through, WANDA's been very happy!$"
 
 MatchCall_Text_Wally3::
 	.string "WALLY: Oh, {PLAYER}!\p"
@@ -2815,13 +2814,6 @@ MatchCall_Text_Steven1::
 	.string "CAVE thoroughly.\p"
 	.string "You may make a new discovery\n"
 	.string "there.$"
-
-MatchCall_Text_Steven2::
-	.string "STEVEN: Hi, {PLAYER}{KUN}!\p"
-	.string "I've met a lot of different\n"
-	.string "TRAINERS so far.\p"
-	.string "But you're one of a kind.\n"
-	.string "You're not like anyone else.$"
 
 MatchCall_Text_Steven3::
 	.string "STEVEN: Hi, {PLAYER}{KUN}!\p"
