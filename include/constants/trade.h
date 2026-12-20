@@ -21,6 +21,9 @@ enum InGameTradeID
     INGAME_TRADE_ELECTRODE,
     INGAME_TRADE_TANGELA,
     INGAME_TRADE_SEEL,
+    INGAME_TRADE_RUSTBORO_HORSEA, // BestRomHackEver Scenes row 85
+    INGAME_TRADE_RUSTBORO_ODDISH, // Scenes row 92
+    INGAME_TRADE_RUSTBORO_PSYDUCK, // Scenes row 92
 };
 
 // Return values for CanTradeSelectedMon and CanSpinTradeMon

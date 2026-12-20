@@ -142,4 +142,11 @@ static const struct LibraryBook sLibraryBooks[LIBRARY_BOOK_COUNT] =
         .text = COMPOUND_STRING("THE PICKUP NOSE\pSome POKéMON, like a ZIGZAGOON with the\nPICKUP ability, sniff out items as you\ltravel.\pEvery 10 steps, it has a small chance of\nfinding something.\pRegular items: about 1 every 1,000\nsteps while walking, or 1 every 2,000\lsteps while running.\pType-boosting items (they power up one\ntype of move) are rarer: about 1 every\l2,500 steps walking. They only turn up\lin certain places and weather.\pWalking doubles your chances, because\nit has time to sniff around.\pIt won't find anything while you're on a\nbike.\pAnything it finds goes straight into\nyour BAG. If that pocket is full, the\litem is lost."),
         .unlockFlag = 0,
     },
+    [LIBRARY_BOOK_TIDES] =
+    {
+        .listName = COMPOUND_STRING("TIDES"),
+        .title = COMPOUND_STRING("TIDES"),
+        .text = COMPOUND_STRING("TIDES\pThe sea rises and falls twice a day.\nThese are the tides.\pThe moon's pull moves the water. As the\nearth turns, each beach passes through\lthe high water twice a day.\pHigh and low tide come about 50 minutes\nlater each day, because the moon keeps\lmoving along its orbit.\pAt NEW and FULL moon, the sun and moon\npull in a line. Tides are strongest:\lSPRING TIDES (nothing to do with the\lseason).\pAt the quarter moons, they pull at right\nangles. Tides are weakest: NEAP TIDES.\pSome POKéMON only come out onto the\nsand at low tide.$"),
+        .unlockFlag = 0,
+    },
 };

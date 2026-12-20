@@ -16,6 +16,7 @@ enum PhotoGrade GetPhotoGrade(enum Species species);
 void SetPhotoGrade(enum Species species, enum PhotoGrade grade);
 bool32 TryUpgradePhotoGrade(enum Species species, enum PhotoGrade grade);
 void ClearAllPhotoGrades(void);
+void CountPhotoGrades(void);
 u32 GetPhotographedSpeciesCount(void);
 u16 GetPhotographedSpeciesCountSpecial(void);
 u16 GetRedEyedPhotoCount(void);

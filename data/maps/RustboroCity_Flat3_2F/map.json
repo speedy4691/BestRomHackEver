@@ -1,7 +1,7 @@
 {
-  "id": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
-  "name": "RustboroCity_CuttersHouse",
-  "layout": "LAYOUT_RUSTBORO_CITY_CUTTERS_HOUSE",
+  "id": "MAP_RUSTBORO_CITY_FLAT3_2F",
+  "name": "RustboroCity_Flat3_2F",
+  "layout": "LAYOUT_RUSTBORO_CITY_FLAT3_2F",
   "music": "MUS_RUSTBORO",
   "region": "REGION_HOENN",
   "region_map_section": "MAPSEC_RUSTBORO_CITY",
@@ -16,46 +16,59 @@
   "connections": null,
   "object_events": [
     {
-      "graphics_id": "OBJ_EVENT_GFX_POKEFAN_M",
-      "x": 7,
-      "y": 5,
+      "graphics_id": "OBJ_EVENT_GFX_MAN_3",
+      "x": 11,
+      "y": 4,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
       "movement_range_x": 0,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "RustboroCity_CuttersHouse_EventScript_Cutter",
+      "script": "RustboroCity_Flat3_2F_EventScript_Coder",
       "flag": "0"
     },
     {
-      "graphics_id": "OBJ_EVENT_GFX_LASS",
+      "graphics_id": "OBJ_EVENT_GFX_WOMAN_2",
+      "x": 7,
+      "y": 3,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_LOOK_AROUND",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "RustboroCity_Flat3_2F_EventScript_OddishTrader",
+      "flag": "0"
+    },
+    {
+      "graphics_id": "OBJ_EVENT_GFX_LITTLE_BOY",
       "x": 9,
-      "y": 2,
+      "y": 5,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT",
       "movement_range_x": 1,
       "movement_range_y": 0,
       "trainer_type": "TRAINER_TYPE_NONE",
       "trainer_sight_or_berry_tree_id": "0",
-      "script": "RustboroCity_CuttersHouse_EventScript_Lass",
+      "script": "RustboroCity_Flat3_2F_EventScript_Kid",
       "flag": "0"
     }
   ],
   "warp_events": [
     {
-      "x": 5,
-      "y": 8,
+      "x": 3,
+      "y": 1,
       "elevation": 0,
-      "dest_map": "MAP_RUSTBORO_CITY",
-      "dest_warp_id": "8"
+      "dest_map": "MAP_RUSTBORO_CITY_FLAT3",
+      "dest_warp_id": "2"
     },
     {
-      "x": 6,
-      "y": 8,
+      "x": 1,
+      "y": 1,
       "elevation": 0,
-      "dest_map": "MAP_RUSTBORO_CITY",
-      "dest_warp_id": "8"
+      "dest_map": "MAP_RUSTBORO_CITY_FLAT3_3F",
+      "dest_warp_id": "0"
     }
   ],
   "coord_events": [],

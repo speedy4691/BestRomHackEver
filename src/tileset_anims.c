@@ -125,6 +125,26 @@ const u16 *const gTilesetAnims_General_SandWaterEdge[] = {
     gTilesetAnims_General_SandWaterEdge_Frame0
 };
 
+// The same frames on wet sand, for the tides (src/tides.c).
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame0[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/0.png", ".4bpp");
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame1[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/1.png", ".4bpp");
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame2[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/2.png", ".4bpp");
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame3[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/3.png", ".4bpp");
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame4[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/4.png", ".4bpp");
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame5[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/5.png", ".4bpp");
+const u16 gTilesetAnims_General_WetSandWaterEdge_Frame6[] = INCGFX_U16("data/tilesets/primary/general/anim/wet_sand_water_edge/6.png", ".4bpp");
+
+const u16 *const gTilesetAnims_General_WetSandWaterEdge[] = {
+    gTilesetAnims_General_WetSandWaterEdge_Frame0,
+    gTilesetAnims_General_WetSandWaterEdge_Frame1,
+    gTilesetAnims_General_WetSandWaterEdge_Frame2,
+    gTilesetAnims_General_WetSandWaterEdge_Frame3,
+    gTilesetAnims_General_WetSandWaterEdge_Frame4,
+    gTilesetAnims_General_WetSandWaterEdge_Frame5,
+    gTilesetAnims_General_WetSandWaterEdge_Frame6,
+    gTilesetAnims_General_WetSandWaterEdge_Frame0
+};
+
 const u16 gTilesetAnims_General_Waterfall_Frame0[] = INCGFX_U16("data/tilesets/primary/general/anim/waterfall/0.png", ".4bpp");
 const u16 gTilesetAnims_General_Waterfall_Frame1[] = INCGFX_U16("data/tilesets/primary/general/anim/waterfall/1.png", ".4bpp");
 const u16 gTilesetAnims_General_Waterfall_Frame2[] = INCGFX_U16("data/tilesets/primary/general/anim/waterfall/2.png", ".4bpp");
@@ -665,6 +685,9 @@ static void QueueAnimTiles_General_SandWaterEdge(u16 timer)
 {
     u16 i = timer % ARRAY_COUNT(gTilesetAnims_General_SandWaterEdge);
     AppendTilesetAnimToBuffer(gTilesetAnims_General_SandWaterEdge[i], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(464)), 10 * TILE_SIZE_4BPP);
+    // Tiles 464-468 and 470-473 on wet sand. They go where the tileset had two gaps.
+    AppendTilesetAnimToBuffer(gTilesetAnims_General_WetSandWaterEdge[i], (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(490)), 5 * TILE_SIZE_4BPP);
+    AppendTilesetAnimToBuffer(gTilesetAnims_General_WetSandWaterEdge[i] + 6 * TILE_SIZE_4BPP / 2, (u16 *)(BG_VRAM + TILE_OFFSET_4BPP(502)), 4 * TILE_SIZE_4BPP);
 }
 
 static void QueueAnimTiles_General_Waterfall(u16 timer)

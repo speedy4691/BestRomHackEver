@@ -444,13 +444,6 @@ RustboroCity_EventScript_GymDoor::
 	msgbox RustboroCity_Text_GymLocked, MSGBOX_SIGN
 	end
 
-RustboroCity_EventScript_FatMan::
-	lock
-	faceplayer
-	msgbox RustboroCity_Text_WeShortenItToDevon, MSGBOX_DEFAULT
-	release
-	end
-
 RustboroCity_EventScript_DevonEmployee2::
 	lock
 	faceplayer
@@ -462,17 +455,9 @@ RustboroCity_EventScript_Woman::
 	msgbox RustboroCity_Text_GymLeaderIsntEasyWithFire, MSGBOX_NPC
 	end
 
+@ Story dialogue 3880: near the executives' neighborhood. One line, no GYM BADGE variant.
 RustboroCity_EventScript_Man1::
-	lock
-	faceplayer
-	goto_if_set FLAG_BADGE01_GET, RustboroCity_EventScript_Man1HaveBadge
-	msgbox RustboroCity_Text_HaveYouChallengedGym, MSGBOX_DEFAULT
-	release
-	end
-
-RustboroCity_EventScript_Man1HaveBadge::
-	msgbox RustboroCity_Text_HeyThatsRustborosGymBadge, MSGBOX_DEFAULT
-	release
+	msgbox RustboroCity_Text_ExecNeighborhood, MSGBOX_NPC
 	end
 
 RustboroCity_EventScript_Boy2::
@@ -525,10 +510,6 @@ RustboroCity_EventScript_BillsHouseSign::
 
 RustboroCity_EventScript_UnknownHouseSign::
 	msgbox RustboroCity_Text_UnknownHouseSign, MSGBOX_SIGN
-	end
-
-RustboroCity_EventScript_CuttersHouseSign::
-	msgbox RustboroCity_Text_CuttersHouse, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_LittleBoy::
@@ -698,23 +679,12 @@ RustboroCity_Text_GymSign:
 RustboroCity_Text_GymLocked:
 	.string "It's locked.$"
 
-RustboroCity_Text_WeShortenItToDevon:
-	.string "The DEVON CORPORATION…\n"
-	.string "We all just shorten it to DEVON.\p"
-	.string "That company makes all sorts of\n"
-	.string "convenient products.$"
-
-RustboroCity_Text_HaveYouChallengedGym:
-	.string "Have you taken the POKéMON GYM\n"
-	.string "challenge?\p"
-	.string "When you get that shiny GYM BADGE\n"
-	.string "in hand, I guess TRAINERS begin to\l"
-	.string "realize what is required of them.$"
-
-RustboroCity_Text_HeyThatsRustborosGymBadge:
-	.string "Hey, that's RUSTBORO's GYM BADGE!\p"
-	.string "Out of all the POKéMON GYM BADGES,\n"
-	.string "RUSTBORO's is the coolest, I'd say.$"
+RustboroCity_Text_ExecNeighborhood:
+	.string "See the big houses past the gate?\n"
+	.string "That's where the DEVON CORP\l"
+	.string "executives live.\p"
+	.string "I deliver their groceries. They never\n"
+	.string "say thank you.$"
 
 RustboroCity_Text_YoureNewAroundHere:
 	.string "Oh? Who might you be?\n"
@@ -773,9 +743,8 @@ RustboroCity_Text_DepartmentStoreSign:
 	.string "“Everything a TRAINER needs!”$"
 
 RustboroCity_Text_CitySign:
-	.string "RUSTBORO CITY\p"
-	.string "“The city probing the integration of\n"
-	.string "nature and science.”$"
+	.string "RUSTBORO CITY\n"
+	.string "Powered by DEVON CORP.$"
 
 RustboroCity_Text_TrainersSchoolSign:
 	.string "POKéMON TRAINER'S SCHOOL\p"
@@ -790,9 +759,6 @@ RustboroCity_Text_BillsHouseSign:
 
 RustboroCity_Text_UnknownHouseSign:
 	.string "???'s HOUSE$"
-
-RustboroCity_Text_CuttersHouse:
-	.string "CUTTER'S HOUSE$"
 
 RustboroCity_Text_YouCanHave2On2Battle:
 	.string "Did you know this?\p"
@@ -818,7 +784,7 @@ RustboroCity_EventScript_SetRareBerries::
 	setberrytree BERRY_TREE_RUSTBORO_ENIGMA, BERRY_ID_ENIGMA, BERRY_STAGE_BERRIES
 	return
 
-@ She runs from the manor door (32,13) to the tile above the player, then goes back in.
+@ She walks from the manor door (32,13) to the tile above the player, then goes back in.
 RustboroCity_EventScript_RareBerry::
 	lockall
 	getplayerxy VAR_0x8004, VAR_0x8005
@@ -920,21 +886,21 @@ RustboroCity_EventScript_WifeReturns8::
 	return
 
 RustboroCity_Movement_WifeRun8:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun7:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun6:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun5:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun4:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun3:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun2:
-	walk_faster_right
+	walk_right
 RustboroCity_Movement_WifeRun1:
-	walk_faster_right
+	walk_right
 	walk_in_place_faster_down
 	step_end
 
@@ -979,3 +945,145 @@ RustboroCity_Text_EnviousNeighbor:
 	.string "I've never even heard of half of them.\p"
 	.string "Must be nice being married to a DEVON\n"
 	.string "CORP executive…$"
+
+@ ---------------------------------------------------------------- Scenes rows 85-86: NPCs, shop, SCOTT, engineers' houses
+@ Story dialogue 3851-3852.
+RustboroCity_EventScript_TourGuide1::
+	msgbox RustboroCity_Text_TourGuide1, MSGBOX_NPC
+	end
+
+RustboroCity_Text_TourGuide1:
+	.string "TOUR GUIDE: Welcome to RUSTBORO, the\n"
+	.string "city of tomorrow!\p"
+	.string "Our hyper train will connect you to all\n"
+	.string "of HOENN, free of charge.\p"
+	.string "And the DEVON CORP trainer school\n"
+	.string "turns out the finest TRAINERS in the\l"
+	.string "region.$"
+
+RustboroCity_EventScript_TourGuide2::
+	msgbox RustboroCity_Text_TourGuide2, MSGBOX_NPC
+	end
+
+RustboroCity_Text_TourGuide2:
+	.string "TOUR GUIDE: Don't miss the LIBRARY. It's\n"
+	.string "the oldest building in town!\p"
+	.string "North of DEVON CORP HQ is where the\n"
+	.string "company's leadership lives. Lovely\l"
+	.string "gardens.\p"
+	.string "Look, but don't touch!$"
+
+@ Story dialogue 3859. Only the player's old house is open.
+RustboroCity_EventScript_OldHouseSign::
+	msgbox RustboroCity_Text_OldHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_OldHouseSign:
+	.string "LEAD SOFTWARE ENGINEER$"
+
+RustboroCity_EventScript_PCOperationsHouseSign::
+	msgbox RustboroCity_Text_PCOperationsHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_PCOperationsHouseSign:
+	.string "HEAD OF PC OPERATIONS$"
+
+RustboroCity_EventScript_ChiefEngineerHouseSign::
+	msgbox RustboroCity_Text_ChiefEngineerHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_ChiefEngineerHouseSign:
+	.string "HYPER TRAIN CHIEF ENGINEER$"
+
+RustboroCity_EventScript_AdmissionsHouseSign::
+	msgbox RustboroCity_Text_AdmissionsHouseSign, MSGBOX_SIGN
+	end
+
+RustboroCity_Text_AdmissionsHouseSign:
+	.string "DIRECTOR OF TRAINER SCHOOL\nADMISSIONS$"
+
+RustboroCity_EventScript_LockedHouse::
+	msgbox RustboroCity_Text_GymLocked, MSGBOX_SIGN
+	end
+
+@ Story dialogue 3854. The price (RARE CANDY only here) is in src/shop.c, sMapItemPrices.
+RustboroCity_EventScript_DevonCandySeller::
+	lock
+	faceplayer
+	msgbox RustboroCity_Text_DevonCandySeller, MSGBOX_DEFAULT
+	closemessage
+	pokemart RustboroCity_Pokemart_DevonCandySeller
+	release
+	end
+
+	.align 2
+RustboroCity_Pokemart_DevonCandySeller:
+	.2byte ITEM_RARE_CANDY
+	pokemartlistend
+
+RustboroCity_Text_DevonCandySeller:
+	.string "RARE CANDIES, fresh from the factory!\p"
+	.string "The MART adds its own markup. Buy from\n"
+	.string "me, and I'll cut you a deal.$"
+
+@ Story dialogue 3856-3857: the TM for 15 species with an AMAZING photo grade. His hide flag is the gift flag.
+RustboroCity_EventScript_Scott::
+	lock
+	faceplayer
+	specialvar VAR_RESULT, GetAmazingSpeciesCountSpecial
+	goto_if_ge VAR_RESULT, 15, RustboroCity_EventScript_ScottGivesTM
+	buffernumberstring STR_VAR_1, VAR_RESULT
+	msgbox RustboroCity_Text_ScottAsk, MSGBOX_DEFAULT
+	release
+	end
+
+RustboroCity_EventScript_ScottGivesTM::
+	msgbox RustboroCity_Text_ScottAmazing, MSGBOX_DEFAULT
+	giveitem ITEM_TM_FALSE_SWIPE
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_RECEIVED_TM_FALSE_SWIPE
+	msgbox RustboroCity_Text_ScottExplain, MSGBOX_DEFAULT
+	closemessage
+	@ He leaves east along the road; a player standing east of him is walked around.
+	call_if_eq VAR_FACING, DIR_WEST, RustboroCity_EventScript_ScottStepAround
+	applymovement LOCALID_RUSTBORO_SCOTT, RustboroCity_Movement_ScottLeaves
+	waitmovement 0
+	removeobject LOCALID_RUSTBORO_SCOTT
+	release
+	end
+
+RustboroCity_EventScript_ScottStepAround::
+	applymovement LOCALID_RUSTBORO_SCOTT, Common_Movement_WalkDown
+	waitmovement 0
+	return
+
+RustboroCity_Movement_ScottLeaves:
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+RustboroCity_Text_ScottAsk:
+	.string "SCOTT: Fancy seeing you here, {PLAYER}!\p"
+	.string "Get AMAZING pictures of 15 different\n"
+	.string "kinds of POKéMON, and I'll have\l"
+	.string "something special for you.\p"
+	.string "You've got {STR_VAR_1} so far.$"
+
+RustboroCity_Text_ScottAmazing:
+	.string "SCOTT: 15 AMAZING pictures! I knew you\n"
+	.string "had it in you.\p"
+	.string "Here, this'll help you catch the ones\n"
+	.string "you want without knocking them out.$"
+
+RustboroCity_Text_ScottExplain:
+	.string "FALSE SWIPE always leaves the foe with\n"
+	.string "at least 1 HP.\p"
+	.string "See you around, {PLAYER}!$"
+

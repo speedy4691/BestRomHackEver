@@ -16,8 +16,11 @@ enum MoonPhase
     MOON_PHASE_COUNT,
 };
 
+#define SYNODIC_MONTH_HOURS_X100 70873  // 29.5306 days * 24 h, in hundredths of an hour
+
 extern const u8 *const gMoonPhaseNames[MOON_PHASE_COUNT];
 
+u32 GetMoonAge(void);
 enum MoonPhase GetMoonPhase(void);
 bool32 IsFullMoonNight(void);
 u32 GetMoonlitNightTint(void);

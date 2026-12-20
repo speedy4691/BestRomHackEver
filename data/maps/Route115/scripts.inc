@@ -11,6 +11,7 @@ Route115_OnLoad:
 
 Route115_OnTransition:
 	setflag FLAG_TEMP_13 @ the COLLECTOR only appears in his scene
+	call_if_set FLAG_DAD_MOM_TALK_DONE, Route115_EventScript_OpenMeteorFalls
 	call_if_eq VAR_SHOULD_END_ABNORMAL_WEATHER, 1, AbnormalWeather_EventScript_HideMapNamePopup
 	call_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_115_WEST, AbnormalWeather_StartGroudonWeather
 	call_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_115_EAST, AbnormalWeather_StartGroudonWeather
@@ -352,3 +353,59 @@ Route115_Text_Hitmontop:
 
 Route115_Text_Hitmonlee:
 	.string "HITMONLEE$"
+
+@ ---------------------------------------------------------------- METEOR FALLS gate (Scenes row 88)
+@ The trigger on the tile in front of the cave runs while VAR_TEMP_2 is 0: until DAD's talk about mom in LITTLEROOT.
+Route115_EventScript_OpenMeteorFalls::
+	setvar VAR_TEMP_2, 1
+	return
+
+Route115_EventScript_MeteorFallsGate::
+	lockall
+	goto_if_set FLAG_BIRCH_METEOR_FALLS_CALL, Route115_EventScript_MeteorFallsGateRepeat
+	setflag FLAG_BIRCH_METEOR_FALLS_CALL
+	pokenavcall MatchCall_Text_BirchMeteorFallsGate
+	waitmessage
+	closemessage
+	delay 20
+	goto Route115_EventScript_MeteorFallsPushBack
+	end
+
+Route115_EventScript_MeteorFallsGateRepeat::
+	msgbox MeteorFalls_Gate_Text_Repeat, MSGBOX_DEFAULT
+	closemessage
+	goto Route115_EventScript_MeteorFallsPushBack
+	end
+
+@ One step back the way they came.
+Route115_EventScript_MeteorFallsPushBack::
+	call_if_eq VAR_FACING, DIR_NORTH, Route115_EventScript_MeteorFallsStepDown
+	call_if_eq VAR_FACING, DIR_EAST, Route115_EventScript_MeteorFallsStepLeft
+	releaseall
+	end
+
+Route115_EventScript_MeteorFallsStepDown::
+	applymovement LOCALID_PLAYER, Common_Movement_WalkDown
+	waitmovement 0
+	return
+
+Route115_EventScript_MeteorFallsStepLeft::
+	applymovement LOCALID_PLAYER, Route115_Movement_WalkLeft
+	waitmovement 0
+	return
+
+Route115_Movement_WalkLeft:
+	walk_left
+	step_end
+
+@ Story dialogue 3864-3865.
+MatchCall_Text_BirchMeteorFallsGate:
+	.string "PROF. BIRCH: {PLAYER}{KUN}! Where are you?\p"
+	.string "Your dad stopped by my lab looking for\n"
+	.string "you. He sounded worried.\p"
+	.string "Come back to LITTLEROOT first. I have\n"
+	.string "something for you, too.$"
+
+MeteorFalls_Gate_Text_Repeat:
+	.string "DAD is looking for {PLAYER}. Better head\n"
+	.string "back to LITTLEROOT first.$"

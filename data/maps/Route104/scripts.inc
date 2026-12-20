@@ -1388,3 +1388,23 @@ Route104_Text_DragonGate:
 Route104_Text_DragonGateMoon:
 	.string "Tonight's moon glows on the gate:\n"
 	.string "{STR_VAR_1}.$"
+
+@ Story dialogue 3863: next to the tide flats on the SOUTH beach.
+Route104_EventScript_TideWatcher::
+	msgbox Route104_Text_TideWatcher, MSGBOX_NPC
+	end
+
+Route104_Text_TideWatcher:
+	.string "The tide here goes out twice a day and\n"
+	.string "comes back in twice a day.\p"
+	.string "It follows the moon, so it's about 50\n"
+	.string "minutes later every day.\p"
+	.string "Around a new moon or a full moon, the\n"
+	.string "water goes out the farthest. Those are\l"
+	.string "spring tides.\p"
+	.string "Around a half moon, it doesn't go out as\n"
+	.string "far. Those are neap tides.\p"
+	.string "When the water's out, POKéMON come up\n"
+	.string "onto the sand.\p"
+	.string "I've heard there's treasure out there\n"
+	.string "too, if you catch the lowest tides.$"

@@ -407,6 +407,15 @@
       "var": "VAR_TEMP_1",
       "var_value": "0",
       "script": "Route115_EventScript_PinkSlipTrigger"
+    },
+    {
+      "type": "trigger",
+      "x": 27,
+      "y": 38,
+      "elevation": 3,
+      "var": "VAR_TEMP_2",
+      "var_value": "0",
+      "script": "Route115_EventScript_MeteorFallsGate"
     }
   ],
   "bg_events": [
@@ -513,7 +522,7 @@
     },
     {
       "type": "hidden_item",
-      "x": 7,
+      "x": 5,
       "y": 66,
       "elevation": 3,
       "item": "ITEM_PROTEIN",

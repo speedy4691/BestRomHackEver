@@ -67,9 +67,9 @@ RustboroCity_Station_Text_ServiceStartsLater:
 	.string "back then!$"
 
 RustboroCity_Station_Text_ServiceNotice:
-	.string "Due to an issue on the tracks, hyper\n"
-	.string "train service to MAUVILLE is\l"
-	.string "temporarily interrupted.\p"
+	.string "Service to MAUVILLE and beyond is\n"
+	.string "temporarily interrupted due to an issue\l"
+	.string "on the tracks.\p"
 	.string "We apologize for the inconvenience.$"
 
 RustboroCity_Station_Text_LineRunning:
