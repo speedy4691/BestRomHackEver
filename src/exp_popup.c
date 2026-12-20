@@ -9,9 +9,12 @@
 // Layout: up to 6 POKéMON + the bank line = 7 lines of 16 px = 14 tiles tall, so the box always fits between the top
 // of the screen and the bottom edge (frame rows 4-19 at most). Without EVs it is 15 tiles wide on the right (like the
 // level-up box); with EVs it spans the whole screen (28 tiles inside).
-// The box is drawn on BG1 like the level-up box. Its window is added only while it is open, with its tiles at
-// 0x090-0x1FB of BG1's charblock: the same tiles the level-up box, level-up banner and the move menu windows use,
-// and all of those redraw themselves whenever they are shown again.
+// The box is drawn on BG1 like the level-up box. Its window is added only while it is open.
+// After the battle intro, BG1 and BG2 share BG0's charblock (battle_intro.c sets their char base to 0), so BG1 tile N
+// IS BG0 tile N. The box's tiles start at 0x100, like the level-up box, and use at most 392 tiles (0x100-0x287): the
+// YES/NO box, level-up box and banner, action menu/prompt and spare tiles. All of those redraw themselves whenever
+// they are shown again. Tiles below 0x100 must never be used: 0x090-0x0F7 is the bottom message window (B_WIN_MSG),
+// and drawing there turned the bottom bar red and garbled (playtest V25).
 #include "global.h"
 #include "exp_popup.h"
 #include "battle.h"
@@ -35,7 +38,9 @@
 #define POPUP_EXP_RIGHT_EXP  118 // right edge (px) of the "+N EXP" column, no EV column
 #define POPUP_EXP_RIGHT_EVS  110 // ...with the EV column
 #define POPUP_EV_X           116 // where the EV column starts
-#define POPUP_BASE_BLOCK     0x090
+#define POPUP_BASE_BLOCK     0x100
+#define POPUP_LAST_TILE      0x290 // B_WIN_PP and the move menu windows start here
+STATIC_ASSERT(POPUP_BASE_BLOCK + POPUP_WIDTH_EVS * POPUP_MAX_LINES * 2 <= POPUP_LAST_TILE, ExpPopupTilesFit);
 #define POPUP_FRAME_RIGHT    29
 #define POPUP_FRAME_BOTTOM   19
 
