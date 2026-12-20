@@ -127,15 +127,11 @@ Route116_EventScript_CheckTrackCleared::
 	delay 20
 	goto_if_set FLAG_HYPER_TRAIN_REPAIR_POINT, Route116_EventScript_InstantRepair
 	callnative Route116_CrewWalkUp @ src/route116_crew.c
-	waitmovement LOCALID_ROUTE116_CREW
 	waitmovement LOCALID_ROUTE116_EXECUTIVE
-	waitmovement LOCALID_ROUTE116_CREW_3
-	callnative Route116_FaceEmployee
+	callnative Route116_FaceExecutive
 	waitmovement LOCALID_PLAYER
-	msgbox Route116_Text_CrewThanks, MSGBOX_DEFAULT
-	closemessage
+	delay 16
 	callnative Route116_ExecutiveFacesCrew
-	waitmovement LOCALID_PLAYER
 	waitmovement LOCALID_ROUTE116_EXECUTIVE
 	msgbox Route116_Text_CrewExecutive, MSGBOX_DEFAULT
 	closemessage

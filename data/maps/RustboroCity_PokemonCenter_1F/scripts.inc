@@ -16,32 +16,36 @@ RustboroCity_PokemonCenter_1F_EventScript_Nurse::
 	release
 	end
 
+@ Story dialogue 3875-3877 (Scenes row 92 (7)).
 RustboroCity_PokemonCenter_1F_EventScript_Man::
-	msgbox RustboroCity_PokemonCenter_1F_Text_PokemonHavePersonalities, MSGBOX_NPC
+	msgbox RustboroCity_PokemonCenter_1F_Text_Man, MSGBOX_NPC
 	end
 
 RustboroCity_PokemonCenter_1F_EventScript_Boy::
-	msgbox RustboroCity_PokemonCenter_1F_Text_MaleAndFemalePokemon, MSGBOX_NPC
+	msgbox RustboroCity_PokemonCenter_1F_Text_Boy, MSGBOX_NPC
 	end
 
 RustboroCity_PokemonCenter_1F_EventScript_Girl::
-	msgbox RustboroCity_PokemonCenter_1F_Text_HMCutNextDoor, MSGBOX_NPC
+	msgbox RustboroCity_PokemonCenter_1F_Text_Girl, MSGBOX_NPC
 	end
 
-RustboroCity_PokemonCenter_1F_Text_PokemonHavePersonalities:
-	.string "My POKéMON has a NAIVE nature, and my\n"
-	.string "friend's has a JOLLY nature.\p"
-	.string "It's fascinating how POKéMON have\n"
-	.string "personalities!$"
+RustboroCity_PokemonCenter_1F_Text_Man:
+	.string "I left my whole team in BILL's PC for\n"
+	.string "a month.\p"
+	.string "When I took them out, they'd all lost\n"
+	.string "a little EXP.\p"
+	.string "That's normal, right? Nobody else\n"
+	.string "seems to mind.$"
 
-RustboroCity_PokemonCenter_1F_Text_MaleAndFemalePokemon:
-	.string "Just like people, there are male and\n"
-	.string "female POKéMON.\p"
-	.string "But no one seems to have any idea how\n"
-	.string "they're different.$"
+RustboroCity_PokemonCenter_1F_Text_Boy:
+	.string "This POKéMON CENTER isn't run by\n"
+	.string "DEVON CORP, you know.\p"
+	.string "It's one of the only places in town\n"
+	.string "that isn't.$"
 
-RustboroCity_PokemonCenter_1F_Text_HMCutNextDoor:
-	.string "The man next door gave me an HM!\p"
-	.string "I used it to teach my POKéMON how to\n"
-	.string "CUT down skinny trees.$"
+RustboroCity_PokemonCenter_1F_Text_Girl:
+	.string "Where does the PC actually keep your\n"
+	.string "POKéMON?\p"
+	.string "My brother says it's a giant room full\n"
+	.string "of servers under DEVON HQ.$"
 

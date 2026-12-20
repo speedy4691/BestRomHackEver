@@ -549,7 +549,7 @@
       "x": 19,
       "y": 79,
       "elevation": 0,
-      "dest_map": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
+      "dest_map": "MAP_RUSTBORO_CITY_HOUSE7",
       "dest_warp_id": "0"
     },
     {
@@ -779,14 +779,6 @@
       "elevation": 0,
       "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
       "script": "RustboroCity_EventScript_Route116Sign"
-    },
-    {
-      "type": "sign",
-      "x": 22,
-      "y": 79,
-      "elevation": 0,
-      "player_facing_dir": "BG_EVENT_PLAYER_FACING_ANY",
-      "script": "RustboroCity_EventScript_CuttersHouseSign"
     },
     {
       "type": "sign",

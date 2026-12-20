@@ -455,17 +455,9 @@ RustboroCity_EventScript_Woman::
 	msgbox RustboroCity_Text_GymLeaderIsntEasyWithFire, MSGBOX_NPC
 	end
 
+@ Story dialogue 3880: near the executives' neighborhood. One line, no GYM BADGE variant.
 RustboroCity_EventScript_Man1::
-	lock
-	faceplayer
-	goto_if_set FLAG_BADGE01_GET, RustboroCity_EventScript_Man1HaveBadge
-	msgbox RustboroCity_Text_HaveYouChallengedGym, MSGBOX_DEFAULT
-	release
-	end
-
-RustboroCity_EventScript_Man1HaveBadge::
-	msgbox RustboroCity_Text_HeyThatsRustborosGymBadge, MSGBOX_DEFAULT
-	release
+	msgbox RustboroCity_Text_ExecNeighborhood, MSGBOX_NPC
 	end
 
 RustboroCity_EventScript_Boy2::
@@ -518,10 +510,6 @@ RustboroCity_EventScript_BillsHouseSign::
 
 RustboroCity_EventScript_UnknownHouseSign::
 	msgbox RustboroCity_Text_UnknownHouseSign, MSGBOX_SIGN
-	end
-
-RustboroCity_EventScript_CuttersHouseSign::
-	msgbox RustboroCity_Text_CuttersHouse, MSGBOX_SIGN
 	end
 
 RustboroCity_EventScript_LittleBoy::
@@ -691,17 +679,12 @@ RustboroCity_Text_GymSign:
 RustboroCity_Text_GymLocked:
 	.string "It's locked.$"
 
-RustboroCity_Text_HaveYouChallengedGym:
-	.string "Have you taken the POKéMON GYM\n"
-	.string "challenge?\p"
-	.string "When you get that shiny GYM BADGE\n"
-	.string "in hand, I guess TRAINERS begin to\l"
-	.string "realize what is required of them.$"
-
-RustboroCity_Text_HeyThatsRustborosGymBadge:
-	.string "Hey, that's RUSTBORO's GYM BADGE!\p"
-	.string "Out of all the POKéMON GYM BADGES,\n"
-	.string "RUSTBORO's is the coolest, I'd say.$"
+RustboroCity_Text_ExecNeighborhood:
+	.string "See the big houses past the gate?\n"
+	.string "That's where the DEVON CORP\l"
+	.string "executives live.\p"
+	.string "I deliver their groceries. They never\n"
+	.string "say thank you.$"
 
 RustboroCity_Text_YoureNewAroundHere:
 	.string "Oh? Who might you be?\n"
@@ -776,9 +759,6 @@ RustboroCity_Text_BillsHouseSign:
 
 RustboroCity_Text_UnknownHouseSign:
 	.string "???'s HOUSE$"
-
-RustboroCity_Text_CuttersHouse:
-	.string "CUTTER'S HOUSE$"
 
 RustboroCity_Text_YouCanHave2On2Battle:
 	.string "Did you know this?\p"
@@ -1107,20 +1087,3 @@ RustboroCity_Text_ScottExplain:
 	.string "at least 1 HP.\p"
 	.string "See you around, {PLAYER}!$"
 
-@ ---------------------------------------------------------------- Stairs in houses without an upper floor yet (Scenes row 88)
-@ Story dialogue 3866. House4 uses line B, Flat3 line C; line A ("Sorry, upstairs is private.") is for the next house.
-RustboroCity_EventScript_StairsBlockerB::
-	msgbox RustboroCity_Text_StairsBlockerB, MSGBOX_NPC
-	end
-
-RustboroCity_EventScript_StairsBlockerC::
-	msgbox RustboroCity_Text_StairsBlockerC, MSGBOX_NPC
-	end
-
-RustboroCity_Text_StairsBlockerB:
-	.string "My kids are asleep up there. Please keep\n"
-	.string "it down.$"
-
-RustboroCity_Text_StairsBlockerC:
-	.string "That's my roommate's floor. He doesn't\n"
-	.string "like visitors.$"

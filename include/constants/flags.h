@@ -682,9 +682,9 @@
 #define FLAG_BIRCH_METEOR_FALLS_CALL  0x273 // Story dialogue 3864: BIRCH called at METEOR FALLS before DAD's talk
 #define FLAG_READ_MOM_MAIL_01  0x274 // Story dialogue 3867: MOM's first message on the PC
 #define FLAG_DAD_CALL_MOM_MAIL_01  0x275 // Story dialogue 3868: DAD called after MOM's first message
-#define FLAG_UNUSED_0x276  0x276 // Unused Flag
-#define FLAG_UNUSED_0x277  0x277 // Unused Flag
-#define FLAG_UNUSED_0x278  0x278 // Unused Flag
+#define FLAG_RUSTBORO_FLAT3_TRADE_A_DONE  0x276 // Scenes row 92: ODDISH for SHROOMISH (RustboroCity_Flat3_2F)
+#define FLAG_RUSTBORO_FLAT3_TRADE_B_DONE  0x277 // Scenes row 92: PSYDUCK for WINGULL (RustboroCity_Flat3_3F)
+#define FLAG_ITEM_RUSTBORO_FLAT3_PP_UP  0x278 // Scenes row 92: item ball, RustboroCity_Flat3_3F
 #define FLAG_UNUSED_0x279  0x279 // Unused Flag
 #define FLAG_UNUSED_0x27A  0x27A // Unused Flag
 #define FLAG_UNUSED_0x27B  0x27B // Unused Flag

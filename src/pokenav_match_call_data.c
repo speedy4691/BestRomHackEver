@@ -246,7 +246,8 @@ static const struct MatchCallStructNPC sMomMatchCallHeader =
     .desc = COMPOUND_STRING("CALM & KIND"),
     .name = COMPOUND_STRING("DAD"), // Opening: Dad registers at home (Littleroot_Dad_PokenavRegister)
     .textData = (const match_call_text_data_t[]) {
-        { MatchCall_Text_Dad, ALWAYS_AVAILABLE, NO_FLAG_TO_SET }, // Story dialogue MatchCall_Dad: same line at every story point
+        { MatchCall_Text_Dad, ALWAYS_AVAILABLE, NO_FLAG_TO_SET }, // Story dialogue MatchCall_Dad: the default line
+        { MatchCall_Text_DadAfterMomMail, FLAG_DAD_CALL_MOM_MAIL_01, NO_FLAG_TO_SET }, // Story dialogue 3874
         MATCH_CALL_TEXT_END
     }
 };

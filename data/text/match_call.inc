@@ -2022,6 +2022,10 @@ MatchCall_Text_Dad::
 	.string "from her.\p"
 	.string "Anyway, take care out there!$"
 
+@ Story dialogue 3874: after DAD's call about MOM's first message (FLAG_DAD_CALL_MOM_MAIL_01).
+MatchCall_Text_DadAfterMomMail::
+	.string "DAD: Still looking for those plants...$"
+
 @ BestRomHackEver Story dialogue MatchCall_Steve (row 3708): calling STEVE repeats his CAMERA run-up info.
 MatchCall_Text_Steve::
 	.string "STEVE: Hey, {PLAYER}!\p"

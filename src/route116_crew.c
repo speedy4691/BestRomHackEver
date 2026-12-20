@@ -9,9 +9,8 @@
 #include "constants/event_objects.h"
 #include "constants/map_event_ids.h"
 
-// Story dialogue 3810-3811: after the track is cleared, two of the crew and the EXECUTIVE walk up to the player, wherever
-// the last fight was. The EXECUTIVE stops between the player and one employee, so turning away from the player means
-// facing the crew.
+// Story dialogue 3811: after the track is cleared, only the EXECUTIVE walks up to the player, wherever the last fight
+// was; the three employees stay put. He then turns to face the crew for his line.
 
 #define RADIUS_X 14
 #define RADIUS_Y 10
@@ -20,14 +19,14 @@
 #define UNREACHED 0xFF
 #define MAX_STEPS 40
 
-enum { CREW_EMPLOYEE, CREW_EXECUTIVE, CREW_LISTENER, CREW_COUNT };
+enum { CREW_EXECUTIVE, CREW_EMPLOYEE_1, CREW_EMPLOYEE_2, CREW_EMPLOYEE_3, CREW_COUNT };
 
-static const u8 sCrewLocalIds[CREW_COUNT] = { LOCALID_ROUTE116_CREW, LOCALID_ROUTE116_EXECUTIVE, LOCALID_ROUTE116_CREW_3 };
+static const u8 sCrewLocalIds[CREW_COUNT] = { LOCALID_ROUTE116_EXECUTIVE, LOCALID_ROUTE116_CREW, LOCALID_ROUTE116_CREW_2, LOCALID_ROUTE116_CREW_3 };
 
-EWRAM_DATA static u8 sCrewMovement[CREW_COUNT][MAX_STEPS + 2] = {0};
+EWRAM_DATA static u8 sExecutiveMovement[MAX_STEPS + 2] = {0};
 EWRAM_DATA static u8 sCrewTurn[2][2] = {0};
-EWRAM_DATA static u8 sEmployeeSide = 0; // where they stand, seen from the player
-EWRAM_DATA static u8 sExecutiveSide = 0;
+EWRAM_DATA static u8 sExecutiveSide = 0; // where he stands, seen from the player
+EWRAM_DATA static u8 sExecutiveFacing = 0; // toward the crew, once he has arrived
 
 static struct ObjectEvent *GetCrew(u32 crew)
 {
@@ -48,9 +47,8 @@ static bool32 IsTileFree(s32 x, s32 y)
 
         if (!object->active || object->currentCoords.x != x || object->currentCoords.y != y)
             continue;
-        if (object->localId != sCrewLocalIds[CREW_EMPLOYEE] && object->localId != sCrewLocalIds[CREW_EXECUTIVE]
-         && object->localId != sCrewLocalIds[CREW_LISTENER])
-            return FALSE;
+        if (object->localId != sCrewLocalIds[CREW_EXECUTIVE])
+            return FALSE; // the employees stand still, so he walks around them
     }
     return TRUE;
 }
@@ -93,17 +91,37 @@ static u32 GetDistance(const u8 *dist, s32 left, s32 top, s32 x, s32 y)
     return dist[(y - top) * AREA_W + x - left];
 }
 
-static void WalkCrewTo(u32 crew, u8 *dist, s32 left, s32 top, s32 x, s32 y, u32 facing)
+// Direction from (x, y) toward the middle of the three employees.
+static u32 GetDirectionToCrew(s32 x, s32 y)
 {
-    struct ObjectEvent *object = GetCrew(crew);
-    u8 *movement = sCrewMovement[crew];
-    u32 steps = 0, dir;
-    s32 cx, cy;
+    s32 dx = 0, dy = 0, count = 0;
+    u32 crew;
 
-    if (object == NULL)
-        return;
-    cx = object->currentCoords.x;
-    cy = object->currentCoords.y;
+    for (crew = CREW_EMPLOYEE_1; crew < CREW_COUNT; crew++)
+    {
+        struct ObjectEvent *object = GetCrew(crew);
+
+        if (object == NULL)
+            continue;
+        dx += object->currentCoords.x - x;
+        dy += object->currentCoords.y - y;
+        count++;
+    }
+    if (count == 0)
+        return DIR_NONE;
+    if (abs(dx) >= abs(dy) && dx != 0)
+        return dx > 0 ? DIR_EAST : DIR_WEST;
+    if (dy != 0)
+        return dy > 0 ? DIR_SOUTH : DIR_NORTH;
+    return DIR_NONE;
+}
+
+static void WalkExecutiveTo(struct ObjectEvent *object, u8 *dist, s32 left, s32 top, s32 x, s32 y, u32 facing)
+{
+    u8 *movement = sExecutiveMovement;
+    u32 steps = 0, dir;
+    s32 cx = object->currentCoords.x, cy = object->currentCoords.y;
+
     FillDistances(dist, left, top, x, y);
     while ((cx != x || cy != y) && steps < MAX_STEPS)
     {
@@ -122,7 +140,7 @@ static void WalkCrewTo(u32 crew, u8 *dist, s32 left, s32 top, s32 x, s32 y, u32 
     }
     movement[steps++] = GetFaceDirectionMovementAction(facing);
     movement[steps] = MOVEMENT_ACTION_STEP_END;
-    ScriptMovement_StartObjectMovementScript(sCrewLocalIds[crew], gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, movement);
+    ScriptMovement_StartObjectMovementScript(sCrewLocalIds[CREW_EXECUTIVE], gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, movement);
 }
 
 static void TurnObject(u32 slot, u32 localId, u32 dir)
@@ -132,80 +150,59 @@ static void TurnObject(u32 slot, u32 localId, u32 dir)
     ScriptMovement_StartObjectMovementScript(localId, gSaveBlock1Ptr->location.mapNum, gSaveBlock1Ptr->location.mapGroup, sCrewTurn[slot]);
 }
 
-// callnative; follow with waitmovement for the three of them.
+// callnative; follow with waitmovement LOCALID_ROUTE116_EXECUTIVE. He takes the closest free tile next to the player,
+// preferring one where facing the crew doesn't mean facing the player.
 void Route116_CrewWalkUp(struct ScriptContext *ctx)
 {
     s32 px = gSaveBlock1Ptr->pos.x + MAP_OFFSET, py = gSaveBlock1Ptr->pos.y + MAP_OFFSET;
     s32 left = px - RADIUS_X, top = py - RADIUS_Y;
-    struct ObjectEvent *employee = GetCrew(CREW_EMPLOYEE), *executive = GetCrew(CREW_EXECUTIVE);
-    u8 *dist = Alloc(AREA_W * AREA_H);
+    struct ObjectEvent *executive = GetCrew(CREW_EXECUTIVE);
+    u8 *dist;
     u32 dir, best = 0xFFFF;
-    bool32 listener = FALSE;
 
-    sEmployeeSide = DIR_NONE;
     sExecutiveSide = DIR_NONE;
-    if (executive != NULL)
+    sExecutiveFacing = DIR_NONE;
+    if (executive == NULL)
+        return;
+    dist = Alloc(AREA_W * AREA_H);
+    FillDistances(dist, left, top, executive->currentCoords.x, executive->currentCoords.y);
+    for (dir = DIR_SOUTH; dir <= DIR_EAST; dir++)
     {
-        FillDistances(dist, left, top, executive->currentCoords.x, executive->currentCoords.y);
-        for (dir = DIR_SOUTH; dir <= DIR_EAST; dir++)
-        {
-            s32 x = px + gDirectionToVectors[dir].x, y = py + gDirectionToVectors[dir].y;
-            u32 score = GetDistance(dist, left, top, x, y);
-            bool32 room;
+        s32 x = px + gDirectionToVectors[dir].x, y = py + gDirectionToVectors[dir].y;
+        u32 score = GetDistance(dist, left, top, x, y);
 
-            if (score == UNREACHED)
-                continue;
-            room = GetDistance(dist, left, top, x + gDirectionToVectors[dir].x, y + gDirectionToVectors[dir].y) != UNREACHED;
-            if (!room)
-                score += 0x100; // only if no side has space for an employee behind the EXECUTIVE
-            if (score < best)
-            {
-                best = score;
-                sExecutiveSide = dir;
-                listener = room;
-            }
+        if (score == UNREACHED)
+            continue;
+        if (GetDirectionToCrew(x, y) == GetOppositeDirection(dir))
+            score += 0x100;
+        if (score < best)
+        {
+            best = score;
+            sExecutiveSide = dir;
         }
     }
-    if (employee != NULL)
-    {
-        best = UNREACHED;
-        FillDistances(dist, left, top, employee->currentCoords.x, employee->currentCoords.y);
-        for (dir = DIR_SOUTH; dir <= DIR_EAST; dir++)
-        {
-            u32 score = GetDistance(dist, left, top, px + gDirectionToVectors[dir].x, py + gDirectionToVectors[dir].y);
-
-            if (dir != sExecutiveSide && score < best)
-            {
-                best = score;
-                sEmployeeSide = dir;
-            }
-        }
-    }
-    if (sEmployeeSide != DIR_NONE)
-        WalkCrewTo(CREW_EMPLOYEE, dist, left, top, px + gDirectionToVectors[sEmployeeSide].x, py + gDirectionToVectors[sEmployeeSide].y, GetOppositeDirection(sEmployeeSide));
     if (sExecutiveSide != DIR_NONE)
     {
-        s32 dx = gDirectionToVectors[sExecutiveSide].x, dy = gDirectionToVectors[sExecutiveSide].y;
+        s32 x = px + gDirectionToVectors[sExecutiveSide].x, y = py + gDirectionToVectors[sExecutiveSide].y;
 
-        WalkCrewTo(CREW_EXECUTIVE, dist, left, top, px + dx, py + dy, GetOppositeDirection(sExecutiveSide));
-        if (listener)
-            WalkCrewTo(CREW_LISTENER, dist, left, top, px + dx * 2, py + dy * 2, GetOppositeDirection(sExecutiveSide));
+        sExecutiveFacing = GetDirectionToCrew(x, y);
+        if (sExecutiveFacing == DIR_NONE || sExecutiveFacing == GetOppositeDirection(sExecutiveSide))
+            sExecutiveFacing = sExecutiveSide; // crew is behind the player: just turn away from them
+        WalkExecutiveTo(executive, dist, left, top, x, y, GetOppositeDirection(sExecutiveSide));
     }
     Free(dist);
 }
 
-// callnative: the player looks at the employee who talks first.
-void Route116_FaceEmployee(struct ScriptContext *ctx)
+// callnative: the player looks at the EXECUTIVE once he has arrived.
+void Route116_FaceExecutive(struct ScriptContext *ctx)
 {
-    if (sEmployeeSide != DIR_NONE)
-        TurnObject(0, LOCALID_PLAYER, sEmployeeSide);
+    if (sExecutiveSide != DIR_NONE)
+        TurnObject(0, LOCALID_PLAYER, sExecutiveSide);
 }
 
-// callnative: the EXECUTIVE turns away from the player, to the crew.
+// callnative: the EXECUTIVE turns from the player to the crew.
 void Route116_ExecutiveFacesCrew(struct ScriptContext *ctx)
 {
-    if (sExecutiveSide == DIR_NONE)
-        return;
-    TurnObject(0, LOCALID_PLAYER, sExecutiveSide);
-    TurnObject(1, sCrewLocalIds[CREW_EXECUTIVE], sExecutiveSide);
+    if (sExecutiveFacing != DIR_NONE)
+        TurnObject(1, sCrewLocalIds[CREW_EXECUTIVE], sExecutiveFacing);
 }

@@ -163,6 +163,7 @@ struct InGameTrade {
     u8 otGender;
     u8 sheen;
     enum Species requestedSpecies;
+    u8 level; // 0: same level as the POKéMON the player gives (vanilla)
 };
 
 static EWRAM_DATA u8 *sMenuTextTileBuffer = NULL;
@@ -4565,7 +4566,7 @@ static void CreateInGameTradePokemonInternal(u8 whichPlayerMon, u8 whichInGameTr
 {
     const struct InGameTrade *inGameTrade = &sIngameTrades[whichInGameTrade];
     struct BoxPokemon *boxmon = GetSelectedBoxMonFromPcOrParty();
-    u32 level = GetLevelFromBoxMonExp(boxmon);
+    u32 level = inGameTrade->level != 0 ? inGameTrade->level : GetLevelFromBoxMonExp(boxmon);
 
     struct Mail mail;
     metloc_u8_t metLocation = METLOC_IN_GAME_TRADE;
