@@ -495,7 +495,8 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchAfterOpening::
 	end
 
 @ QUEST_BIRCH_PHOTOS reward (Story dialogue 3794-3795): after all 3 quest photos, BIRCH gives a 2nd starter
-@ (lvl 15, not from the 1st starter's region), then explains EVs and turns on the EV view (Core #14).
+@ (lvl 15, not from the 1st starter's region), then explains EVs and turns on the EV view (Core #14), then
+@ route completion (3869, Core #70). The visit ends there (3800 was deleted in playtest V25).
 @ Runs on any talk once the count is 3; ends the talk when it runs.
 LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarter::
 	goto_if_set FLAG_RECEIVED_SECOND_STARTER, LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarterReturn
@@ -512,8 +513,6 @@ LittlerootTown_ProfessorBirchsLab_EventScript_TrySecondStarter::
 	setflag FLAG_UNLOCKED_EV_VIEW
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_RouteCompletion, MSGBOX_DEFAULT
 	setflag FLAG_ROUTE_COMPLETION_STARTED
-	special BufferNextGymGateSpecies
-	msgbox LittlerootTown_ProfessorBirchsLab_Text_SecondStarterClosing, MSGBOX_DEFAULT
 	release
 	end
 
@@ -1268,14 +1267,3 @@ LittlerootTown_ProfessorBirchsLab_Text_AideOldWay:
 	.string "study POKéMON out in the field.\p"
 	.string "PROF. BIRCH still likes doing it\n"
 	.string "the old way.$"
-
-@ Story dialogue 3800: the number is the next badge's POKéDEX gate (sGymGates, src/gym_gate.c).
-LittlerootTown_ProfessorBirchsLab_Text_SecondStarterClosing:
-	.string "PROF. BIRCH: Keep an eye out for more\n"
-	.string "red-glowing POKéMON.\p"
-	.string "And don't forget: before you can accept\n"
-	.string "your next badge, you'll need to have\l"
-	.string "caught {STR_VAR_2} different kinds of\l"
-	.string "POKéMON.\p"
-	.string "Oh, and your dad stopped by earlier.\n"
-	.string "He's looking for you.$"

@@ -1,6 +1,36 @@
 MeteorFalls_1F_1R_MapScripts::
 	map_script MAP_SCRIPT_ON_LOAD, MeteorFalls_1F_1R_OnLoad
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, MeteorFalls_1F_1R_OnFrame
 	.byte 0
+
+MeteorFalls_1F_1R_OnFrame:
+	map_script_2 VAR_TEMP_1, 0, MeteorFalls_1F_1R_EventScript_BirchCall
+	.2byte 0
+
+@ Playtest V25 (Story dialogue 3889): the first time the player enters METEOR FALLS after badge 1, BIRCH calls to
+@ remind them of the badge 2 POKéDEX gate, only if fewer than 25 species are caught. Plays (or is skipped) once.
+MeteorFalls_1F_1R_EventScript_BirchCall::
+	setvar VAR_TEMP_1, 1
+	goto_if_set FLAG_BIRCH_METEOR_FALLS_REMINDER, MeteorFalls_1F_1R_EventScript_BirchCallEnd
+	goto_if_unset FLAG_BADGE01_GET, MeteorFalls_1F_1R_EventScript_BirchCallEnd
+	goto_if_unset FLAG_SYS_POKENAV_GET, MeteorFalls_1F_1R_EventScript_BirchCallEnd
+	setflag FLAG_BIRCH_METEOR_FALLS_REMINDER
+	specialvar VAR_RESULT, CheckBirchMeteorFallsCall
+	goto_if_eq VAR_RESULT, FALSE, MeteorFalls_1F_1R_EventScript_BirchCallEnd
+	lockall
+	pokenavcall MeteorFalls_1F_1R_Text_BirchReminderCall
+	waitmessage
+	releaseall
+MeteorFalls_1F_1R_EventScript_BirchCallEnd:
+	end
+
+MeteorFalls_1F_1R_Text_BirchReminderCall:
+	.string "PROF. BIRCH: {PLAYER}{KUN}! Just a\n"
+	.string "reminder.\p"
+	.string "Before you can accept your next\n"
+	.string "badge, you'll need to have caught\l"
+	.string "25 different kinds of POKéMON.\p"
+	.string "You've caught {STR_VAR_1} so far.$"
 
 MeteorFalls_1F_1R_OnLoad:
 	call_if_set FLAG_SYS_GAME_CLEAR, MeteorFalls_1F_1R_EventScript_OpenStevensCave

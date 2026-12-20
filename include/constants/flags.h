@@ -1125,7 +1125,7 @@
 #define FLAG_ITEM_ROUTE_104_POTION                                  0x46F
 #define FLAG_EXP_SHARE_EV_UPGRADE                                   0x470 // Core #69: EXP SHARE recipients also gain EVs, except at the level cap (debug menu only for now)
 #define FLAG_ITEM_ROUTE_103_PP_UP                                   0x471
-#define FLAG_UNUSED_0x472                                           0x472 // Unused Flag
+#define FLAG_BIRCH_METEOR_FALLS_REMINDER                            0x472 // Story dialogue 3889: BIRCH's 25-species reminder call inside METEOR FALLS has played (or was skipped). Not FLAG_BIRCH_METEOR_FALLS_CALL (0x273, the ROUTE 115 gate call)
 #define FLAG_ITEM_ROUTE_108_STAR_PIECE                              0x473
 #define FLAG_ITEM_ROUTE_109_POTION                                  0x474
 #define FLAG_ITEM_ROUTE_110_ELIXIR                                  0x475
