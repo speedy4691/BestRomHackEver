@@ -5,6 +5,7 @@
 #include "tv.h"
 #include "wild_encounter.h"
 #include "config/catch_exp.h"
+#include "config/wild_exp.h"
 #include "photography.h"
 #include "treasure_pickup.h"
 #include "battle.h"
@@ -2267,6 +2268,10 @@ static void Cmd_getexp(void)
                 if (calculatedExp == 0)
                     calculatedExp = 1;
             }
+
+            // BestRomHackEver Core #67: boosted wild EXP (include/config/wild_exp.h), defeating and catching.
+            if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
+                calculatedExp = calculatedExp * WILD_EXP_BOOST_PERCENT / 100;
 
             if (GetConfig(B_SPLIT_EXP) < GEN_6)
             {
