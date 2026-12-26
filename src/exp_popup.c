@@ -6,8 +6,9 @@
 // The EV part only shows with FLAG_UNLOCKED_EV_POPUP. One A or B press closes it; then the EXP bars and level-ups
 // play as before. No box if nobody got EXP and nothing was banked.
 //
-// Layout: up to 6 POKéMON + the bank line = 7 lines of 16 px = 14 tiles tall, so the box always fits between the top
-// of the screen and the bottom edge (frame rows 4-19 at most). Without EVs it is 15 tiles wide on the right (like the
+// Layout: room for 6 POKéMON + the bank line = 7 lines of 16 px = 14 tiles tall. The box is always that size, even
+// with fewer lines (they're filled from the top, the rest stays blank). It fits between the top
+// of the screen and the bottom edge (frame rows 4-19). Without EVs it is 15 tiles wide on the right (like the
 // level-up box); with EVs it spans the whole screen (28 tiles inside).
 // The box is drawn on BG1 like the level-up box. Its window is added only while it is open.
 // After the battle intro, BG1 and BG2 share BG0's charblock (battle_intro.c sets their char base to 0), so BG1 tile N
@@ -234,9 +235,10 @@ static bool32 OpenPopup(void)
     width = showEvs ? POPUP_WIDTH_EVS : POPUP_WIDTH_EXP;
     template.bg = 1;
     template.tilemapLeft = POPUP_FRAME_RIGHT - width;
-    template.tilemapTop = POPUP_FRAME_BOTTOM - lines * 2;
+    // Always the full 6 POKeMON + EXP BANK size (playtest V26), whatever the party size; unused lines stay blank.
+    template.tilemapTop = POPUP_FRAME_BOTTOM - POPUP_MAX_LINES * 2;
     template.width = width;
-    template.height = lines * 2;
+    template.height = POPUP_MAX_LINES * 2;
     template.paletteNum = 5;
     template.baseBlock = POPUP_BASE_BLOCK;
     sExpPopup.windowId = AddWindow(&template);
