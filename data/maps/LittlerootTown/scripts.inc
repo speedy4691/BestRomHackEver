@@ -1108,7 +1108,7 @@ LittlerootTown_Text_CanUsePCToStoreItems:
 LittlerootTown_Text_BirchSpendsDaysInLab:
 	.string "Did you see the BILL special on TV?\p"
 	.string "I've stored my POKéMON in BILL's PC\n"
-	.string "for years. Never paid a thing!$"
+	.string "for years. I've never paid a cent!$"
 
 LittlerootTown_Text_TwinMomMadeThePC:
 	.string "Um, um, um!\p"
